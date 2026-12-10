@@ -16,9 +16,12 @@ export const router = createBrowserRouter([
     children: [
 
       {
-
-        path: "/",
-        element: <HomePage/>,
+        index: true,
+        element: <PrayerTimePage />,
+      },
+      {
+        path: ROUTE.LISTEN,
+        element: <HomePage />,
       },
       {
         path: ROUTE.SEARCH,

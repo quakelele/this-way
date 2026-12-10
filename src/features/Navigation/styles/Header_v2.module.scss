@@ -10,6 +10,10 @@
   height: 4rem;
   transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
 
+  &.withDrawer {
+    z-index: 60;
+  }
+
   &.visible,
   &.hidden:focus-within {
     transform: translateY(0);

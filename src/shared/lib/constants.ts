@@ -2,6 +2,7 @@
 
 export const ROUTE = {
     HOME: '/',
+    LISTEN: 'listen',
     SEARCH: 'search',
     BOOKMARK: 'bookmark',
     SETTINGS: 'settings',

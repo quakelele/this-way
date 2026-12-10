@@ -1,7 +1,7 @@
 /* Header_V2.tsx */
 import React, { useState, useEffect, useRef } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { Bookmark, BookOpen, Headphones, Menu } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Bookmark, BookOpen, Headphones, Menu, X } from 'lucide-react'
 import classNames from 'classnames'
 import styles from './Header.module.scss'
 import { navItems } from 'features/Navigation/lib/navConfig'
@@ -22,6 +22,11 @@ export const Header: React.FC = () => {
 
   const location = useLocation()
   const isReading = /^\/\d+$/.test(location.pathname)
+  const hrefFor = (path: string) => path === ROUTE.PRAYER ? ROUTE.HOME : `/${path}`
+  const isSelected = (path: string) =>
+    location.pathname === hrefFor(path) ||
+    (path === ROUTE.PRAYER && location.pathname === `/${ROUTE.PRAYER}`) ||
+    (path === ROUTE.READER && isReading)
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : ''
     return () => {
@@ -58,7 +63,7 @@ export const Header: React.FC = () => {
     <div
       className={`${headerStyles.header} ${
         isVisible || drawerOpen || isReading ? headerStyles.visible : headerStyles.hidden
-      }`}
+      } ${drawerOpen ? headerStyles.withDrawer : ''}`}
       >
       <header className={styles.header}>
         <div className={styles.leftSection}>
@@ -69,7 +74,7 @@ export const Header: React.FC = () => {
             aria-controls="site-drawer"
             aria-expanded={drawerOpen}
             aria-label={t('Меню')}>
-            <Menu size={22} aria-hidden="true" />
+            {drawerOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
           <Link
             to={ROUTE.HOME}
@@ -80,9 +85,8 @@ export const Header: React.FC = () => {
           </Link>
         </div>
         <nav className={styles.desktopNav} aria-label={t('Меню')}>
-          {navItems.filter(item => item.path !== ROUTE.HOME).map(item => {
-            const selected = location.pathname === `/${item.path}` || (isReading && item.path === ROUTE.READER)
-            return <Link key={item.path} to={`/${item.path}`} aria-current={selected ? 'page' : undefined}>
+          {navItems.map(item => {
+            return <Link key={item.path} to={hrefFor(item.path)} aria-current={isSelected(item.path) ? 'page' : undefined}>
               {t(item.label)}
             </Link>
           })}
@@ -111,7 +115,6 @@ export const Header: React.FC = () => {
         aria-label={t('Меню')}
         inert={!drawerOpen}
         className={classNames(styles.drawer, { [styles.open]: drawerOpen })}>
-        <div className={styles.drawerBackground} />
         <div className={styles.drawerContent}>
           <div className={styles.ayahWidget}>
             <p className={styles.ayahText} lang="ar" dir="rtl">
@@ -124,13 +127,14 @@ export const Header: React.FC = () => {
               <li
                 key={item.path}
                 className={styles.navItem}>
-                <NavLink
-                  to={item.path}
+                <Link
+                  to={hrefFor(item.path)}
+                  aria-current={isSelected(item.path) ? 'page' : undefined}
                   onClick={() => setDrawerOpen(false)}
                   className={styles.navLink}>
                   <span className={styles.icon} aria-hidden="true">{item.icon}</span>
                   <span className={styles.label}>{t(item.label)}</span>
-                </NavLink>
+                </Link>
               </li>
             ))}
           </ul>
