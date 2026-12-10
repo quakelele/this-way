@@ -2,7 +2,7 @@ export type SurahType = {
   id: number
   revelation_place: string
   revelation_order: number
-  bismillah_pre: false
+  bismillah_pre: boolean
   name_simple: string
   name_complex: string
   name_arabic: string

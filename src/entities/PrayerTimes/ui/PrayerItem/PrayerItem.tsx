@@ -1,4 +1,4 @@
-import { TodayPrayerTime } from 'entities/PrayerTimes/model/types';
+import type { TodayPrayerTime } from 'entities/PrayerTimes/model/types';
 import styles from '../PrayerTimes/PrayerTimes.module.scss';
 import { useTranslation } from 'shared/hooks/useTranslation';
 import { getPrayerIcons } from 'entities/PrayerTimes/utils/prayerIcons';
@@ -15,12 +15,14 @@ export const PrayerItem: React.FC<PrayerItemProps> = ({ prayer, isActive }) => {
   const Icon = prayerIcons[prayer.prayer]?.icon;
 
   return (
-    <div className={`${styles.prayerItem} ${isActive ? styles.active : ''}`}>
+    <div className={`${styles.prayerItem} ${isActive ? styles.active : ''}`} aria-current={isActive ? 'time' : undefined}>
       <div className={styles.prayerInfo}>
         {Icon && (
           <Icon
-            size={35}
-            className={`${styles.icon} ${styles.prayerIcon} ${isActive ? styles.activeIcon : ''}`}
+            size={23}
+            strokeWidth={1.65}
+            className={styles.icon}
+            aria-hidden="true"
           />
         )}
         <span className={styles.prayerName}>{t(prayer.prayer)}</span> {/* 👈 переведённое имя */}

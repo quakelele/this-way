@@ -112,6 +112,7 @@ export interface Prayer {
 export interface NextPrayer extends Prayer {
   diff: number;
   remaining: string;
+  duration?: string;
 }
 
 export interface PrayerIcon {

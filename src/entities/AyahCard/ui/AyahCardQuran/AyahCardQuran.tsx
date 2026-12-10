@@ -1,103 +1,103 @@
-import { Translations } from 'features/QuranReader/model/types'
-import styles from './AyahCardQuran.module.scss'
-import stylesTajweed from './AyahCardQuranTajweed.module.scss'
-import { SurahInfo } from 'entities/Surah/ui/SurahInfo/SurahInfo'
-import { useLazyGetTransliterationQuery } from 'features/QuranReader/api/quranApi'
-import { AudioPlayer, HintBubble } from 'shared'
-import { Collapse, Spin } from 'antd'
-import { useRef } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Bookmark, ChevronDown, LoaderCircle, Pause, Play } from 'lucide-react'
+import type { Translations } from 'features/QuranReader/model/types'
+import { useGetTransliterationQuery } from 'features/QuranReader/api/quranApi'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import { stripHtml } from '../../helpers/stripHtml'
 import { RenderTajweed } from '../RenderTajweed/RenderTajweed'
-import { FavoriteButton } from 'shared/ui/FavoriteButton/FavoriteButton'
-import { UseToggleTypes } from 'shared/hooks/useToggle'
+import styles from './AyahCardQuran.module.scss'
+
 interface Props {
   translations: Translations[]
   text_uthmani: string
-  verse_key: string
-  reciter: string
   text_uthmani_tajweed?: string
-  isVisible: boolean
-  drawerToggler: UseToggleTypes
+  verse_key: string
+  translationLocale?: string
+  showTranslation: boolean
+  showTranscription: boolean
+  active: boolean
+  playing: boolean
+  audioLoading: boolean
+  bookmarked: boolean
+  onPlay: () => void
+  onBookmark: () => void
+  surahName?: string
+  onReveal?: () => void
+  footer?: ReactNode
 }
 
 export const AyahCardQuran = ({
-  translations,
-  text_uthmani,
-  verse_key,
-  text_uthmani_tajweed,
-  reciter,
-  drawerToggler,
-  isVisible,
+  translations, text_uthmani, text_uthmani_tajweed, verse_key, translationLocale,
+  showTranslation, showTranscription, active, playing, audioLoading, bookmarked, onPlay, onBookmark,
+  surahName, onReveal, footer,
 }: Props) => {
-  const [lazyTransliterationHandler, { data, isFetching }] =
-    useLazyGetTransliterationQuery()
   const { t } = useTranslation()
-  const hasFetched = useRef(false)
+  const [transcriptionOpen, setTranscriptionOpen] = useState(false)
+  const transcriptionVisible = showTranscription && transcriptionOpen
+  const { currentData, isFetching, isError, refetch } = useGetTransliterationQuery(verse_key, {
+    skip: !transcriptionVisible,
+  })
+  const AudioIcon = audioLoading ? LoaderCircle : playing ? Pause : Play
+  const actionLabel = `${t(playing ? 'Пауза' : 'Воспроизвести')} · ${verse_key}`
+  const bookmarkLabel = `${t(bookmarked ? 'Удалить закладку' : 'Добавить закладку')} · ${verse_key}`
+  const transcriptionId = `transcription-${verse_key}`
 
-  const handleCollapseChange = (key: string | string[]) => {
-    if (
-      (key === '1' || (Array.isArray(key) && key.includes('1'))) &&
-      !hasFetched.current
-    ) {
-      lazyTransliterationHandler(verse_key)
-      hasFetched.current = true
-    }
-  }
   return (
-    <section
-
-    onDoubleClick={drawerToggler.setTrue}
-      className={styles.ayahCard}>
-        <HintBubble
-        duration={10000}
-        text={t("Двойной клик сюда для фильтров")}
-        storageKey="filtersHint"
-      />
+    <article className={styles.ayahCard} data-playing={active || undefined}
+      id={`ayah-${verse_key}`} tabIndex={-1} aria-labelledby={`verse-${verse_key}`}>
       <header className={styles.ayahHeader}>
-        <h3 className={styles.ayahNumber}>{verse_key}</h3>
-        <div className={styles.ayahActions}>
-          <AudioPlayer
-            reciter={reciter}
-            surahKeys={verse_key}
-          />
-          <FavoriteButton />
+        <div className={styles.identification}>
+          <h2 id={`verse-${verse_key}`} className={styles.ayahNumber}>{verse_key}</h2>
+          {surahName && <span>{surahName}</span>}
+        </div>
+        <div className={styles.actions}>
+          <button className={styles.action} type="button" onClick={onPlay}
+            aria-label={actionLabel} title={actionLabel} disabled={audioLoading} aria-busy={audioLoading}>
+            <AudioIcon size={17} className={audioLoading ? styles.spin : undefined} aria-hidden="true" />
+          </button>
+          <button className={styles.action} type="button" onClick={onBookmark}
+            aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={bookmarked}>
+            <Bookmark size={18} fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+          </button>
         </div>
       </header>
 
-      <div className={styles.card}>
-        <div className={stylesTajweed.arabic}>
+      {onReveal ? (
+        <button className={styles.reveal} type="button" onClick={onReveal}>{t('Показать арабский текст')}</button>
+      ) : (
+        <div className={styles.arabic} lang="ar" dir="rtl">
           {RenderTajweed(text_uthmani_tajweed || text_uthmani)}
         </div>
-      </div>
-
-      {isVisible && (
-        <>
-          <Collapse
-            items={[
-              {
-                key: '1',
-                label: t('Транскрипция'),
-                children: isFetching ? (
-                  <Spin
-                    style={{ color: 'gray' }}
-                    tip="Loading"
-                  />
-                ) : (
-                  <p className={styles.transliteration}>{data?.data.text}</p>
-                ),
-              },
-            ]}
-            onChange={handleCollapseChange}
-            bordered={false}
-            className={styles.customCollapse}
-          />
-
-          <p className={styles.translation}>
-            {translations?.map(translation => translation.text)}
-          </p>
-          <SurahInfo surahNumber={verse_key} />
-        </>
       )}
-    </section>
+
+      {showTranslation && translations?.map(translation => (
+        <p key={translation.id} className={styles.translation} lang={translationLocale}>
+          {stripHtml(translation.text)}
+        </p>
+      ))}
+
+      {showTranscription && (
+        <div className={styles.transcription}>
+          <button type="button" className={styles.disclosure} aria-expanded={transcriptionOpen}
+            aria-controls={transcriptionId} onClick={() => setTranscriptionOpen(value => !value)}>
+            <ChevronDown size={15} aria-hidden="true" /> {t('Транскрипция')}
+          </button>
+          <div id={transcriptionId} hidden={!transcriptionVisible} className={styles.transcriptionContent}>
+            {isError ? (
+              <div role="alert">
+                {t('Не удалось загрузить транскрипцию')}{' '}
+                <button type="button" className={styles.disclosure} onClick={() => void refetch()}>{t('Повторить')}</button>
+              </div>
+            ) : isFetching ? (
+              <span role="status">{t('Загрузка')}…</span>
+            ) : (
+              <p>{currentData?.data.text}</p>
+            )}
+          </div>
+        </div>
+      )}
+      {footer}
+    </article>
   )
 }

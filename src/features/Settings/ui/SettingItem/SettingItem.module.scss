@@ -1,16 +1,21 @@
 .settingCard {
-    background: rgba(255, 255, 255, 0.8);
+    background: var(--location-surface, rgba(255, 255, 255, 0.8));
     backdrop-filter: blur(4px);
-    border: 1px solid rgba(229, 231, 235, 0.5);
+    border: 1px solid var(--location-border, rgba(229, 231, 235, 0.5));
     border-radius: 1rem;
-    padding: 1rem;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    padding: var(--location-padding, 1rem);
+    box-shadow: var(--location-shadow, 0 2px 4px rgba(0, 0, 0, 0.1));
+
+    :global(.ant-card-body) {
+      padding: var(--location-body-padding, 24px);
+    }
   }
   
   .settingContent {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.5rem;
   }
 
   
@@ -24,31 +29,34 @@
   
   .icon {
     font-size: 1.125rem;
-    color: #4b5563;
+    color: var(--location-icon-color, #4b5563);
   }
   
   .settingTitle {
     font-weight: 500;
-    color: #1f2937;
+    color: var(--location-title, #1f2937);
   }
   
   .settingDescription {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--location-text, #6b7280);
     margin-top: 0.25rem;
   }
   
   .settingInfo {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.625rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   
   .iconWrapper {
     width: 2.5rem;
     height: 2.5rem;
-    background: #f3f4f6;
-    border-radius: 0.75rem;
+    flex: none;
+    background: var(--location-icon-surface, #f3f4f6);
+    border-radius: var(--location-button-radius, 0.75rem);
     display: flex;
     align-items: center;
     justify-content: center;

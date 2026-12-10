@@ -1,10 +1,12 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit'
+import { createSlice } from '@reduxjs/toolkit'
+import type { PayloadAction } from '@reduxjs/toolkit'
 
 export interface Language {
   selectedLanguage: string
   localLanguage: string
   translationLanguage: number
   isTajweedEnabled: boolean
+  isVisibleTrans?: boolean
 }
 
 interface LanguageState {

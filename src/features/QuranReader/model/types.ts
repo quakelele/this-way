@@ -35,6 +35,7 @@ export type Verses = {
   ruku_number: number
   text_uthmani: string
   translations: Translations[]
+  text_uthmani_tajweed?: string
   verse_key: string
   verse_number: number
 }
@@ -89,7 +90,8 @@ export type AyahTransliterationResponse = {
 
 export type AyahAudioResponse = {
   data: {
-    audioSecondary: [string]
+    audio?: string
+    audioSecondary?: string[]
     edition: {
       identifier: string
       language: string

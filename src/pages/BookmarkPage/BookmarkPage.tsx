@@ -1,9 +1,3 @@
-import { BookmarksDashboard } from 'features'
+import { BookmarkReader } from 'features/Bookmarks/ui/BookmarkReader/BookmarkReader'
 
-export const BookmarkPage = () => {
-  return (
-    <>
-      <BookmarksDashboard />
-    </>
-  )
-}
+export const BookmarkPage = () => <BookmarkReader />

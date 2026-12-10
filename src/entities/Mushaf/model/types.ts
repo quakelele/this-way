@@ -5,11 +5,19 @@ export type MushafWord = {
     char_type_name: string;
     text_uthmani: string;
     line_number: number;
+    page_number: number;
     translation: { text: string; language_name: string };
     transliteration: { text: string | null; language_name: string };
     verse_number: number;
-    isLastInVerse?: boolean; // ← добавь сюда
+    isLastInVerse?: boolean;
   };
+
+export interface MushafChapter {
+  id: number
+  name_arabic: string
+  bismillah_pre: boolean
+  pages: number[]
+}
   
   
   export interface MushafVerse {

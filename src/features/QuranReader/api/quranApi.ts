@@ -1,21 +1,43 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import {
+import type {
   AyahAudioResponse,
   AyahTransliterationResponse,
   GetAyaResponse,
+  Verses,
 } from '../model/types'
 import { QURAN_TRANSLATION_BASE_URL } from '../constants/urls'
+
+export const AYAH_PAGE_SIZE = 12
 
 export const quranApi = createApi({
   tagTypes: ['ay'],
   reducerPath: 'quranApi',
-  baseQuery: fetchBaseQuery({ baseUrl: QURAN_TRANSLATION_BASE_URL }),
+  baseQuery: fetchBaseQuery({ baseUrl: QURAN_TRANSLATION_BASE_URL, timeout: 15000 }),
   endpoints: build => ({
+    getChapterAyahAudio: build.query<{
+      data: {
+        number: number
+        numberOfAyahs: number
+        ayahs: { numberInSurah: number; audio?: string; audioSecondary?: string[] }[]
+      }
+    }, { chapterId: number; reciter: string }>({
+      query: ({ chapterId, reciter }) => `https://api.alquran.cloud/v1/surah/${chapterId}/${reciter}`,
+    }),
+    getVerse: build.query<{ verse: Verses }, { verseKey: string; translation: number }>({
+      query: ({ verseKey, translation }) => ({
+        url: `verses/by_key/${verseKey}`,
+        params: { translations: translation, fields: 'text_uthmani' },
+      }),
+    }),
+    getChapterAudio: build.query<{ audio_file: { audio_url: string } }, { chapterId: number; reciterId: number }>({
+      query: ({ chapterId, reciterId }) => `chapter_recitations/${reciterId}/${chapterId}`,
+    }),
     
     getAya: build.infiniteQuery<
       GetAyaResponse,
       {
         id: string
+        startPage: number
         language: { isTajweedEnabled: boolean, localLanguage: string; translationLanguage: number }
       },
       number
@@ -24,7 +46,14 @@ export const quranApi = createApi({
         const { id, language } = obj
        
         return {
-          url: `verses/by_chapter/${id}?translations=${language.translationLanguage}&language=${language.localLanguage}&fields=text_uthmani${language.isTajweedEnabled  ? "_tajweed" : "" }&per_page=4&page=${pageParam}`,
+          url: `verses/by_chapter/${id}`,
+          params: {
+            translations: language.translationLanguage,
+            language: language.localLanguage,
+            fields: language.isTajweedEnabled ? 'text_uthmani,text_uthmani_tajweed' : 'text_uthmani',
+            per_page: AYAH_PAGE_SIZE,
+            page: pageParam,
+          },
         }
       },
       infiniteQueryOptions: {
@@ -34,7 +63,7 @@ export const quranApi = createApi({
           const totalPages = lastPage.pagination.total_pages
           return currentPage < totalPages ? currentPage + 1 : undefined
         },
-        getPreviousPageParam: (firstPage, allPages, firstPageParam) => {
+        getPreviousPageParam: (_firstPage, _allPages, firstPageParam) => {
           return firstPageParam > 1 ? firstPageParam - 1 : undefined
         },
       },
@@ -61,6 +90,9 @@ export const quranApi = createApi({
 })
 
 export const {
+  useLazyGetChapterAyahAudioQuery,
+  useGetVerseQuery,
+  useLazyGetChapterAudioQuery,
   useLazyGetTransliterationQuery,
   useGetAyaInfiniteQuery,
   useLazyGetAudioQuery,

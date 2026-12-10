@@ -1,24 +1,27 @@
 /* Header_V2.tsx */
-import React, { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
-import { Menu } from 'lucide-react'
+import React, { useState, useEffect, useRef } from 'react'
+import { Link, NavLink } from 'react-router-dom'
+import { Bookmark, BookOpen, Headphones, Menu } from 'lucide-react'
 import classNames from 'classnames'
 import styles from './Header.module.scss'
 import { navItems } from 'features/Navigation/lib/navConfig'
 import headerStyles from 'features/Navigation/styles/Header_v2.module.scss'
 import { useTranslation } from 'shared/hooks/useTranslation'
-import { useLocation, useNavigate } from 'react-router'
+import { useLocation } from 'react-router'
 import { ROUTE } from 'shared/lib/constants'
 import { ChangeLanguage } from '../../../../features/ChangeLanguage/ui/ChangeLanguage'
 import { useVisibleInScroll } from 'shared/hooks/useVisibleInScroll'
+import { useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
 
 export const Header: React.FC = () => {
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const burgerRef = useRef<HTMLButtonElement>(null)
   const isVisible = useVisibleInScroll()
   const { t } = useTranslation()
+  const { setExpanded } = useQuranPlayer()
 
-  const navigate = useNavigate()
   const location = useLocation()
+  const isReading = /^\/\d+$/.test(location.pathname)
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : ''
     return () => {
@@ -30,32 +33,68 @@ export const Header: React.FC = () => {
     setDrawerOpen(false)
   }, [location.pathname])
 
+  useEffect(() => {
+    if (!drawerOpen) return
+
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const closeOnDesktop = () => {
+      if (desktop.matches) setDrawerOpen(false)
+    }
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return
+      setDrawerOpen(false)
+      burgerRef.current?.focus()
+    }
+
+    desktop.addEventListener('change', closeOnDesktop)
+    window.addEventListener('keydown', closeOnEscape)
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop)
+      window.removeEventListener('keydown', closeOnEscape)
+    }
+  }, [drawerOpen])
+
   return (
     <div
       className={`${headerStyles.header} ${
-        isVisible ? headerStyles.visible : headerStyles.hidden
+        isVisible || drawerOpen || isReading ? headerStyles.visible : headerStyles.hidden
       }`}
       >
       <header className={styles.header}>
         <div className={styles.leftSection}>
           <button
+            ref={burgerRef}
             className={styles.burger}
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Toggle menu">
-            <Menu size={24} />
+            onClick={() => setDrawerOpen(open => !open)}
+            aria-controls="site-drawer"
+            aria-expanded={drawerOpen}
+            aria-label={t('Меню')}>
+            <Menu size={22} aria-hidden="true" />
           </button>
-          <a
-            href={ROUTE.HOME}
+          <Link
+            to={ROUTE.HOME}
+            onClick={() => setDrawerOpen(false)}
             className={styles.logo}>
+           <BookOpen size={23} aria-hidden="true" />
            QuranApp
-          </a>
+          </Link>
         </div>
+        <nav className={styles.desktopNav} aria-label={t('Меню')}>
+          {navItems.filter(item => item.path !== ROUTE.HOME).map(item => {
+            const selected = location.pathname === `/${item.path}` || (isReading && item.path === ROUTE.READER)
+            return <Link key={item.path} to={`/${item.path}`} aria-current={selected ? 'page' : undefined}>
+              {t(item.label)}
+            </Link>
+          })}
+        </nav>
         <div className={styles.rightSection}>
-          {/* <Settings
-            size={22}
-            onClick={() => navigate(ROUTE.SETTINGS)}
-          /> */}
-
+          <Link to={`/${ROUTE.BOOKMARK}`} className={styles.headerAction} aria-label={t('Закладки')}>
+            <Bookmark size={19} aria-hidden="true" />
+          </Link>
+          <button type="button" className={styles.headerAction} aria-label={t('Аудиоплеер')}
+            aria-haspopup="dialog" onClick={() => { setDrawerOpen(false); setExpanded(true) }}>
+            <Headphones size={19} aria-hidden="true" />
+          </button>
           <ChangeLanguage />
         </div>
       </header>
@@ -67,11 +106,15 @@ export const Header: React.FC = () => {
         onClick={() => setDrawerOpen(false)}
       />
 
-      <nav className={classNames(styles.drawer, { [styles.open]: drawerOpen })}>
+      <nav
+        id="site-drawer"
+        aria-label={t('Меню')}
+        inert={!drawerOpen}
+        className={classNames(styles.drawer, { [styles.open]: drawerOpen })}>
         <div className={styles.drawerBackground} />
         <div className={styles.drawerContent}>
           <div className={styles.ayahWidget}>
-            <p className={styles.ayahText}>
+            <p className={styles.ayahText} lang="ar" dir="rtl">
               ٱلْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ
             </p>
             <span className={styles.ayahRef}>(1:1)</span>
@@ -79,15 +122,15 @@ export const Header: React.FC = () => {
           <ul className={styles.navList}>
             {navItems.map(item => (
               <li
-                onClick={() => navigate(item.path)}
                 key={item.path}
                 className={styles.navItem}>
-                <Link
+                <NavLink
                   to={item.path}
+                  onClick={() => setDrawerOpen(false)}
                   className={styles.navLink}>
-                  <span className={styles.icon}>{item.icon}</span>
+                  <span className={styles.icon} aria-hidden="true">{item.icon}</span>
                   <span className={styles.label}>{t(item.label)}</span>
-                </Link>
+                </NavLink>
               </li>
             ))}
           </ul>

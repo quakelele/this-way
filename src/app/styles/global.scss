@@ -22,7 +22,6 @@
 
 html,
 body {
-  // scrollbar-gutter: stable;
   margin: 0 auto;
   height: 100%;
   width: 100%;
@@ -31,6 +30,17 @@ body {
   -webkit-text-size-adjust: 100%;
   -moz-text-size-adjust: 100%;
   -ms-text-size-adjust: 100%;
+}
+
+@supports (scrollbar-gutter: stable) {
+  html { scrollbar-gutter: stable; }
+  // Drawer scroll locking normally compensates for a scrollbar that disappears.
+  html body { width: 100% !important; }
+}
+
+html:has([data-home-page], [data-search-page], [data-prayer-page], [data-reading-page]) {
+  background: #101215;
+  color-scheme: dark;
 }
 
 a {
@@ -71,7 +81,7 @@ img {
   display: block;
 }
 
-:focus,
-:active {
-  outline: none;
+:focus-visible {
+  outline: 2px solid var(--focus-ring, #2563a6);
+  outline-offset: 3px;
 }

@@ -1,40 +1,31 @@
-import React from 'react'
-import { Button, Divider } from 'antd'
-import styles from './PaginationControls.module.scss'
+import { Divider } from 'antd'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import styles from './PaginationControls.module.scss'
 
-type Props = {
+interface Props {
   page: number
-  setPage: React.Dispatch<React.SetStateAction<number>>
-  hasNextPage?: boolean
+  setPage: (page: number) => void
 }
 
-export const PaginationControls: React.FC<Props> = ({ page, setPage }) => {
+export const PaginationControls = ({ page, setPage }: Props) => {
   const { t } = useTranslation()
-  const prevPage = () => setPage(p => Math.max(1, p - 1))
-  const nextPage = () => setPage(p => Math.min(604, p + 1))
-
   return (
     <>
       <Divider className={styles.divider} />
-      <div className={styles.pagination}>
-        {' '}
-        <button
-          className={styles.paginationButton}
-          onClick={nextPage}>
-          <ChevronLeft />
+      <nav className={styles.pagination} aria-label={t('Мусхаф')}>
+        <button className={styles.paginationButton} type="button" disabled={page >= 604}
+          onClick={() => setPage(page + 1)}
+          aria-label={t('Следующая страница')}>
+          <ChevronLeft aria-hidden="true" />
         </button>
-        <span className={styles.pageNumber}>
-          {t('Страница')} {page}
-        </span>
-        <button
-          className={styles.paginationButton}
-          disabled={page <= 1}
-          onClick={prevPage}>
-          <ChevronRight />
+        <span className={styles.pageNumber}>{t('Страница')} {page}</span>
+        <button className={styles.paginationButton} type="button" disabled={page <= 1}
+          onClick={() => setPage(page - 1)}
+          aria-label={t('Предыдущая страница')}>
+          <ChevronRight aria-hidden="true" />
         </button>
-      </div>
+      </nav>
     </>
   )
 }

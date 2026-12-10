@@ -1,0 +1,68 @@
+.page {
+  width: min(100%, 55rem);
+  margin: 0 auto;
+  padding: 1.25rem 0.75rem;
+  color: var(--reader-text);
+
+  h1 {
+    margin: 0.75rem 0 1rem;
+    font: 700 clamp(2rem, 5vw, 3rem)/1 $russian-title;
+  }
+}
+
+.back, .button, .inline, .select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--reader-accent);
+}
+
+.toolbar, .modes, .cardActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.toolbar { margin-bottom: 0.75rem; }
+.modes { margin-inline-end: auto; }
+
+.button, .select {
+  padding: 0.35rem 0.65rem;
+  border: 1px solid var(--reader-border);
+  border-radius: 0.6rem;
+  background: var(--reader-surface);
+  font-weight: 600;
+
+  &:hover, &[aria-pressed='true'] { background: var(--reader-hover); }
+  &[aria-pressed='true'] { border-color: var(--reader-active-border); }
+}
+
+.select { appearance: auto; }
+
+.inline {
+  font-weight: 600;
+  padding: 0 0.4rem;
+  border-radius: 0.5rem;
+  &:hover, &[aria-pressed='true'] { background: var(--reader-hover); }
+}
+
+.list {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.placeholder {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--reader-border);
+  border-radius: 0.75rem;
+  background: var(--reader-surface);
+  color: var(--reader-muted);
+}
+
+.empty { color: var(--reader-muted); }

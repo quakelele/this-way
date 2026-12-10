@@ -2,8 +2,60 @@
   min-height: 100vh;
   background: $main-bg;
   position: relative;
-  // overflow: hidden;
-  padding: 3.94rem 0.5rem;
+  padding: $header-h 0.5rem calc(8rem + env(safe-area-inset-bottom));
+
+  &:has([data-home-page], [data-search-page]) {
+    --site-header-bg: #101216;
+    --site-header-text: #f3f1ee;
+    --site-header-active-bg: #2c211b;
+    --site-header-active-text: #ffb167;
+    --focus-ring: #ffab57;
+    background:
+      linear-gradient(180deg, #0b0e14cc 0%, #1012174a 65%, #101115 100%),
+      linear-gradient(90deg, #101319ba, #10131912),
+      #101115 url('../../assets/home-kaaba-twilight.webp') center top / max(100%, 1300px) auto no-repeat;
+  }
+
+  &:has([data-search-page]) {
+    --site-header-active-bg: transparent;
+    --site-header-indicator: #ff9c38;
+    background:
+      linear-gradient(180deg, #0b0e14c7, #10121742 62%, #101115 100%),
+      #101115 url('../../assets/home-kaaba-twilight.webp') center top / max(100%, 1300px) auto no-repeat;
+  }
+
+  &:has([data-prayer-page]) {
+    --site-header-bg: #131419;
+    --site-header-text: #eeedf1;
+    --site-header-active-bg: #2c211b;
+    --site-header-active-text: #ffb167;
+    --focus-ring: #ffab57;
+    background: radial-gradient(ellipse at 50% 0%, #1a1b21, #0e0f13 62%);
+  }
+
+  &:has([data-reading-page]) {
+    --site-header-bg: #121416;
+    --site-header-text: #f4eeea;
+    --site-header-active-bg: transparent;
+    --site-header-active-text: #ffbd7e;
+    --site-header-indicator: #ffa54f;
+    --focus-ring: #ffb977;
+    --reader-surface: #181b20;
+    --reader-panel: #14171b;
+    --reader-raised: #242121;
+    --reader-hover: #2d241d;
+    --reader-text: #f4eeea;
+    --reader-accent: #ffba7b;
+    --reader-muted: #c6bdb5;
+    --reader-border: #393332;
+    --reader-active-border: #a46d43;
+    --reader-ayah: #fbf2e9;
+    --tajweed-red: #ff8179;
+    --tajweed-blue: #78b8ff;
+    --tajweed-purple: #cba0ff;
+    --tajweed-brown: #eab191;
+    background: radial-gradient(ellipse at 50% 0, #261c18 0%, #101215 66%);
+  }
 }
 
 .patternTopLeft {

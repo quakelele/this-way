@@ -1,78 +1,73 @@
 .container {
-  min-height: 100vh;
-  max-width: 1200px;
-  margin: 0 auto;
-}
+  --home-primary: linear-gradient(180deg, #ffb65b, #ff8d20);
+  --home-primary-hover: #ffbf67;
+  --home-primary-text: #261707;
+  --home-secondary: #16191edb;
+  --home-secondary-hover: #262a30;
+  --home-secondary-text: #f4f4f6;
+  --home-secondary-border: #585653;
+  --home-quote-bg: #16181ce8;
+  --home-quote-border: #604029;
+  --home-quote-text: #f3efeb;
+  --home-quote-source: #ffab51;
 
-.content {
+  width: min(100%, 1240px);
   margin: 0 auto;
-  // padding: 0 1rem;
-  max-width: clamp(320px, 90vw, 640px);
+  padding: 0 clamp(0.5rem, 2vw, 1rem) 1rem;
 }
 
 .heroSection {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 2rem;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  align-items: start;
+  padding: clamp(1.5rem, 4vw, 3.25rem) 0 1.25rem;
+
+  @media (min-width: 900px) {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  }
+}
+
+.heroContent {
+  @media (min-width: 900px) {
+    padding-top: clamp(1.5rem, 5vw, 4rem);
+  }
+
+  h1 {
+    max-width: 22ch;
+    font: 700 clamp(2.35rem, 5vw, 3.9rem)/0.98 $russian-title;
+    color: #f5f1ec;
+    margin: 0.75rem 0 1rem;
+    text-shadow: 0 3px 25px #0506079c;
+
+    span { color: #ff9c3b; }
+  }
+
+  p {
+    max-width: 46ch;
+    font-family: $russian-description;
+    font-size: clamp(1rem, 1.5vw, 1.12rem);
+    line-height: 1.55;
+    color: #dedce0;
+    text-shadow: 0 1px 12px #040507;
+  }
+}
+
+.arabicTitle {
+  display: inline-flex;
   align-items: center;
-  padding-top: 2rem;
+  gap: 0.75rem;
+  color: #d6d0ca;
+  font: 400 clamp(1.3rem, 3vw, 1.8rem)/1.1 $arabic-description;
 
-  
-
-  @media (min-width: 768px) {
-    // padding-top: 4rem;
-    padding-bottom: 4rem;
+  &::before, &::after {
+    content: '';
+    width: 2.5rem;
+    height: 1px;
+    background: #c9b4a266;
   }
+}
 
-  @media (min-width: 1024px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .heroContent {
-    h2 {
-      font-family: $russian-title;
-      font-size: 1.875rem; // text-3xl
-      font-weight: 700;
-      color: #111827; // text-gray-900
-      line-height: 1.25;
-      margin-bottom: 1.5rem;
-
-      @media (min-width: 768px) {
-        font-size: 2.25rem; // text-4xl
-      }
-
-      @media (min-width: 1024px) {
-        font-size: 3rem; // text-5xl
-      }
-    }
-
-    p {
-   font-family: $russian-description;
-        font-size: 1.125rem; // text-lg
-        color: #4b5563; // text-gray-600
-        line-height: 1.75;
-   
-    }
-  }
-
-  .heroImage {
-    position: relative;
-
-    .heroImg {
-      width: 100%;
-      height: 16rem;
-
-      @media (min-width: 768px) {
-        height: 20rem;
-      }
-
-      @media (min-width: 1024px) {
-        height: 24rem;
-      }
-
-      object-fit: cover;
-      border-radius: 1rem;
-      box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1), 0 4px 6px rgba(0, 0, 0, 0.05);
-    }
-  }
+.content {
+  max-width: 680px;
+  margin: 0.5rem auto 0;
 }

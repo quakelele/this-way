@@ -1,27 +1,28 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
-import { SearchFormTypes, SearchResponse } from 'shared/model/types'
+import type { SearchFormTypes, SearchResponse } from 'shared/model/types'
 
 export const searchApi = createApi({
   reducerPath: 'searchApi',
   tagTypes: ['Aya'],
   baseQuery: fetchBaseQuery({
     baseUrl: 'https://api.quran.com/api/v4/search',
+    timeout: 15000,
   }),
   endpoints: build => ({
     getAya: build.infiniteQuery<SearchResponse, SearchFormTypes, number>({
       query: ({ queryArg: { searchText, selectedLanguage, translationId }, pageParam }) => ({
-        url: `?q=${searchText}&language=${selectedLanguage}&translations=${translationId}&size=5&page=${pageParam}`,
+        url: '',
+        params: { q: searchText, language: selectedLanguage, translations: translationId, size: 5, page: pageParam },
       }),
       infiniteQueryOptions: {
         initialPageParam: 1,
-        getNextPageParam: (lastPage, allPages, lastPageParam) => {
+        getNextPageParam: (lastPage, _allPages, lastPageParam) => {
           const totalPages = lastPage?.search?.total_pages
           return lastPageParam < totalPages ? lastPageParam + 1 : undefined
         },
-        getPreviousPageParam: (firstPage, allPages, firstPageParam) => {
+        getPreviousPageParam: (_firstPage, _allPages, firstPageParam) => {
           return firstPageParam > 1 ? firstPageParam - 1 : undefined
         },
-        maxPages: 3, // Ограничение на количество страниц в кэше
       },
       providesTags: [{ type: 'Aya', id: 'LIST' }],
     }),

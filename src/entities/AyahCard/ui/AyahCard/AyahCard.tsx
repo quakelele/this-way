@@ -1,23 +1,23 @@
 import { Card } from 'antd'
+import type { ReactNode } from 'react'
 
 import styles from './AyahCard.module.scss'
-import { DecorationSvg as Decoration } from 'shared/ui/DecorationSvg/DecorationSvg'
 import { BookOpen } from 'lucide-react'
 
 import { AyahItem } from 'entities'
 
 import { surahs } from 'entities/AyahCard/model/surahs'
-import { Translation } from 'shared/model/types'
-import { AudioPlayer } from 'shared'
+import type { Translation } from 'shared/model/types'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
 type Props = {
   verse_key: string
   text: string
   translations: Translation[]
+  audioActions?: ReactNode
 }
 
-export const AyahCard = ({ verse_key, text, translations }: Props) => {
+export const AyahCard = ({ verse_key, text, translations, audioActions }: Props) => {
   const { t } = useTranslation()
   const surahName = verse_key.split(':')[0]
 
@@ -38,11 +38,7 @@ export const AyahCard = ({ verse_key, text, translations }: Props) => {
             </span>
           </div>
         </div>
-        <AudioPlayer
-          reciter={'ar.alafasy'}
-          size={1.8}
-          surahKeys={verse_key}
-        />
+        {audioActions}
       </div>
 
       {translations.map(translation => (
@@ -53,7 +49,6 @@ export const AyahCard = ({ verse_key, text, translations }: Props) => {
           {...translation}
         />
       ))}
-      <Decoration />
     </Card>
   )
 }

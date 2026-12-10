@@ -1,55 +1,61 @@
-import { EnvironmentOutlined, SearchOutlined } from '@ant-design/icons'
-import { Button, Drawer, Form, Input, Select, Spin } from 'antd'
-import { useEffect, useState } from 'react'
+import { EnvironmentOutlined } from '@ant-design/icons'
+import { Alert, Button, Drawer, Form, Input, Select, Space } from 'antd'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { Navigation } from 'lucide-react'
 import styles from './LocationSetting.module.scss'
 import { SettingItem } from 'features/Settings/ui/SettingItem/SettingItem'
-
 import { useLocationWithSearch } from 'entities/LocationSetting/hooks/useLocationWithSearch'
+import { DEFAULT_METHOD } from 'app/store/slice/locationForm'
 import { methods } from 'entities/LocationSetting/lib/methods'
-import { useDispatch } from 'react-redux'
-import { setLocationForm } from 'app/store/slice/locationForm'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
-export const LocationSetting = () => {
-  const { location, loading, searchCity, autoDetect } = useLocationWithSearch()
+interface LocationSettingProps {
+  children?: (openSettings: () => void) => ReactNode
+}
+
+export const LocationSetting = ({ children }: LocationSettingProps) => {
+  const {
+    location, loading, error, places, searchCity, autoDetect, selectPlace, changeMethod, clearSearch,
+  } = useLocationWithSearch()
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
-  const [form] = Form.useForm()
-  const dispatch = useDispatch()
-  useEffect(() => {}, [location])
+  const [city, setCity] = useState('')
+  const [method, setMethod] = useState(DEFAULT_METHOD)
+  const cityLabel = location?.city === 'Ваше местоположение' ? t(location.city) : location?.city
 
-  const onFinish = (values: { city: string; method: number }) => {
-    if (values.city.trim()) {
-      dispatch(setLocationForm(values))
-      searchCity(values.city)
-    }
-    if (location) setOpen(false)
+  const openSettings = () => {
+    setCity(location?.city === 'Ваше местоположение' ? '' : location?.city ?? '')
+    setMethod(location?.method ?? DEFAULT_METHOD)
+    clearSearch()
+    setOpen(true)
   }
 
   return (
     <>
+      {children?.(openSettings)}
       <SettingItem
         icon={EnvironmentOutlined}
         title={t('Текущее местоположение')}
         description={
-          loading ? (
-            <em>{t('Определение...')}</em>
-          ) : location ? (
-            <em>
-              <span className={location.isAuto ? styles.auto : styles.manual}>
-                {location.city} {location.timezone}{' '}
+          <span aria-live="polite">
+            {location && (
+              <em className={location.isAuto ? styles.auto : styles.manual}>
+                {cityLabel}{location.verifiedAt ? ` · ${location.timezone}` : ''}{' '}
                 {location.isAuto
-                  ? t('(определено авто.)')
+                  ? t(error && !open ? '(сохранено ранее)' : '(определено авто.)')
                   : t('(выбрано вручную)')}
-              </span>
-            </em>
-          ) : (
-            <em>{t('Нет данных')}</em>
-          )
+              </em>
+            )}
+            {loading && <span className={styles.status}>{t('Определение...')}</span>}
+            {error && !open && <span className={styles.status} role="alert">{t(error)}</span>}
+            {!location && !loading && !error && <em>{t('Нет данных')}</em>}
+          </span>
         }>
         <Button
-          onClick={() => setOpen(true)}
-          className={styles.submitButton}>
+          onClick={openSettings}
+          className={styles.submitButton}
+          icon={children ? <Navigation size={15} aria-hidden="true" /> : undefined}>
           {t('Изменить')}
         </Button>
       </SettingItem>
@@ -60,204 +66,68 @@ export const LocationSetting = () => {
         title={t('Изменить местоположение')}
         placement="bottom"
         height="auto"
-        closable
-        forceRender
         style={{ paddingBottom: 24 }}>
         <div className={styles.drawerInner}>
-          <Form
-            onFinish={onFinish}
-            form={form}
-            layout="vertical"
-            className={styles.form}>
-            <Form.Item
-              name="city"
-              label={t('Введите название вашего города:')}>
+          <Form layout="vertical" onFinish={() => searchCity(city)} className={styles.form}>
+            <Form.Item label={t('Введите название вашего города:')} htmlFor="prayer-city">
               <Input
-                autoFocus
+                id="prayer-city"
+                value={city}
+                disabled={loading}
+                onChange={event => {
+                  setCity(event.target.value)
+                  clearSearch()
+                }}
                 placeholder={t('Введите город')}
               />
             </Form.Item>
 
-            <div className={styles.drawerActions}>
-              <Form.Item>
-                <Button
-                  onClick={autoDetect}
-                  disabled={loading}
-                  icon={loading ? <Spin size="small" /> : <SearchOutlined />}
-                  block>
-                  {t('Определить автоматически')}
-                </Button>
-              </Form.Item>
-              <Form.Item>
-                <Button
-                  htmlType="submit"
-                  type="primary"
-                  icon={loading && <Spin size="small" />}
-                  disabled={loading}
-                  block>
-                  {t('Найти город')}
-                </Button>
-              </Form.Item>
+            <div className={children ? styles.drawerActions : `${styles.drawerActions} ${styles.defaultActions}`}>
+              <Button
+                disabled={loading}
+                onClick={async () => {
+                  if (await autoDetect(method)) setOpen(false)
+                }}
+                block>
+                {t('Определить автоматически')}
+              </Button>
+              <Button htmlType="submit" type="primary" loading={loading} block>
+                {t('Найти город')}
+              </Button>
             </div>
-            <Form.Item
-              name="timezone"
-              label={t('Метод расчёта')}>
-              <Select
-                defaultValue={methods[0].label}
-                placeholder={t('Выберите метод')}
-                options={methods}
-              />
+
+            {error && <Alert type="error" showIcon message={t(error)} />}
+
+            {places.length > 0 && (
+              <Space direction="vertical">
+                {places.map((place, index) => (
+                  <Button
+                    key={`${place.lat},${place.lng},${index}`}
+                    disabled={loading}
+                    style={{ height: 'auto', whiteSpace: 'normal', textAlign: 'start' }}
+                    onClick={async () => {
+                      if (await selectPlace(place, method)) setOpen(false)
+                    }}>
+                    {place.label}
+                  </Button>
+                ))}
+              </Space>
+            )}
+
+            <Form.Item label={t('Метод расчёта')} htmlFor="prayer-method">
+              <Select id="prayer-method" options={methods} value={method} onChange={setMethod} disabled={loading} />
             </Form.Item>
+            <Button
+              disabled={!location || loading || method === location.method}
+              onClick={() => {
+                changeMethod(method)
+                setOpen(false)
+              }}>
+              {t('Применить метод')}
+            </Button>
           </Form>
         </div>
       </Drawer>
     </>
   )
 }
-
-// import { EnvironmentOutlined, SearchOutlined } from '@ant-design/icons';
-// import { Button, Drawer, Form, Input, Select, Spin } from 'antd';
-// import { useEffect, useState } from 'react';
-// import styles from './LocationSetting.module.scss';
-// import { SettingItem } from 'features/Settings/ui/SettingItem/SettingItem';
-
-// import { useLocationWithSearch } from 'entities/LocationSetting/hooks/useLocationWithSearch';
-// import { methods } from 'entities/LocationSetting/lib/methods';
-// import { useDispatch, useSelector } from 'react-redux';
-// import { setCity, setLocationForm } from 'app/store/slice/locationForm';
-// // import { useGetTodayPrayerQuery } from 'entities/LocationSetting/api/locationApi';
-// // import { skipToken } from '@reduxjs/toolkit/query';
-
-// export const LocationSetting = () => {
-
-//   const { location, loading,searchCity, autoDetect, } = useLocationWithSearch();
-//   // const [method, setMethod] = useState(4);
-//   // const [cityInput, setCityInput] = useState('');
-//   // const [inputFocused, setInputFocused] = useState(false);
-
-//   const [open, setOpen] = useState(false);
-//   const [form] = Form.useForm();
-// const dispatch = useDispatch()
-
-//   // const { data, isLoading } = useGetTodayPrayerQuery(
-//   //   location
-//   //     ? {
-//   //       latitude: location.lat,
-//   //       longitude: location.lng,
-//   //       timezone: location.timezone,
-//   //       method,
-//   //     }
-//   //     : skipToken
-//   // );
-//   // const {form}  = useSelector(state => state.locationForm)
-
-//   useEffect(() => {
-//   }, [location, ]);
-
-//   // const handleSearch = async () => {
-//   //   if (cityInput.trim()) {
-
-//   //     searchCity(cityInput.trim());
-//   //     setCityInput('');
-//   //   }
-//   // };
-//   // const handleSearch = async () => {
-//   //   if (cityInput.trim()) {
-//   //     searchCity(cityInput.trim());
-//   //     setCityInput('');
-//   //   }
-//   // };
-
-//   const onFinish = (values: { city: string, method: string }) => {
-//     // const { city, timezone} = values
-//     if (values.city.trim()) {
-//       dispatch(setLocationForm(values))
-//       searchCity()
-//       // searchCity(values.city.trim());
-
-//     }
-//   }
-
-//   return (
-//     <>
-//       <SettingItem
-//         icon={EnvironmentOutlined}
-//         title="Текущее местоположение"
-//         description={loading ? (
-//           <em>Определение...</em>
-//         ) : location ? (
-//           <span className={location.isAuto ? styles.auto : styles.manual}>
-//             {location.city} {location.isAuto ? '(определено автоматически)' : '(выбрано вручную)'}
-//           </span>
-//         ) : (
-//           <em>Нет данных</em>
-//         )}
-//       >
-//         <Button onClick={() => setOpen(true)} className={styles.triggerBtn}>
-//           Изменить
-//         </Button>
-//       </SettingItem>
-
-//       <Drawer
-//         open={open}
-//         onClose={() => setOpen(false)}
-//         title="Изменить местоположение"
-//         placement="bottom"
-//         height="auto"
-//         closable
-//         forceRender
-//         style={{ paddingBottom: 24 }}
-//       >
-//         <div className={styles.drawerInner}>
-//           <Form onFinish={onFinish} form={form} layout="vertical" className={styles.form}>
-//             <Form.Item name="city" label="Введите название вашего города:">
-//               <Input
-//                 autoFocus
-//                 onFocus={() => setInputFocused(true)}
-//                 onBlur={() => setInputFocused(false)}
-//                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-//                 // value={cityInput}
-//                 // onChange={(e) => setCityInput(e.target.value)}
-//                 placeholder="Введите город"
-//               />
-//             </Form.Item>
-
-//             <div className={styles.drawerActions}>
-//               <Form.Item>
-//                 <Button
-//                   onClick={autoDetect}
-//                   disabled={loading}
-//                   icon={loading ? <Spin size="small" /> : <SearchOutlined />}
-//                   block
-//                 >
-//                   Определить автоматически
-//                 </Button>
-//               </Form.Item>
-//               <Form.Item>
-//                 <Button
-//                   htmlType='submit'
-//                   type="primary"
-//                   // onClick={handleSearch}
-//                   icon={loading && <Spin size="small" />}
-//                   // disabled={loading}
-//                   block
-//                 >
-//                   Найти город
-//                 </Button>
-//               </Form.Item>
-//             </div>
-//             <Form.Item name="timezone" label="Метод расчёта">
-//               <Select
-//                 // value={method}
-//                 // onChange={(value) => setMethod(value)}
-//                 placeholder="Выберите метод"
-//                 options={methods}
-//               />
-//             </Form.Item>
-//           </Form>
-//         </div>
-//       </Drawer>
-
-//     </>
-//   );
-// };

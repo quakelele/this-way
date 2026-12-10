@@ -1,44 +1,35 @@
 import styles from './HomePage.module.scss'
-import kaaba from 'assets/kaaba.jpg'
-import { DividerSvg as Divider } from 'shared/ui/DividerSvg/DividerSvg'
-import {
-  CustomWidget,
-  //  CustomWidget,
-  RandomAyah,
-} from 'widgets'
+import { HomeListening } from 'widgets/HomeListening/ui/HomeListening'
+import { CustomWidget, RandomAyah } from 'widgets'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
 export const HomePage = () => {
   const { t } = useTranslation()
+  const title = t('Спокойствие души через Слова Аллаха')
+  const accent = t('Слова Аллаха')
+  const accentPosition = title.indexOf(accent)
   return (
-    <div className={styles.container}>
+    <main className={styles.container} data-home-page>
       <div className={styles.heroSection}>
         <div className={styles.heroContent}>
-          <h2>{t('Спокойствие души через Слова Аллаха')}.</h2>
+          <div className={styles.arabicTitle} lang="ar" dir="rtl">الْقُرْآنُ الْكَرِيمُ</div>
+          <h1>{accentPosition < 0 ? title : (
+            <>{title.slice(0, accentPosition)}<span>{accent}</span>{title.slice(accentPosition + accent.length)}</>
+          )}.</h1>
           <p>
             {t(
               'Слушайте чтение Корана от известных чтецов, узнавайте времена молитв и наполняйте день благом. Всё — в одном месте'
             )}
             .
           </p>
+          <CustomWidget />
         </div>
 
-        <div className={styles.heroImage}>
-          <img
-            src={kaaba}
-            alt="Islamic mosque"
-            className={styles.heroImg}
-          />
-        </div>
+        <HomeListening />
       </div>
       <div className={styles.content}>
-        <Divider />
-
-        <CustomWidget />
-
         <RandomAyah />
-        <Divider />
       </div>
-    </div>
+    </main>
   )
 }

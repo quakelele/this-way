@@ -1,133 +1,77 @@
-import { useState, useEffect } from 'react';
-import dayjs, { Dayjs } from 'dayjs';
-import { customOffsets, timeAdjustments } from '../config/adjustments';
-import { useTranslation } from 'shared/hooks/useTranslation';
+import { useState, useEffect } from 'react'
+import dayjs from 'dayjs'
+import type { Dayjs } from 'dayjs'
+import utc from 'dayjs/plugin/utc'
+import timezone from 'dayjs/plugin/timezone'
+import type { NextPrayer, TodayPrayerTime } from '../model/types'
 
-type Prayer = {
-  key: string
-  prayer: string
-  time: string // формат "HH:mm"
-}
+dayjs.extend(utc)
+dayjs.extend(timezone)
 
-// Хук для текущего времени
-export const useCurrentTime = (): Dayjs => {
-  const [currentTime, setCurrentTime] = useState(dayjs());
+export type ScheduledPrayer = TodayPrayerTime & { timestamp: number }
+
+export function useCurrentTime(zone?: string): Dayjs {
+  const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
-    const interval = setInterval(() => setCurrentTime(dayjs()), 60000);
-    return () => clearInterval(interval);
-  }, []);
+    let timer: number
+    const tick = () => {
+      const current = Date.now()
+      setNow(current)
+      window.clearTimeout(timer)
+      timer = window.setTimeout(tick, 60000 - current % 60000)
+    }
+    tick()
+    document.addEventListener('visibilitychange', tick)
+    window.addEventListener('focus', tick)
+    return () => {
+      window.clearTimeout(timer)
+      document.removeEventListener('visibilitychange', tick)
+      window.removeEventListener('focus', tick)
+    }
+  }, [])
 
-  return currentTime;
-};
-
-// Существующие функции
-export const getCurrentDate = () => {
-  const today = dayjs();
-  return {
-    date: today.format('DD-MM-YYYY'),
-    month: today.format('MM'),
-    year: today.format('YYYY'),
-  };
-};
-
-export const adjustPrayerTime = (time: string, city: string, prayer: string): string => {
-  if (!time) return time;
-
-  const cleanTime = time.split(' ')[0];
-  const [hours, minutes] = cleanTime.split(':').map(Number);
-
-  if (isNaN(hours) || isNaN(minutes)) {
-    console.error(`Invalid time format for ${city}: ${time}`);
-    return time;
-  }
-
-  let totalMinutes = hours * 60 + minutes;
-  const baseAdjustment = timeAdjustments[city] || 0;
-  const customAdjustment = customOffsets[city]?.[prayer] || 0;
-
-  totalMinutes += baseAdjustment + customAdjustment;
-  if (totalMinutes < 0) totalMinutes += 24 * 60;
-  if (totalMinutes >= 24 * 60) totalMinutes -= 24 * 60;
-
-  const newHours = Math.floor(totalMinutes / 60).toString().padStart(2, '0');
-  const newMinutes = (totalMinutes % 60).toString().padStart(2, '0');
-  return `${newHours}:${newMinutes}`;
-};
-
-function pluralize(value: number, forms: [string, string, string]) {
-  const mod10 = value % 10;
-  const mod100 = value % 100;
-
-  if (mod10 === 1 && mod100 !== 11) return forms[0];
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1];
-  return forms[2];
+  return zone ? dayjs(now).tz(zone) : dayjs(now)
 }
 
-export const getNextPrayer = (prayers: Prayer[], t: any) => {
-  if (!prayers || prayers.length === 0) return null;
+function pluralize(value: number, forms: [string, string, string]) {
+  const mod10 = value % 10
+  const mod100 = value % 100
+  if (mod10 === 1 && mod100 !== 11) return forms[0]
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return forms[1]
+  return forms[2]
+}
 
-  const now = new Date();
-  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+export function getNextPrayer(
+  prayers: ScheduledPrayer[],
+  now: Dayjs,
+  t: (key: string) => string,
+): NextPrayer | null {
+  const minute = Math.floor(now.valueOf() / 60000) * 60000
+  const next = prayers.find(prayer => prayer.timestamp >= minute)
+  if (!next) return null
 
-  const withDiffs = prayers.map(p => {
-    const [h, m] = p.time.split(':').map(Number);
-    const totalMinutes = h * 60 + m;
-    const diff = totalMinutes - nowMinutes;
-    return {
-      ...p,
-      diff: diff >= 0 ? diff : diff + 1440,
-    };
-  });
+  const diff = Math.round((next.timestamp - minute) / 60000)
+  if (diff === 0) return { ...next, diff, remaining: t('Сейчас') }
 
-  const nextPrayer = withDiffs.reduce((a, b) => (a.diff < b.diff ? a : b));
-  const hours = Math.floor(nextPrayer.diff / 60);
-  const minutes = nextPrayer.diff % 60;
+  const hours = Math.floor(diff / 60)
+  const minutes = diff % 60
+  const parts = []
+  if (hours) parts.push(`${hours} ${pluralize(hours, [t('час'), t('часа'), t('часов')])}`)
+  if (minutes) parts.push(`${minutes} ${pluralize(minutes, [t('минута'), t('минуты'), t('минут')])}`)
 
-  const hourText = pluralize(hours, [t('час'), t('часа'), t('часов')]);
-  const minuteText = pluralize(minutes, [t('минута'), t('минуты'), t('минут')]);
-  const and = t('и');
-
-  let timeString = '';
-  if (hours > 0 && minutes > 0) {
-    timeString = `${hours} ${hourText} ${and} ${minutes} ${minuteText}`;
-  } else if (hours > 0) {
-    timeString = `${hours} ${hourText}`;
-  } else if (minutes > 0) {
-    timeString = `${minutes} ${minuteText}`;
-  } else {
-    return {
-      ...nextPrayer,
-      remaining: t('Сейчас'),
-    };
-  }
-
+  const duration = parts.join(` ${t('и')} `)
   return {
-    ...nextPrayer,
+    ...next,
+    diff,
+    duration,
     remaining: t('До молитвы шаблон')
-      .replace('{{prayer}}', t(nextPrayer.prayer))
-      .replace('{{time}}', timeString),
-  };
-};
-export const getCurrentPrayer = (prayers: Prayer[], currentTime: Dayjs): string | null => {
-  if (!prayers.length) return null;
-
-  const nowMinutes = currentTime.hour() * 60 + currentTime.minute();
-
-  for (let i = 0; i < prayers.length; i++) {
-    const prayer = prayers[i];
-    const [hours, minutes] = prayer.time.split(':').map(Number);
-    const prayerMinutes = hours * 60 + minutes;
-
-    if (nowMinutes >= prayerMinutes) {
-      const nextPrayer = prayers[i + 1] || prayers[0];
-      const [nextHours, nextMinutes] = nextPrayer.time.split(':').map(Number);
-      const nextPrayerMinutes = nextHours * 60 + nextMinutes;
-      if (nowMinutes < nextPrayerMinutes || i === prayers.length - 1) {
-        return prayer.key;
-      }
-    }
+      .replace('{{prayer}}', t(next.prayer))
+      .replace('{{time}}', duration),
   }
+}
 
-  return null;
-};
+export function getCurrentPrayer(prayers: ScheduledPrayer[], now: Dayjs): string | null {
+  const current = [...prayers].reverse().find(prayer => prayer.timestamp <= now.valueOf())
+  return current?.key === 'Sunrise' ? null : current?.key ?? null
+}

@@ -1,4 +1,4 @@
-export const quranSurahPages = {
+export const quranSurahPages: Partial<Record<number, number>> = {
   1: 1,
   2: 2,
   3: 50,
@@ -103,13 +103,13 @@ export const quranSurahPages = {
   102: 600,
   103: 601,
   104: 601,
-  105: 602,
+  105: 601,
   106: 602,
   107: 602,
-  108: 603,
+  108: 602,
   109: 603,
   110: 603,
-  111: 604,
+  111: 603,
   112: 604,
   113: 604,
   114: 604,

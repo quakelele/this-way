@@ -8,16 +8,24 @@
   }
 }
 
+.auto,
+.manual {
+  font-weight: var(--location-description-weight, 600);
+  font-size: var(--location-description-size, 14px);
+  font-style: var(--location-description-style, italic);
+}
+
 .auto {
-  color: rgb(33, 109, 33);
-  font-weight: 600;
-  font-size: 14px;
+  color: var(--location-text, rgb(33, 109, 33));
 }
 
 .manual {
-  color: rgb(72, 72, 150);
-  font-weight: 600;
-  font-size: 14px;
+  color: var(--location-text, rgb(72, 72, 150));
+}
+
+.status {
+  display: block;
+  line-height: 1.4;
 }
 
 .form {
@@ -46,8 +54,13 @@
     margin-bottom: 0.5rem;
 
     :global(.ant-btn) {
-      color: white;
       width: 100%;
+    }
+  }
+
+  .defaultActions {
+    :global(.ant-btn) {
+      color: white;
       background: $base-dark-color;
       border: none;
     }
@@ -73,25 +86,25 @@
 
 .submitButton {
   height: 35px;
-  border-radius: 12px;
-  background: $base-dark-color;
+  border-radius: var(--location-button-radius, 12px);
+  background: var(--location-button-bg, #{$base-dark-color});
   // background: linear-gradient(135deg, #4a4ae6, #6b6bff);
   color: white;
   font-weight: 600;
   font-size: 0.875rem;
-  border: none;
+  border: 1px solid var(--location-button-border, transparent);
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(74, 74, 230, 0.3);
+  box-shadow: var(--location-button-shadow, 0 2px 8px rgba(74, 74, 230, 0.3));
 
   &:hover {
-    background: linear-gradient(135deg, #6b6bff, #4a4ae6);
+    background: var(--location-button-hover, linear-gradient(135deg, #6b6bff, #4a4ae6));
     color: white;
     transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(74, 74, 230, 0.4);
+    box-shadow: var(--location-button-shadow, 0 4px 12px rgba(74, 74, 230, 0.4));
   }
 
   &:active {
-    background: linear-gradient(135deg, #3a3ad6, #5a5aff);
+    background: var(--location-button-hover, linear-gradient(135deg, #3a3ad6, #5a5aff));
     transform: translateY(0);
     box-shadow: 0 2px 6px rgba(74, 74, 230, 0.3);
   }

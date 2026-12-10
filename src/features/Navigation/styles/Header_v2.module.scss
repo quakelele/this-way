@@ -10,12 +10,13 @@
   height: 4rem;
   transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
 
-  &.visible {
+  &.visible,
+  &.hidden:focus-within {
     transform: translateY(0);
     opacity: 1;
   }
 
-  &.hidden {
+  &.hidden:not(:focus-within) {
     transform: translateY(-100%);
     opacity: 0;
   }

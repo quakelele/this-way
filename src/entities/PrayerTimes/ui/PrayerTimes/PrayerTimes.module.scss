@@ -1,155 +1,167 @@
 .container {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(4px);
-  border-radius: 1.5rem;
-  padding: 0.5rem 1rem;
-  border: 1px solid rgba(229, 231, 235, 0.5);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: 28rem;
-  margin: 0 auto;
-  margin-top: 50px;
+  min-width: 0;
 }
 
 .header {
-  text-align: center;
-  margin-bottom: 0.5rem;
-}
+  position: relative;
+  isolation: isolate;
+  min-height: 12rem;
+  padding: 0.375rem 0 1.125rem;
 
-.time {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #1f2937;
-  margin-bottom: 0.25rem;
-}
-
-.date {
-  font-size: 0.875rem;
-  color: #6b7280;
-  margin-bottom: 0.75rem;
-}
-
-.nextPrayer {
-  background: linear-gradient(270deg, #ebf0f8, #ffffff, #ffffffd3, #e0f2fe);
-  background-size: 400% 400%;
-  animation: gradientShift 12s ease infinite;
-  transition: transform 0.6s ease;
-  transform: scale(1.05);
-  border-radius: 0.75rem;
-  padding: 0.75rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  .remainingTime {
-    color: #334155;
-    font-weight: 200;
-    font-size: 1.3rem;
-    font-family: $russian-title;
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(-1 * clamp(0.75rem, 4vw, 1.1875rem)) 0;
+    border-radius: 1.5rem 1.5rem 0 0;
+    background:
+      linear-gradient(90deg, #11121660 0%, transparent 73%),
+      linear-gradient(0deg, #111216 0%, #11121600 35%),
+      url('../../../../assets/prayer-twilight.webp') 72% 43% / cover no-repeat;
   }
 }
 
-.clockIcon {
-  color: #4b5563af;
-  font-size: rem;
+.locationBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
 }
 
-.nextPrayer span {
+.city,
+.settings {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  border-radius: 0.5rem;
+  color: #ebeaee;
   font-size: 0.875rem;
-  font-weight: 500;
-  color: #374151;
+
+  &:hover {
+    color: var(--prayer-accent);
+  }
+}
+
+.city {
+  min-width: 0;
+  text-align: start;
+
+  span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  svg {
+    flex: none;
+  }
+}
+
+.settings {
+  justify-content: center;
+  width: 44px;
+  flex: none;
+  margin-right: -0.625rem;
+}
+
+.pin,
+.clockIcon {
+  color: var(--prayer-accent);
+  flex: none;
+}
+
+.time {
+  font-size: clamp(2.625rem, 10vw, 3.125rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.date {
+  margin: 0.35rem 0 0.75rem 0.15rem;
+  color: #d2ced1;
+  font-size: 0.8125rem;
+}
+
+.nextPrayer {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.3rem 0.85rem;
+  border: 1px solid #94572d;
+  border-radius: 999px;
+  background: #231a17e8;
+  color: #efe5df;
+  font-size: 0.78125rem;
+  line-height: 1.35;
+
+  strong {
+    color: var(--prayer-accent);
+    font-weight: 700;
+  }
 }
 
 .prayerList {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
+  display: grid;
+  gap: 0.25rem;
+  color: var(--prayer-muted);
 }
 
 .prayerItem {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.75rem;
-  border-radius: 0.75rem;
-  background: rgba(243, 244, 246, 0.5);
-
-  transition: all 0.3s;
-  &:hover {
-    background: rgba(243, 244, 246, 0.7);
-  }
-}
-
-@keyframes gradientShift {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem clamp(0.75rem, 4vw, 1.125rem);
+  border: 1px solid #2a2b31;
+  border-radius: 0.8125rem;
+  background: linear-gradient(115deg, #1c1d22, #18191e);
 }
 
 .active {
-  background: linear-gradient(270deg, #e5e7eb, #dbeafe, #f3f4f6, #e0f2fe);
-  background-size: 400% 400%;
-  animation: gradientShift 10s ease infinite;
-  transition: transform 0.3s ease;
-  transform: scale(1.05);
+  border-color: #ba681f;
+  background: linear-gradient(105deg, #43271a, #211915 68%);
+  box-shadow:
+    -3px 0 0 0 #ffa344,
+    -3px 0 12px #ff87386b,
+    inset 0 0 16px #ec792029;
 
-  border-left: 4px solid #4b5563;
+  .icon,
+  .prayerTime {
+    color: var(--prayer-accent);
+  }
 
-  // Optional: smooth corner + shadow
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  .prayerName,
+  .prayerTime {
+    font-weight: 700;
+  }
 }
 
 .prayerInfo {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: clamp(0.75rem, 4vw, 1.5rem);
 }
 
 .icon {
-  padding: 0.5rem;
-  border-radius: 0.5rem;
-  background: #e5e7eb;
-  color: #4b5563;
-  font-size: 1rem;
-}
-
-.activeIcon {
-  background: #4b5563;
-  color: #ffffff;
-  border-radius: 10px;
-  padding: 3px;
+  flex: none;
+  color: #d0cfd7;
 }
 
 .prayerName {
-  font-size: 1.1rem;
-  font-weight: 500;
-  color: #374151;
+  color: #f6f5f7;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .prayerTime {
-  font-family: monospace;
-  font-size: 0.875rem;
-  color: #4b5563;
-}
-
-.active .prayerName,
-.active .prayerTime {
-  color: #334155;
-  font-weight: 700;
-}
-
-.decoration {
-  // margin-top: 1.5rem;
-  display: flex;
-  justify-content: center;
-}
-
-.decorationSvg {
-  color: #d1d5db;
+  color: #dfdfe6;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
 }

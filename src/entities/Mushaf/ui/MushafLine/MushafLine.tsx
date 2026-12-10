@@ -1,39 +1,39 @@
-import React from 'react';
-import styles from './MushafLine.module.scss';
-import { playAudio } from 'entities/Mushaf/utils/playAudio';
-import { MushafWord } from 'entities/Mushaf/model/types';
-import { Tooltip } from 'antd';
+import { Fragment } from 'react'
+import { Tooltip } from 'antd'
+import type { MushafWord } from '../../model/types'
+import styles from './MushafLine.module.scss'
 
-type Props = {
-  words: MushafWord[];
-};
+interface Props {
+  words: MushafWord[]
+  playingWord: number | null
+  onPlayWord: (word: MushafWord) => void
+}
 
-export const MushafLine: React.FC<Props> = ({ words }) => {
+export const MushafLine = ({ words, onPlayWord, playingWord }: Props) => {
   return (
-    <div className={styles.line}>
-      {words.map((word) => {
-        const isLast = word.isLastInVerse;
-
-        return (
-          <React.Fragment key={word.id}>
-            <Tooltip
-              title={`${word.translation.text} (${word.transliteration.text || 'Нет транслитерации'})`}
-              placement="top"
-            >
-              <span
-                className={styles.word}
-                onClick={() => playAudio(word.audio_url)}
-                aria-label={word.translation.text}
-              >
-                {word.text_uthmani}
-              </span>
-            </Tooltip>
-            {isLast && (
+    <div className={styles.row}>
+      <div className={styles.line} data-mushaf-line>
+        {words.map(word => (
+          <Fragment key={word.id}>
+            {word.char_type_name !== 'end' && (
+              <Tooltip title={[word.translation.text, word.transliteration.text].filter(Boolean).join(' · ')}
+                placement="top">
+                {word.audio_url ? (
+                  <button type="button" className={styles.word} onClick={() => onPlayWord(word)}
+                    data-playing={playingWord === word.id || undefined}>
+                    {word.text_uthmani}
+                  </button>
+                ) : (
+                  <span className={styles.word}>{word.text_uthmani}</span>
+                )}
+              </Tooltip>
+            )}
+            {word.isLastInVerse && (
               <span className={styles.verseNumber}>{`﴿${word.verse_number.toLocaleString('ar-EG')}﴾`}</span>
             )}
-          </React.Fragment>
-        );
-      })}
+          </Fragment>
+        ))}
+      </div>
     </div>
-  );
-};
+  )
+}

@@ -1,48 +1,36 @@
-.line {
-    
-  display: inline-flex; /* Use inline-flex to fit content width */
-  flex-wrap: nowrap; /* Prevent wrapping to keep all words in a single line */
-  justify-content: flex-start;
-  align-items: center;
-  border-bottom: 1px dashed #9595957b;
-  border-radius: 4px; /* Optional: slight rounding for aesthetics */
-  padding: 5px; /* Add padding to ensure text isn't flush against borders */
-//   background-color: #fff; /* Default background */
-  transition: background-color 0.2s;
-  max-width: 100%; /* Prevent overflow beyond parent container */
-  overflow: hidden; /* Hide any content that might overflow */
-  box-sizing: border-box; /* Ensure padding is included in width calculations */
-  margin: 0 auto;
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  overflow: clip;
+  font-size: clamp(1.1rem, 4.3vw, 2.6rem);
+  line-height: 1.7;
+}
 
-  &:hover {
-    // background-color: #f9f5e7;
-  }
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.15em;
+  width: max-content;
+  transform: scale(var(--mushaf-scale, 1));
+  transform-origin: right center;
+}
+
+.word, .verseNumber {
+  flex: none;
+  font: inherit;
+  white-space: nowrap;
 }
 
 .word {
-  cursor: pointer;
-  font-size: clamp(0.625rem, 0.1142rem + 3.1667vw, 2.25rem);
-//   font-size: clamp(0.9375rem, 0.1466rem + 3.3654vw, 2.25rem);
-  padding: 0 3px;
-  color: #1a1a1a;
-  border-radius: 10px;
-  white-space: nowrap; /* Prevent text wrapping within each word */
-  transition: background-color 0.2s;
+  color: inherit;
+  border-radius: 0.2em;
 
-  &:hover {
-    background-color: #e0f7fa;
-  }
+  &:is(button):hover, &[data-playing] { background: var(--reader-hover, #e4f0e7); }
+  &:focus-visible { outline-offset: -2px; }
 }
 
 .verseNumber {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-//   min-width: 28px;
-//   height: 28px;
-  font-size: clamp(0.65rem, 0.1604rem + 1.0833vw, 1.3625rem);
-  color: #ff0000;
-  font-weight: bold;
-  font-family: 'Amiri';
-  cursor: default;
+  color: var(--reader-accent, #41715c);
+  font-size: 0.8em;
 }

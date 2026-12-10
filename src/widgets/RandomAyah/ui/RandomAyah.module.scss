@@ -1,29 +1,23 @@
 .quoteCard {
-    margin-top: 2rem;
-    background: rgba(255, 255, 255, 0.7);
-    backdrop-filter: blur(4px);
-    border: 1px solid rgba(229, 231, 235, 0.5);
-    border-radius: 1rem;
-    padding: 1.5rem;
-  
-    @supports not (backdrop-filter: blur(4px)) {
-      background-color: #fff;
-    }
-  }
-  
-  .quoteContent {
-    text-align: center;
-  }
-  
-  .quoteText {
-    font-size: clamp(0.875rem, 2.5vw, 1rem); // до 16px
-    font-style: italic;
-    color: #4b5563;
-    margin-bottom: 0.5rem;
-  }
-  
-  .quoteRef {
-    font-size: clamp(0.75rem, 2vw, 0.875rem);
-    color: #6b7280;
-  }
-  
+  margin-top: 1rem;
+  padding: clamp(1.125rem, 3vw, 1.625rem);
+  background: var(--home-quote-bg, #eaf0f6);
+  border: 1px solid var(--home-quote-border, transparent);
+  border-radius: 1rem;
+  text-align: center;
+  font-family: $russian-description;
+}
+
+.quoteText {
+  font-size: 1rem;
+  line-height: 1.55;
+  font-style: italic;
+  color: var(--home-quote-text, #374151);
+}
+
+.quoteRef {
+  margin-top: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--home-quote-source, #243a50);
+}

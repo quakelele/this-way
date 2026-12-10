@@ -1,128 +1,81 @@
 import { useState } from 'react'
-import styles from './QuranSearch.module.scss'
+import { skipToken } from '@reduxjs/toolkit/query'
+import { Bookmark } from 'lucide-react'
 import { QuranSearchForm } from '../QuranSearchForm/QuranSearchForm'
-import { SearchFormTypes } from 'shared/model/types'
+import type { SearchFormTypes } from 'shared/model/types'
 import { useGetAyaInfiniteQuery } from 'features/QuranSearch/api/searchApi'
 import { AyahCard } from 'entities/AyahCard/ui/AyahCard/AyahCard'
-import { AyahCardSkeleton } from 'shared/ui/Skeletons/AyahCardSkeleton/AyahCardSkeleton'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { useIntersectionObserver } from 'features/QuranReader/hooks/useIntersectionObserver'
+import { SearchAyahAudio } from 'features/QuranPlayer/ui/SearchAyahAudio'
+import { useFavorites } from 'features/Favorites/hooks/useFavorites'
+import styles from './QuranSearch.module.scss'
 
 export const QuranSearch = () => {
   const [query, setQuery] = useState<SearchFormTypes>()
-
-  const { data, isFetching, fetchNextPage, hasNextPage } =
-    useGetAyaInfiniteQuery(query as SearchFormTypes, {
-      skip: !query,
-    })
-console.log('searchData', data)
-    const observerRef = useIntersectionObserver({
-      isFetching,
-      hasNextPage,
-      fetchNextPage,
-    })
-    
+  const { currentData, isFetching, isError, fetchNextPage, hasNextPage, refetch } =
+    useGetAyaInfiniteQuery(query ?? skipToken)
+  const observerRef = useIntersectionObserver({ isFetching, hasNextPage: hasNextPage && !isError, fetchNextPage })
   const { t } = useTranslation()
-
-  const allResults = data?.pages.flatMap(page => page.search.results) ?? []
-  const totalResults = data?.pages[0]?.search?.total_results
-
-
-  const renderResults = () => {
-    if (isFetching && !allResults.length) {
-      return <AyahCardSkeleton />
-    }
-
-    if (!allResults.length && !isFetching) {
-      return (
-        <div className={styles.emptyState}>
-          <h3 className={styles.emptyTitle}>{t('Начните поиск')}</h3>
-          <p className={styles.emptyText}>
-            {t('Введите слово или фразу для поиска в Коране')}
-          </p>
-        </div>
-      )
-    }
-
-    return (
-      <>
-        {allResults.map(quran => (
-          <AyahCard
-            key={quran.verse_id}
-            {...quran}
-          />
-        ))}
-        {hasNextPage && (
-          <div
-            ref={observerRef}
-            className={styles.loadMoreTrigger}
-          />
-        )}
-      </>
-    )
-  }
+  const { favorites, toggleFavorite } = useFavorites()
+  const title = t('Поиск в Коране')
+  const accent = t('Коране')
+  const split = title.lastIndexOf(accent)
+  const results = currentData?.pages.flatMap(page => page.search.results) ?? []
+  const total = currentData?.pages[0]?.search.total_results
 
   return (
-    <div className={styles.container}>
+    <main className={styles.page} data-search-page>
       <div className={styles.content}>
         <header className={styles.header}>
-          <h1>{t('Поиск в Коране')}</h1>
+          <div className={styles.arabicTitle} lang="ar" dir="rtl">الْقُرْآنُ الْكَرِيمُ</div>
+          <h1>{split < 0 ? title : <>{title.slice(0, split)}<span>{accent}</span>{title.slice(split + accent.length)}</>}</h1>
           <p>{t('Найдите аяты и получите духовное руководство')}</p>
         </header>
 
-        <QuranSearchForm
-          setQuery={setQuery}
-          isLoading={isFetching}
-        />
+        <QuranSearchForm setQuery={setQuery} isLoading={isFetching && !currentData} />
 
-        {data && (
-          <section className={styles.results}>
-            <h2 className={styles.resultsTitle}>
-              {t('Результаты поиска')}: ({totalResults})
-            </h2>
-            {renderResults()}
+        {query && (
+          <section className={styles.results} aria-labelledby="search-results-heading">
+            <h2 id="search-results-heading">{t('Результаты поиска')}{typeof total === 'number' ? ` · ${total}` : ''}</h2>
+            {!results.length && !isError && (
+              <p className={styles.status} role="status">
+                {t(isFetching || !currentData ? 'Поиск...' : 'Аяты не найдены')}
+              </p>
+            )}
+            {results.map(ayah => {
+              const saved = favorites.includes(ayah.verse_key)
+              return (
+                <AyahCard key={ayah.verse_id} {...ayah} audioActions={
+                  <div className={styles.resultActions}>
+                    <SearchAyahAudio verseKey={ayah.verse_key} />
+                    <button type="button" aria-pressed={saved}
+                      aria-label={`${t(saved ? 'Удалить закладку' : 'Добавить закладку')} · ${ayah.verse_key}`}
+                      onClick={() => toggleFavorite(ayah.verse_key)}>
+                      <Bookmark size={18} fill={saved ? 'currentColor' : 'none'} aria-hidden="true" />
+                    </button>
+                  </div>
+                } />
+              )
+            })}
+            {isError ? (
+              <div className={styles.status} role="alert">
+                <p>{t('Не удалось загрузить результаты поиска')}</p>
+                <button type="button" className={styles.more} onClick={() => {
+                  if (hasNextPage && currentData) void fetchNextPage()
+                  else void refetch()
+                }}>{t('Повторить')}</button>
+              </div>
+            ) : hasNextPage && (
+              <div ref={observerRef} className={styles.status}>
+                <button type="button" className={styles.more} disabled={isFetching} onClick={() => void fetchNextPage()}>
+                  {t(isFetching ? 'Загрузка' : 'Загрузить ещё аяты')}
+                </button>
+              </div>
+            )}
           </section>
         )}
       </div>
-    </div>
+    </main>
   )
 }
-
-// const searchText = data?.pages[0]?.search?.query || ''
-
-// const scrollToTop = () => {
-//   window.scrollTo({ top: 0, behavior: 'smooth' })
-// }
-/* <Button
-        className={styles.submitButton}
-        onClick={scrollToTop}>
-        {' '}
-        scroll up
-      </Button> */
-
-// const observerRef = useRef<IntersectionObserver | null>(null)
-// const loadMoreRef = useRef<HTMLDivElement | null>(null)
-
-// useEffect(() => {
-//   if (!hasNextPage || isFetching) return
-
-//   const observer = new IntersectionObserver(
-//     ([entry]) => {
-//       if (entry.isIntersecting) {
-//         fetchNextPage()
-//       }
-//     },
-//     {
-//       rootMargin: '300px',
-//       threshold: 0.5,
-//     }
-//   )
-
-//   if (loadMoreRef.current) {
-//     observer.observe(loadMoreRef.current)
-//   }
-
-//   observerRef.current = observer
-
-//   return () => observer.disconnect()
-// }, [hasNextPage, isFetching, fetchNextPage])

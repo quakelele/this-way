@@ -1,39 +1,29 @@
-import { MushafVerse, MushafWord } from "../model/types";
+import type { MushafVerse, MushafWord } from '../model/types'
 
-export const groupByLine = (
-    verses: MushafVerse[]
-  ): Record<number, MushafWord[]> => {
-    return verses.reduce((acc, verse) => {
-      const lastWordId = verse.words.at(-1)?.id;
-  
-      verse.words.forEach((word) => {
-        const lineNumber = word.line_number;
-        if (!acc[lineNumber]) acc[lineNumber] = [];
-  
-        acc[lineNumber].push({
-          ...word,
-          verse_number: verse.verse_number,
-          isLastInVerse: word.id === lastWordId,
-        });
-      });
-  
-      return acc;
-    }, {});
-  };
-  
-// import { MushafVerse, MushafWord } from "../model/types";
+interface Line {
+  words: MushafWord[]
+  chapterStarts: number[]
+}
 
-// export const groupByLine = (verses: MushafVerse[]): Record<number, MushafWord[]> => {
-//     return verses.reduce((acc, verse) => {
-//       verse.words.forEach((word) => {
-//         const lineNumber = word.line_number;
-//         if (!acc[lineNumber]) {
-//           acc[lineNumber] = [];
-//         }
-//         acc[lineNumber].push({ ...word, verse_number: verse.verse_number });
-//       });
-//       return acc;
-//     }, {} as Record<number, MushafWord[]>);
-//   };
+export function groupByLine(verses: MushafVerse[], page: number): Line[] {
+  const lines = new Map<number, Line>()
 
-  
+  for (const verse of [...verses].sort((a, b) => a.id - b.id)) {
+    const words = [...verse.words].sort((a, b) => a.position - b.position)
+    const last = words[words.length - 1]
+    for (const word of words) {
+      if (word.page_number !== page || !Number.isInteger(word.line_number)) continue
+      const line = lines.get(word.line_number) ?? { words: [], chapterStarts: [] }
+      if (verse.verse_number === 1 && word.position === 1) {
+        line.chapterStarts.push(Number(verse.verse_key.split(':')[0]))
+      }
+      line.words.push({
+        ...word,
+        verse_number: verse.verse_number,
+        isLastInVerse: word.id === last?.id,
+      })
+      lines.set(word.line_number, line)
+    }
+  }
+  return [...lines].sort(([a], [b]) => a - b).map(([, line]) => line)
+}

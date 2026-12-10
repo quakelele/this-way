@@ -1,118 +1,104 @@
-import { useState, useEffect, useCallback } from 'react'
-import { useParams, useNavigate } from 'react-router'
-import { useSelector, useDispatch } from 'react-redux'
+import { useState } from 'react'
+import { BookOpen, List } from 'lucide-react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useDispatch, useSelector } from 'react-redux'
 import { setLanguage } from 'app/store/slice/languageSlice'
-import { useVisibleInScroll } from 'shared/hooks/useVisibleInScroll'
-import styles from './QuranReader.module.scss'
+import type { RootState } from 'app/store/store'
+import { useTranslation } from 'shared/hooks/useTranslation'
+import { useStoredState } from 'shared/hooks/useStoredState'
+import { DEFAULT_RECITER, READER_RECITER_KEY, useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
+import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
+import { ROUTE } from 'shared/lib/constants'
+import { Mushaf } from 'entities/Mushaf/ui/Mushaf/Mushaf'
 import { ReaderControls } from '../ReaderControls/ReaderControls'
 import { ReaderContent } from '../ReaderContent/ReaderContent'
-import { TranslationOption } from 'features/QuranReader/lib/optionsQuranReader'
-import { useToggle } from 'shared/hooks/useToggle'
-import { RootState } from 'app/store/store'
-// import { HintBubble } from 'shared/ui/HintBubble/HintBubble'
+import { surahOptions } from '../../constants/surahs'
+import styles from './QuranReader.module.scss'
 
+interface ChapterProps {
+  chapterId: number
+  targetVerse?: string
+}
 
-export const QuranReader = () => {
-  const { id = '1' } = useParams()
-
-  const [chapterId, setChapterId] = useState<number>(Number(id) || 1)
-  const [reciter, setReciter] = useState<string>('ar.alafasy')
-
-  const quranToggle = useToggle()
-  const drawerToggler = useToggle()
-
-  const [isVisibleTransliteration, setIsVisibleTransliteration] = useState(
-    () => {
-      const storedLanguage = localStorage.getItem('language')
-      return storedLanguage
-        ? JSON.parse(storedLanguage)?.isVisibleTrans ?? false
-        : false
-    }
-  )
-
-  const isVisible = useVisibleInScroll()
+const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
+  const [reciter, setReciter] = useStoredState(READER_RECITER_KEY, DEFAULT_RECITER)
+  const [showTranscription, setShowTranscription] = useStoredState('quran-show-transcription', false)
+  const [showMushaf, setShowMushaf] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const language = useSelector((state: RootState) => state.language.lang)
-  const navigate = useNavigate()
+  const player = useQuranPlayer()
+  const { currentData: catalog } = useGetSurahListByLanguageQuery({ localLanguage: language.localLanguage }, { skip: !showMushaf })
+  const playingWord = player.current?.kind === 'word' && player.status === 'playing' ? player.current.wordId : null
   const dispatch = useDispatch()
+  const navigate = useNavigate()
+  const { t } = useTranslation()
 
-  useEffect(() => {
-    setChapterId(Number(id) || 1)
-    scrollToTop()
-  }, [id])
-
-  const scrollToTop = useCallback(() => {
-    window.scrollTo({
-      top: 0,
-      behavior: 'instant',
-    })
-  }, [])
-
-  const handleChapterChange = (value: number) => {
-    setChapterId(value)
-    navigate(`/${value}`)
-  }
-
-  const handleLanguageChange = (value: number, option: TranslationOption) => {
-    const newLang = {
-      selectedLanguage: option.label,
-      localLanguage: option.localLanguage,
-      translationLanguage: option.value,
-      isTajweedEnabled: language.isTajweedEnabled,
-    }
-    dispatch(setLanguage(newLang))
-    localStorage.setItem('language', JSON.stringify(newLang))
-  }
-
-  const handleTajweedChange = (checked: boolean) => {
-    const newLang = { ...language, isTajweedEnabled: checked }
-    dispatch(setLanguage(newLang))
-    localStorage.setItem('language', JSON.stringify(newLang))
-  }
-
-  const handleTransliterationChange = (checked: boolean) => {
-    setIsVisibleTransliteration(checked)
-    const newOption = { ...language, isVisibleTrans: checked }
-    dispatch(setLanguage(newOption))
-    localStorage.setItem('language', JSON.stringify(newOption))
-  }
-
-  const handleMushafToggle = (checked: boolean) => {
-    quranToggle.setValue(checked)
-  }
   return (
-    <main className={styles.main}>
-      
-      {/* <ToastHelper
-        text="ℹ️ Двойной клик — переключить режим"
-        position="top-right"
-        storageKey="modeHint"
-      /> */}
-
-
-
+    <main className={styles.main} data-reading-page>
       <ReaderControls
         chapterId={chapterId}
         reciter={reciter}
-        isVisible={isVisible}
-        drawerToggler={drawerToggler}
+        open={settingsOpen}
+        onOpenChange={setSettingsOpen}
         language={language}
-        isVisibleTransliteration={isVisibleTransliteration}
-        quranToggle={quranToggle}
-        onChapterChange={handleChapterChange}
+        showTranscription={showTranscription}
+        showMushaf={showMushaf}
+        onChapterChange={id => {
+          if (id === chapterId) return
+          navigate(`/${id}`)
+        }}
         onReciterChange={setReciter}
-        onLanguageChange={handleLanguageChange}
-        onTajweedChange={handleTajweedChange}
-        onTransliterationChange={handleTransliterationChange}
-        onMushafToggle={handleMushafToggle}
+        onTranslationChange={value => dispatch(setLanguage({ translationLanguage: value }))}
+        onTajweedChange={value => dispatch(setLanguage({ isTajweedEnabled: value }))}
+        onShowTranslationChange={value => dispatch(setLanguage({ isVisibleTrans: value }))}
+        onShowTranscriptionChange={setShowTranscription}
       />
-      <ReaderContent
-        drawerToggler={drawerToggler}
-        chapterId={chapterId}
-        reciter={reciter}
-        isVisibleTransliteration={isVisibleTransliteration}
-        quranToggle={quranToggle}
-        language={language}
-      />
+      <div className={styles.viewModes} role="group" aria-label={t('Режим чтения')}>
+        <button type="button" aria-pressed={!showMushaf} onClick={() => setShowMushaf(false)}>
+          <List size={17} aria-hidden="true" /> {t('Аяты')}
+        </button>
+        <button type="button" aria-pressed={showMushaf} onClick={() => setShowMushaf(true)}>
+          <BookOpen size={17} aria-hidden="true" /> {t('Мусхаф')}
+        </button>
+      </div>
+      {showMushaf ? (
+        <Mushaf chapterId={chapterId} chapters={catalog?.chapters} playingWord={playingWord}
+          onPlayWord={word => {
+            if (word.audio_url) player.toggleTrack({
+              kind: 'word', wordId: word.id, text: word.text_uthmani, url: word.audio_url,
+            })
+          }} />
+      ) : (
+        <ReaderContent
+          chapterId={chapterId}
+          reciter={reciter}
+          targetVerse={targetVerse}
+          showTranslation={!!language.isVisibleTrans}
+          showTranscription={showTranscription}
+          language={language}
+        />
+      )}
     </main>
   )
+}
+
+export const QuranReader = () => {
+  const { id = '' } = useParams()
+  const { hash } = useLocation()
+  const { t } = useTranslation()
+  const chapterId = /^\d+$/.test(id) ? Number(id) : NaN
+  const valid = chapterId >= 1 && chapterId <= surahOptions.length
+  const target = /^#ayah-(\d+:\d{1,3})$/.exec(hash)?.[1]
+  const targetVerse = target?.startsWith(`${chapterId}:`) ? target : undefined
+
+  if (!valid) {
+    return (
+      <main className={styles.missing} data-reading-page>
+        <h1>{t('Сура не найдена')}</h1>
+        <Link to={`/${ROUTE.READER}`}>{t('Все суры')}</Link>
+      </main>
+    )
+  }
+
+  return <ChapterReader key={`${chapterId}:${targetVerse ?? ''}`} chapterId={chapterId} targetVerse={targetVerse} />
 }

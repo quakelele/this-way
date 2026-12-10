@@ -1,87 +1,175 @@
-import { Spin } from 'antd'
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, Check, ListPlus, Pause, Play } from 'lucide-react'
+import type { Language } from 'app/store/slice/languageSlice'
 import { useTranslation } from 'shared/hooks/useTranslation'
-import { useGetAyaInfiniteQuery } from 'features/QuranReader/api/quranApi'
-import { useIntersectionObserver } from 'features/QuranReader/hooks/useIntersectionObserver'
-import { AyahCardQuran } from 'entities'
-import { Mushaf } from 'entities/Mushaf/ui/Mushaf/Mushaf'
+import { ROUTE } from 'shared/lib/constants'
+import { useFavorites } from 'features/Favorites/hooks/useFavorites'
+import { trackId, useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
+import type { QuranTrack } from 'features/QuranPlayer/model/playerContext'
+import { AyahCardQuran } from 'entities/AyahCard/ui/AyahCardQuran/AyahCardQuran'
+import { AYAH_PAGE_SIZE, useGetAyaInfiniteQuery } from '../../api/quranApi'
+import { useIntersectionObserver } from '../../hooks/useIntersectionObserver'
+import { optionsQuranReader } from '../../lib/optionsQuranReader'
+import { surahOptions } from '../../constants/surahs'
 import styles from './ReaderContent.module.scss'
-import { UseToggleTypes } from 'shared/hooks/useToggle'
 
 interface ReaderContentProps {
   chapterId: number
   reciter: string
-  isVisibleTransliteration: boolean
-  quranToggle: UseToggleTypes
-  drawerToggler: UseToggleTypes
-  language: {
-    selectedLanguage: string
-    localLanguage: string
-    translationLanguage: number
-    isTajweedEnabled: boolean
-  }
+  targetVerse?: string
+  showTranslation: boolean
+  showTranscription: boolean
+  language: Language
 }
 
 export const ReaderContent = ({
-  chapterId,
-  reciter,
-  isVisibleTransliteration,
-  quranToggle,
-  drawerToggler,
-  language,
+  chapterId, reciter, targetVerse, showTranslation, showTranscription, language,
 }: ReaderContentProps) => {
   const { t } = useTranslation()
-  const { data, isFetching, isLoading, fetchNextPage, hasNextPage } =
-    useGetAyaInfiniteQuery({
-      id: chapterId.toString(),
-      language,
-    })
+  const { favorites, toggleFavorite } = useFavorites()
+  const player = useQuranPlayer()
+  const currentId = player.current ? trackId(player.current) : null
+  const sequenceVerse = player.chapterSequence?.chapterId === chapterId &&
+    player.current?.kind === 'ayah' && player.current.verseKey.startsWith(`${chapterId}:`)
+    ? player.current.verseKey : undefined
+  const sequenceMatchesReciter = player.chapterSequence?.reciter === reciter
+  const [readerStart] = useState(() => targetVerse ?? sequenceVerse)
+  const chapterTrack = { kind: 'surah', chapterId, reciter } as const
+  const chapterPlaying = Boolean(sequenceVerse && sequenceMatchesReciter && player.status === 'playing')
+  const chapterQueued = player.queue.some(track => trackId(track) === trackId(chapterTrack))
+  const startPage = readerStart ? Math.max(1, Math.ceil(Number(readerStart.split(':')[1]) / AYAH_PAGE_SIZE)) : 1
+  const translationLocale = optionsQuranReader.find(option => option.value === language.translationLanguage)?.localLanguage
+  const {
+    currentData, isFetching, isError, isFetchingNextPage, isFetchingPreviousPage,
+    fetchNextPage, fetchPreviousPage,
+    hasNextPage, hasPreviousPage, refetch,
+  } = useGetAyaInfiniteQuery({
+    id: String(chapterId),
+    startPage,
+    language: {
+      translationLanguage: language.translationLanguage,
+      localLanguage: translationLocale ?? language.localLanguage,
+      isTajweedEnabled: language.isTajweedEnabled,
+    },
+  }, { initialPageParam: startPage })
   const observerRef = useIntersectionObserver({
     isFetching,
-    hasNextPage,
+    hasNextPage: hasNextPage && !isError,
     fetchNextPage,
-    // quranToggle,
   })
+  const verses = currentData?.pages.flatMap(page => page.verses) ?? []
+  const targetReady = verses.some(verse => verse.verse_key === targetVerse)
+  const sequenceReady = verses.some(verse => verse.verse_key === sequenceVerse)
+  const firstVerseNumber = verses[0]?.verse_number
+  const lastVerseNumber = verses[verses.length - 1]?.verse_number
+  const wentToTarget = useRef(false)
+  const lastFollowed = useRef<string | undefined>(undefined)
+
+  useEffect(() => {
+    if (!targetReady || wentToTarget.current) return
+    wentToTarget.current = true
+    const timer = requestAnimationFrame(() => {
+      const ayah = document.getElementById(`ayah-${targetVerse}`)
+      ayah?.focus({ preventScroll: true })
+      ayah?.scrollIntoView({ block: 'start' })
+    })
+    return () => cancelAnimationFrame(timer)
+  }, [targetReady, targetVerse])
+
+  useEffect(() => {
+    if (!sequenceVerse || player.status !== 'playing') return
+    if (sequenceReady) {
+      if (lastFollowed.current === sequenceVerse) return
+      lastFollowed.current = sequenceVerse
+      const ayah = document.getElementById(`ayah-${sequenceVerse}`)
+      const bounds = ayah?.getBoundingClientRect()
+      if (bounds && (bounds.top < 140 || bounds.top > window.innerHeight - 145)) {
+        ayah?.scrollIntoView({ block: 'start' })
+      }
+      return
+    }
+    if (isFetching || isError) return
+    const number = Number(sequenceVerse.split(':')[1])
+    if (hasNextPage && lastVerseNumber && number > lastVerseNumber) void fetchNextPage()
+    if (hasPreviousPage && firstVerseNumber && number < firstVerseNumber) void fetchPreviousPage()
+  }, [sequenceVerse, sequenceReady, player.status, isFetching, isError, hasNextPage, hasPreviousPage,
+    firstVerseNumber, lastVerseNumber, fetchNextPage, fetchPreviousPage])
 
   return (
-    <>
-      {quranToggle.value ? (
-        <Mushaf chapterId={chapterId} />
-      ) : (
-        <section className={styles.content}>
-          {data?.pages.map(page =>
-            page.verses.map(ayah => (
-              <AyahCardQuran
-                drawerToggler={drawerToggler}
-                isVisible={isVisibleTransliteration}
-                key={ayah.id}
-                reciter={reciter}
-                {...ayah}
-              />
-            ))
-          )}
-          {isLoading && (
-            <div className={styles.status}>
-              <Spin />
-              <p className={styles.loadingText}>{t('Загрузка аятов')}...</p>
-            </div>
-          )}
-          <div
-            ref={observerRef}
-            style={{ height: 1 }}
-          />
-          {isFetching && !isLoading && (
-            <div className={styles.status}>
-              <Spin />
-              <p className={styles.loadingText}>{t('Загрузка')}...</p>
-            </div>
-          )}
-          {!hasNextPage && !isLoading && !isFetching && (
-            <div className={styles.status}>
-              <p className={styles.loadingText}>{t('Все аяты прочитаны')}</p>
-            </div>
-          )}
-        </section>
+    <section className={styles.content}>
+      <div className={styles.chapterActions}>
+        <button className={styles.link} onClick={() => {
+          if (sequenceVerse && sequenceMatchesReciter) player.toggle()
+          else player.playChapterFrom(chapterId, reciter)
+        }}>
+          {chapterPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
+          {t(chapterPlaying ? 'Пауза' : 'Слушать суру целиком')}
+        </button>
+        <button className={styles.link} onClick={() => player.add(chapterTrack)} disabled={chapterQueued}>
+          {chapterQueued ? <Check size={16} aria-hidden="true" /> : <ListPlus size={16} aria-hidden="true" />}
+          {t(chapterQueued ? 'В очереди' : 'В очередь')}
+        </button>
+      </div>
+      {hasPreviousPage && (
+        <div className={styles.status}>
+          <button disabled={isFetching} className={styles.link} onClick={() => void fetchPreviousPage()}>
+            {t(isFetchingPreviousPage ? 'Загрузка' : 'Предыдущие аяты')}
+          </button>
+        </div>
       )}
-    </>
+
+      {!verses.length && (
+        <div className={styles.status} role={isError ? 'alert' : 'status'}>
+          <p>{t(isError ? 'Не удалось загрузить аяты' : !currentData || isFetching ? 'Загрузка аятов' : 'Аяты не найдены')}</p>
+          {isError && <button className={styles.link} onClick={() => void refetch()}>{t('Повторить')}</button>}
+        </div>
+      )}
+
+      {verses.map(ayah => {
+        const track: QuranTrack = { kind: 'ayah', verseKey: ayah.verse_key, reciter }
+        const selected = currentId === trackId(track)
+        return (
+          <AyahCardQuran key={ayah.id} {...ayah}
+            translationLocale={translationLocale}
+            showTranslation={showTranslation} showTranscription={showTranscription}
+            active={selected && player.status !== 'error'} playing={selected && player.status === 'playing'}
+            audioLoading={selected && player.status === 'loading'}
+            bookmarked={favorites.includes(ayah.verse_key)}
+            onPlay={() => {
+              if (selected && (player.status === 'playing' || sequenceMatchesReciter && sequenceVerse === ayah.verse_key)) player.toggle()
+              else player.playChapterFrom(chapterId, reciter, ayah.verse_number)
+            }} onBookmark={() => toggleFavorite(ayah.verse_key)} />
+        )
+      })}
+
+      {hasNextPage && (
+        <div className={styles.status} ref={observerRef}>
+          <button disabled={isFetching} className={styles.link} onClick={() => void fetchNextPage()}>
+            {t(isFetchingNextPage ? 'Загрузка аятов' : 'Загрузить ещё аяты')}
+          </button>
+        </div>
+      )}
+      {verses.length > 0 && isError && (
+        <div className={styles.status} role="alert">
+          <p>{t('Не удалось загрузить аяты')}</p>
+          {!hasNextPage && !hasPreviousPage && (
+            <button className={styles.link} onClick={() => void refetch()}>{t('Повторить')}</button>
+          )}
+        </div>
+      )}
+      {verses.length > 0 && !hasNextPage && !isFetching && !isError && (
+        <footer className={styles.status}>
+          <p>{t('Конец суры')}</p>
+          {chapterId < surahOptions.length && (
+            <Link className={styles.link} to={`/${chapterId + 1}`}>
+              {t('Следующая сура')} <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
+          <Link className={styles.link} to={`/${ROUTE.READER}`}>{t('Все суры')}</Link>
+        </footer>
+      )}
+
+    </section>
   )
 }

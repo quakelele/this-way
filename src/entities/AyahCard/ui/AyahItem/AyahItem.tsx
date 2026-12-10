@@ -1,7 +1,6 @@
-import { Divider, Tag, Tooltip } from 'antd'
+import { Tag } from 'antd'
 import styles from './AyahItem.module.scss'
 import { CopyButton } from 'shared/ui/CopyButton/CopyButton'
-import { Heart } from 'lucide-react'
 import { stripHtml } from 'entities/AyahCard/helpers/stripHtml'
 
 type Props = {
@@ -28,7 +27,7 @@ export const AyahItem = ({
           color="lime">
           {surahKey.split(':')[1]}
         </Tag>
-        <p>{arabianText}</p>
+        <p lang="ar" dir="rtl">{arabianText}</p>
       </div>
       <div className={styles.translation}>
         <div
@@ -36,17 +35,8 @@ export const AyahItem = ({
           className={styles.translationText}></div>
       </div>
       <div className={styles.buttonBlock}>
-        <button
-        // onClick={() => addToFavorites()}
-        // className={`${styles.favoriteButton} ${isFavorite ? styles.favoriteActive : ''}`}
-        >
-          <Tooltip title="Добавить в избранное">
-            <Heart size={20} />
-          </Tooltip>
-        </button>
         <CopyButton text={arabicAndTranslateCopy} />
       </div>
-      <Divider />
     </div>
   )
 }

@@ -7,11 +7,11 @@
 
 // 🌈 Цвета таджвида
 .madda_necessary {
-  color: #ff0000;
+  color: var(--tajweed-red, #ff0000);
 }
 
 .madda_normal {
-  color: #007dfa;
+  color: var(--tajweed-blue, #007dfa);
 }
 
 .ham_wasl {
@@ -19,7 +19,7 @@
 }
 
 .idgham_wo_ghunnah {
-  color: #8614b8;
+  color: var(--tajweed-purple, #8614b8);
 }
 
 .madda_permissible {
@@ -27,7 +27,7 @@
 }
 
 .laam_shamsiyah {
-  color: #e91e63;
+  color: var(--tajweed-red, #e91e63);
 }
 
 .ikhafa {
@@ -43,7 +43,7 @@
 }
 
 .madda_obligatory {
-  color: #d50000;
+  color: var(--tajweed-red, #d50000);
 }
 
 .qalaqah {
@@ -51,16 +51,16 @@
 }
 
 .idgham_shafawi {
-  color: #3f51b5;
+  color: var(--tajweed-blue, #3f51b5);
 }
 
 .idgham_ghunnah {
-  color: #673ab7;
+  color: var(--tajweed-purple, #673ab7);
 }
 
 .izhar,
 .izhar_halqi {
-  color: #795548;
+  color: var(--tajweed-brown, #795548);
 }
 
 .iqlab {
@@ -79,11 +79,11 @@
 .ayahEnd {
   font-size: 1.2rem;
   margin-left: 0.5rem;
-  background: #eee;
+  background: var(--reader-raised, #eee);
   border-radius: 50%;
   padding: 0.2rem 0.6rem;
   display: inline-block;
   font-weight: bold;
-  color: #000;
+  color: var(--reader-accent, #000);
   line-height: 1rem;
 }
