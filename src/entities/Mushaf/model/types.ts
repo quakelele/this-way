@@ -4,11 +4,13 @@ export type MushafWord = {
     audio_url: string | null;
     char_type_name: string;
     text_uthmani: string;
+    code_v2: string;
     line_number: number;
     page_number: number;
     translation: { text: string; language_name: string };
     transliteration: { text: string | null; language_name: string };
     verse_number: number;
+    verse_key?: string;
     isLastInVerse?: boolean;
   };
 

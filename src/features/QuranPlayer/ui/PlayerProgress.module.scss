@@ -1,0 +1,22 @@
+// Shared by the player and the listening page. The colours come from the place of use.
+.progress {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  color: var(--player-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+
+  input { grid-column: 1 / -1; @include player-range; }
+  span:last-child { text-align: end; }
+}
+
+.line {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  bottom: 0;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--player-accent);
+  transform-origin: left;
+}

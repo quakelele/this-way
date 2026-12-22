@@ -1,0 +1,13 @@
+.word {
+  border-radius: 0.2em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  * { cursor: inherit; }
+
+  &[data-playing] { background: var(--reader-word, #ffd9a8); }
+
+  @media (hover: hover) {
+    &:hover:not([data-playing]) { background: var(--reader-raised, #edf3ee); }
+  }
+}

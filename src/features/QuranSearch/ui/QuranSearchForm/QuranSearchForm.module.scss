@@ -142,3 +142,42 @@
   .spin { animation: spin 0.85s linear infinite; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@include light-theme {
+  .card {
+    border-color: #e9b57d;
+    background: linear-gradient(154deg, #fffdf9, #fff8ec);
+    box-shadow: 0 12px 38px #7a4a1a24;
+  }
+
+  .selectShell, .inputShell {
+    border-color: #d9c8b1;
+    background: #fff;
+    &:focus-within { border-color: var(--search-accent); }
+  }
+
+  .selectShell {
+    select { color-scheme: light; }
+    option { background: #fff; }
+  }
+
+  .inputShell input::placeholder { color: #7d7063; }
+  .clear { color: #65584b; &:hover { background: #fbeedc; } &:disabled { background: transparent; } }
+
+  .submit {
+    border-color: #e0852f;
+    background: linear-gradient(180deg, #ffb65b, #ff9630);
+    box-shadow: 0 6px 18px #e07a1a3d;
+    color: #2a1705;
+    &:hover { background: linear-gradient(180deg, #ffc275, #ffa345); }
+  }
+
+  .error { color: #a32a12; }
+  .examples h2 { &::before, &::after { background: #b98f6680; } }
+
+  .examples button {
+    border-color: #e0cdb3;
+    background: #fffdf9;
+    &:hover { background: #fdeedb; color: #8f3f05; }
+  }
+}

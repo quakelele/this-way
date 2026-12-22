@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { withWordAudio } from 'shared/lib/wordAudio'
 import type {
   AyahAudioResponse,
   AyahTransliterationResponse,
@@ -8,6 +9,7 @@ import type {
 import { QURAN_TRANSLATION_BASE_URL } from '../constants/urls'
 
 export const AYAH_PAGE_SIZE = 12
+const WORD_FIELDS = 'text_uthmani,audio_url'
 
 export const quranApi = createApi({
   tagTypes: ['ay'],
@@ -26,8 +28,9 @@ export const quranApi = createApi({
     getVerse: build.query<{ verse: Verses }, { verseKey: string; translation: number }>({
       query: ({ verseKey, translation }) => ({
         url: `verses/by_key/${verseKey}`,
-        params: { translations: translation, fields: 'text_uthmani' },
+        params: { translations: translation, fields: 'text_uthmani', words: true, word_fields: WORD_FIELDS },
       }),
+      transformResponse: ({ verse }: { verse: Verses }) => ({ verse: withWordAudio(verse) }),
     }),
     getChapterAudio: build.query<{ audio_file: { audio_url: string } }, { chapterId: number; reciterId: number }>({
       query: ({ chapterId, reciterId }) => `chapter_recitations/${reciterId}/${chapterId}`,
@@ -51,11 +54,14 @@ export const quranApi = createApi({
             translations: language.translationLanguage,
             language: language.localLanguage,
             fields: language.isTajweedEnabled ? 'text_uthmani,text_uthmani_tajweed' : 'text_uthmani',
+            words: true,
+            word_fields: WORD_FIELDS,
             per_page: AYAH_PAGE_SIZE,
             page: pageParam,
           },
         }
       },
+      transformResponse: (data: GetAyaResponse) => ({ ...data, verses: data.verses.map(withWordAudio) }),
       infiniteQueryOptions: {
         initialPageParam: 1,
         getNextPageParam: lastPage => {
@@ -92,6 +98,7 @@ export const quranApi = createApi({
 export const {
   useLazyGetChapterAyahAudioQuery,
   useGetVerseQuery,
+  useLazyGetVerseQuery,
   useLazyGetChapterAudioQuery,
   useLazyGetTransliterationQuery,
   useGetAyaInfiniteQuery,

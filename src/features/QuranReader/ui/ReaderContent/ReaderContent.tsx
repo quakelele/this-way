@@ -5,7 +5,7 @@ import type { Language } from 'app/store/slice/languageSlice'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { ROUTE } from 'shared/lib/constants'
 import { useFavorites } from 'features/Favorites/hooks/useFavorites'
-import { trackId, useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
+import { trackId, useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
 import type { QuranTrack } from 'features/QuranPlayer/model/playerContext'
 import { AyahCardQuran } from 'entities/AyahCard/ui/AyahCardQuran/AyahCardQuran'
 import { AYAH_PAGE_SIZE, useGetAyaInfiniteQuery } from '../../api/quranApi'
@@ -21,14 +21,19 @@ interface ReaderContentProps {
   showTranslation: boolean
   showTranscription: boolean
   language: Language
+  onAyahInView: (verseKey: string, page: number) => void
 }
 
+const toolbarBottom = () =>
+  document.querySelector('[data-reader-toolbar]')?.getBoundingClientRect().bottom ?? 0
+
 export const ReaderContent = ({
-  chapterId, reciter, targetVerse, showTranslation, showTranscription, language,
+  chapterId, reciter, targetVerse, showTranslation, showTranscription, language, onAyahInView,
 }: ReaderContentProps) => {
   const { t } = useTranslation()
   const { favorites, toggleFavorite } = useFavorites()
   const player = useQuranPlayer()
+  const { playingWord, playWord } = useWordAudio()
   const currentId = player.current ? trackId(player.current) : null
   const sequenceVerse = player.chapterSequence?.chapterId === chapterId &&
     player.current?.kind === 'ayah' && player.current.verseKey.startsWith(`${chapterId}:`)
@@ -84,7 +89,7 @@ export const ReaderContent = ({
       lastFollowed.current = sequenceVerse
       const ayah = document.getElementById(`ayah-${sequenceVerse}`)
       const bounds = ayah?.getBoundingClientRect()
-      if (bounds && (bounds.top < 140 || bounds.top > window.innerHeight - 145)) {
+      if (bounds && (bounds.top < toolbarBottom() || bounds.top > window.innerHeight - 145)) {
         ayah?.scrollIntoView({ block: 'start' })
       }
       return
@@ -95,6 +100,27 @@ export const ReaderContent = ({
     if (hasPreviousPage && firstVerseNumber && number < firstVerseNumber) void fetchPreviousPage()
   }, [sequenceVerse, sequenceReady, player.status, isFetching, isError, hasNextPage, hasPreviousPage,
     firstVerseNumber, lastVerseNumber, fetchNextPage, fetchPreviousPage])
+
+  useEffect(() => {
+    const loaded = currentData?.pages.flatMap(page => page.verses) ?? []
+    let frame = 0
+    const report = () => {
+      frame = 0
+      const top = toolbarBottom() + 24
+      const verse = loaded.find(item => {
+        const card = document.getElementById(`ayah-${item.verse_key}`)
+        return card && card.getBoundingClientRect().bottom > top
+      })
+      if (verse) onAyahInView(verse.verse_key, verse.page_number)
+    }
+    const onScroll = () => { frame ||= requestAnimationFrame(report) }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(frame)
+    }
+  }, [currentData, onAyahInView])
 
   return (
     <section className={styles.content}>
@@ -131,7 +157,7 @@ export const ReaderContent = ({
         const selected = currentId === trackId(track)
         return (
           <AyahCardQuran key={ayah.id} {...ayah}
-            translationLocale={translationLocale}
+            translationLocale={translationLocale} playingWord={playingWord} onPlayWord={playWord}
             showTranslation={showTranslation} showTranscription={showTranscription}
             active={selected && player.status !== 'error'} playing={selected && player.status === 'playing'}
             audioLoading={selected && player.status === 'loading'}

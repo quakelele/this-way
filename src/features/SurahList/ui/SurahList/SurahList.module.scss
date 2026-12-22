@@ -34,6 +34,25 @@
   &:hover { background: var(--reader-hover); }
 }
 
+.resume {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: min(100%, 32rem);
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--reader-active-border);
+  border-radius: 0.875rem;
+  background: var(--reader-raised);
+  color: var(--reader-text);
+  line-height: 1.4;
+
+  &:hover { background: var(--reader-hover); color: var(--reader-text); }
+  svg { flex: none; color: var(--reader-accent); }
+  span { flex: 1; min-width: 0; }
+  strong { display: block; color: var(--reader-accent); font-size: 1.05rem; }
+}
+
 .search {
   display: flex;
   align-items: center;

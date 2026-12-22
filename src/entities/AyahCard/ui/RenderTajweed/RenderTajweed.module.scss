@@ -87,3 +87,15 @@
   color: var(--reader-accent, #000);
   line-height: 1rem;
 }
+
+@include light-theme {
+  .ham_wasl { color: #15803d; }
+  .madda_permissible { color: #946200; }
+  .ikhafa { color: #00798a; }
+  .ghunnah { color: #2e7d32; }
+  .slnt { color: #757575; }
+  .qalaqah { color: #b85a00; }
+  .iqlab { color: #00796b; }
+  .ikhfa_meem, .ikhfa_meem_shafawi { color: #546e7a; }
+  .izhar_shafawi { color: #4b7a22; }
+}

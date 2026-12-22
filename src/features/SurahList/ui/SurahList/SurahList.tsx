@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Bookmark, Check, ListPlus, Pause, Play, Search } from 'lucide-react'
+import { ArrowRight, Bookmark, BookOpen, Check, ListPlus, Pause, Play, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
@@ -7,6 +7,7 @@ import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahList
 import { SurahCard } from 'entities/Surah/ui/SurahCard/SurahCard'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
+import { ayahPath, mushafPath, readReadingPosition } from 'features/QuranReader/lib/readingPosition'
 import { ROUTE } from 'shared/lib/constants'
 import { readReaderReciter, trackId, useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
 import styles from './SurahList.module.scss'
@@ -22,6 +23,9 @@ export const SurahsList = () => {
   const currentId = player.current ? trackId(player.current) : null
   const { currentData, isError, refetch } = useGetSurahListByLanguageQuery({ localLanguage })
   const [search, setSearch] = useState('')
+  const [position] = useState(readReadingPosition)
+  const [lastChapter, lastVerse] = position?.verseKey.split(':') ?? []
+  const lastSurah = surahOptions[Number(lastChapter) - 1]?.label
   const filter = normalize(search)
   const chapters = currentData?.chapters.filter(surah => {
     const option = surahOptions[surah.id - 1]?.label
@@ -39,6 +43,20 @@ export const SurahsList = () => {
           {t('Закладки')}
         </Link>
       </header>
+
+      {position && lastSurah && (
+        <Link className={styles.resume}
+          to={position.page ? mushafPath(lastChapter, position.page, position.verseKey) : ayahPath(position.verseKey)}>
+          <BookOpen size={24} aria-hidden="true" />
+          <span>
+            <strong>{t('Продолжить чтение')}</strong>
+            {lastChapter}. {t(lastSurah.russian)} · {position.page
+              ? `${t('Мусхаф')}, ${t('Страница').toLowerCase()} ${position.page}`
+              : `${t('Аят').toLowerCase()} ${lastVerse}`}
+          </span>
+          <ArrowRight size={20} aria-hidden="true" />
+        </Link>
+      )}
 
       <label className={styles.search}>
         <Search size={18} aria-hidden="true" />

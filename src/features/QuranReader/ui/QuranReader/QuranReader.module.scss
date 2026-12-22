@@ -14,29 +14,3 @@
   h1 { margin-bottom: 1rem; }
   a { text-decoration: underline; }
 }
-
-.viewModes {
-  display: inline-flex;
-  width: fit-content;
-  gap: 0.125rem;
-  padding: 0.2rem;
-  margin: 0.15rem 0 0.65rem;
-  border: 1px solid var(--reader-border);
-  border-radius: 0.75rem;
-  background: var(--reader-panel);
-
-  button {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    gap: 0.4rem;
-    padding: 0 0.65rem;
-    border-radius: 0.55rem;
-    color: var(--reader-muted);
-
-    &:hover, &[aria-pressed='true'] {
-      background: var(--reader-hover);
-      color: var(--reader-accent);
-    }
-  }
-}

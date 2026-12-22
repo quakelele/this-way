@@ -25,6 +25,7 @@
   gap: 0.4rem;
 }
 
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1rem; }
 .toolbar { margin-bottom: 0.75rem; }
 .modes { margin-inline-end: auto; }
 

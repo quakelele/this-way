@@ -73,7 +73,7 @@
 }
 
 .time {
-  font-size: clamp(2.625rem, 10vw, 3.125rem);
+  font-size: clamp(4.5rem, 21vw, 6.25rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.045em;
@@ -81,9 +81,12 @@
 }
 
 .date {
-  margin: 0.35rem 0 0.75rem 0.15rem;
-  color: #d2ced1;
-  font-size: 0.8125rem;
+  margin: 0.5rem 0 1rem 0.15rem;
+  color: #e6e2e4;
+  font-size: clamp(1.15rem, 5vw, 1.4rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-shadow: 0 1px 10px #000a;
 }
 
 .nextPrayer {
@@ -164,4 +167,30 @@
   color: #dfdfe6;
   font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
+}
+
+@include light-theme {
+  .header::before {
+    background:
+      linear-gradient(90deg, #fffaf08c 0%, transparent 65%),
+      linear-gradient(0deg, #fffdf9 0%, #fffdf900 22%),
+      url('../../../../assets/prayer-morning.webp') 72% 43% / cover no-repeat;
+  }
+
+  .city, .settings { color: #3a3027; }
+  .date { color: #43372c; text-shadow: 0 0 10px #fffaf0; }
+  .nextPrayer { border-color: #dda061; background: #fffaf1ee; color: #43372c; }
+
+  .prayerItem { border-color: #eadcc8; background: linear-gradient(115deg, #fffefb, #fdf7ec); }
+
+  .active {
+    border-color: #e39a52;
+    background: linear-gradient(105deg, #ffdfb8, #fff3e0 68%);
+    box-shadow: -3px 0 0 0 #e07a1a, 0 4px 16px #e07a1a2e;
+  }
+
+  .icon { color: #75675a; }
+  .prayerName { color: #2b241d; }
+  .prayerTime { color: #3f352b; }
+  .active .icon, .active .prayerTime { color: #a84c08; }
 }

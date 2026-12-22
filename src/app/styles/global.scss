@@ -38,9 +38,16 @@ body {
   html body { width: 100% !important; }
 }
 
-html:has([data-home-page], [data-search-page], [data-prayer-page], [data-reading-page]) {
+html {
   background: #101215;
   color-scheme: dark;
+  --focus-ring: #ffab57;
+}
+
+html[data-theme='light'] {
+  background: #faf5ec;
+  color-scheme: light;
+  --focus-ring: #b4560a;
 }
 
 a {

@@ -1,9 +1,10 @@
-import { Fragment, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect } from 'react'
 import { surahs } from 'entities/AyahCard/model/surahs'
 import { BasmalaSvg } from 'shared/ui/BasmalaSvg/BasmalaSvg'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { useGetMushafPageQuery } from '../../api/mushafApi'
 import { quranSurahPages } from '../../lib/quranSurahPages'
+import { isFullLine, mushafFontFamily, useMushafFont } from '../../lib/mushafFont'
 import { groupByLine } from '../../utils/groupByLine'
 import type { MushafChapter, MushafWord } from '../../model/types'
 import { PaginationControls } from '../PaginationControls/PaginationControls'
@@ -12,73 +13,69 @@ import styles from './Mushaf.module.scss'
 
 interface MushafProps {
   chapterId: number
+  page?: number
+  targetVerse?: string
   chapters?: MushafChapter[]
   playingWord: number | null
   onPlayWord: (word: MushafWord) => void
+  onPageChange: (page: number) => void
+  onPageLoaded: (page: number, verseKeys: string[]) => void
 }
 
-export const Mushaf = ({ chapterId, chapters, playingWord, onPlayWord }: MushafProps) => {
-  const [selectedPage, setSelectedPage] = useState<number | null>(null)
+export const Mushaf = ({
+  chapterId, page: selectedPage, targetVerse, chapters, playingWord, onPlayWord, onPageChange, onPageLoaded,
+}: MushafProps) => {
   const { t } = useTranslation()
   const chapter = chapters?.find(surah => surah.id === chapterId)
   const page = selectedPage ?? chapter?.pages[0] ?? quranSurahPages[chapterId] ?? 1
   const { currentData, isError, refetch } = useGetMushafPageQuery(page)
   const lines = currentData ? groupByLine(currentData.verses, page) : []
-  const pageRef = useRef<HTMLDivElement>(null)
+  const font = useMushafFont(page)
 
-  useLayoutEffect(() => {
-    const sheet = pageRef.current
-    if (!sheet) return
-    const rows = [...sheet.querySelectorAll<HTMLElement>('[data-mushaf-line]')]
-    const fit = () => {
-      const scale = rows.reduce((ratio, line) => {
-        const width = line.offsetWidth
-        const available = line.parentElement?.clientWidth
-        return width && available ? Math.min(ratio, available / width) : ratio
-      }, 1)
-      sheet.style.setProperty('--mushaf-scale', String(scale))
-    }
-    const observer = new ResizeObserver(fit)
-    observer.observe(sheet)
-    rows.forEach(row => observer.observe(row))
-    fit()
-    return () => observer.disconnect()
-  }, [currentData])
+  useEffect(() => {
+    if (currentData) onPageLoaded(page, currentData.verses.map(verse => verse.verse_key))
+  }, [currentData, page, onPageLoaded])
 
   return (
     <section className={styles.mushafContainer} aria-label={t('Мусхаф')}>
-      {lines.length ? (
-        <div ref={pageRef} className={styles.page} lang="ar" dir="rtl">
-          {lines.map(line => (
-            <Fragment key={line.words[0].line_number}>
-              {line.chapterStarts.map(id => {
-                const surah = chapters?.find(item => item.id === id)
-                const name = surah?.name_arabic ?? surahs[id]?.arabic
-                const basmala = surah?.bismillah_pre ?? (id !== 1 && id !== 9)
-                return (
-                  <header key={id} className={styles.chapter}>
-                    <h2>{name}</h2>
-                    {basmala && (
-                      <div className={styles.basmala} role="img" aria-label="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ">
-                        <BasmalaSvg />
-                      </div>
-                    )}
-                  </header>
-                )
-              })}
-              <MushafLine words={line.words} playingWord={playingWord} onPlayWord={onPlayWord} />
-            </Fragment>
-          ))}
+      {lines.length && font.ready ? (
+        <div className={styles.page} lang="ar" dir="rtl">
+          <div className={styles.lines} style={{ fontFamily: mushafFontFamily(page) }}>
+            {lines.map(line => (
+              <Fragment key={line.words[0].line_number}>
+                {line.chapterStarts.map(id => {
+                  const surah = chapters?.find(item => item.id === id)
+                  const name = surah?.name_arabic ?? surahs[id]?.arabic
+                  const basmala = surah?.bismillah_pre ?? (id !== 1 && id !== 9)
+                  return (
+                    <header key={id} className={styles.chapter}>
+                      <h2>{name}</h2>
+                      {basmala && (
+                        <div className={styles.basmala} role="img" aria-label="بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ">
+                          <BasmalaSvg />
+                        </div>
+                      )}
+                    </header>
+                  )
+                })}
+                <MushafLine words={line.words} full={isFullLine(line.words, page)} targetVerse={targetVerse}
+                  playingWord={playingWord} onPlayWord={onPlayWord} />
+              </Fragment>
+            ))}
+          </div>
         </div>
-      ) : isError ? (
+      ) : isError || font.isError ? (
         <div className={styles.status} role="alert">
           {t('Не удалось загрузить аяты')}{' '}
-          <button type="button" className={styles.retry} onClick={() => void refetch()}>{t('Повторить')}</button>
+          <button type="button" className={styles.retry} onClick={() => {
+            if (isError) void refetch()
+            if (font.isError) font.retry()
+          }}>{t('Повторить')}</button>
         </div>
       ) : (
-        <div className={styles.status} role="status">{t(currentData ? 'Аяты не найдены' : 'Загрузка')}</div>
+        <div className={styles.status} role="status">{t(currentData && !lines.length ? 'Аяты не найдены' : 'Загрузка')}</div>
       )}
-      <PaginationControls page={page} setPage={setSelectedPage} />
+      <PaginationControls page={page} setPage={onPageChange} />
     </section>
   )
 }

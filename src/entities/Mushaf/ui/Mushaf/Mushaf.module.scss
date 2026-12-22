@@ -11,7 +11,14 @@
   border: 1px solid var(--reader-border, #e6e4d8);
   border-radius: 1rem;
   color: var(--reader-ayah, #242822);
-  font-family: $arabic-description;
+  container-type: inline-size;
+}
+
+// The widest line of the page fonts is just under 16em, so 16.1 lines the text up with both edges.
+.lines {
+  width: min(100%, 44rem);
+  margin: 0 auto;
+  font-size: min(calc(100cqi / 16.1), calc(44rem / 16.1));
 }
 
 .chapter {

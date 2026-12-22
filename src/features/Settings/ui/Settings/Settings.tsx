@@ -1,4 +1,3 @@
-import { Localization } from 'features/Localization/ui/Localization/Localization'
 import styles from './Settings.module.scss'
 
 import { LocationSetting } from 'entities/LocationSetting/ui/LocationSetting/LocationSetting'
@@ -7,7 +6,7 @@ import { useTranslation } from 'shared/hooks/useTranslation'
 export const Settings = () => {
   const { t } = useTranslation()
   return (
-    <div className={styles.container}>
+    <div className={styles.container} data-prayer-page>
       <div className={styles.content}>
         <div className={styles.header}>
           <h1>{t('Настройки')}</h1>

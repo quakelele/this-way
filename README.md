@@ -1,54 +1,96 @@
-# React + TypeScript + Vite
+<div align="center">
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+# QuranApp
 
-Currently, two official plugins are available:
+**Коран, время молитвы и 99 имён Аллаха в одном месте**
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Чтение по аятам и страницам мусхафа, звук каждого слова, светлая и тёмная тема.<br>
+Работает в браузере на телефоне и компьютере. Без регистрации.
 
-## Expanding the ESLint configuration
+### [Открыть приложение →](https://this-way.vercel.app)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+![React](https://img.shields.io/badge/React_19-b4560a?style=flat-square&logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-b4560a?style=flat-square&logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite_6-b4560a?style=flat-square&logo=vite&logoColor=white)
+![Redux Toolkit](https://img.shields.io/badge/Redux_Toolkit-b4560a?style=flat-square&logo=redux&logoColor=white)
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/hero-dark.webp">
+  <img src="docs/hero.webp" alt="Главный экран: время молитвы" width="900">
+</picture>
+
+</div>
+
+## Экраны
+
+| Аяты | Мусхаф | Плеер | Имена Аллаха |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/reader.webp" alt="Чтение по аятам" width="210"> | <img src="docs/mushaf.webp" alt="Страница мусхафа" width="210"> | <img src="docs/player.webp" alt="Аудиоплеер" width="210"> | <img src="docs/names.webp" alt="Имена Аллаха" width="210"> |
+
+## Возможности
+
+**Чтение**
+- Аяты с переводом, транскрипцией и цветным таджвидом.
+- Мусхаф: 604 страницы, строки стоят так же, как в печатном издании.
+- Нажмите на слово, чтобы услышать, как оно читается.
+- Переход к любой суре, аяту или странице по номеру.
+- Место чтения запоминается, продолжить можно одним нажатием.
+
+**Прослушивание**
+- Чтецы: Аль-Афаси, Аш-Шатри, Аль-Хусари.
+- Сура целиком или с выбранного аята, очередь, повтор и скорость.
+
+**Каждый день**
+- Время молитвы для вашего города и время до следующей молитвы.
+- 99 имён Аллаха со значением и произношением.
+- Закладки для аятов и имён, поиск по Корану.
+
+Интерфейс на русском и азербайджанском. Переводы Корана: русский (Кулиев, Абу Адель), азербайджанский, турецкий, английский.
+
+## Запуск
+
+Нужен [Node.js](https://nodejs.org) 20 или новее.
+
+```bash
+git clone https://github.com/quakelele/this-way.git
+cd this-way
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Откройте адрес, который появится в терминале, обычно `http://localhost:5173`.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Команда | Что делает |
+| --- | --- |
+| `npm run dev` | запускает проект для разработки |
+| `npm run build` | собирает готовую версию в `dist` |
+| `npm run preview` | показывает собранную версию |
+| `npm run lint` | проверяет код |
 
-export default tseslint.config({
-  plugins: {
-    // Add the react-x and react-dom plugins
-    'react-x': reactX,
-    'react-dom': reactDom,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended typescript rules
-    ...reactX.configs['recommended-typescript'].rules,
-    ...reactDom.configs.recommended.rules,
-  },
-})
+## Структура
+
+```text
+src/
+├── app/        запуск, маршруты, хранилище, темы
+├── pages/      страницы
+├── widgets/    крупные блоки: шапка, прослушивание
+├── features/   чтение, плеер, поиск, закладки, настройки
+├── entities/   аят, мусхаф, время молитвы, имена
+└── shared/     общие компоненты, хуки и функции
+api/            серверные функции для Vercel
 ```
+
+## Источники данных
+
+- [Quran.com](https://api-docs.quran.com): текст, переводы, мусхаф, звук слов
+- [Al Quran Cloud](https://alquran.cloud/api): чтение аятов и транскрипция
+- [AlAdhan](https://aladhan.com/prayer-times-api): время молитвы и имена Аллаха
+- [OpenStreetMap Nominatim](https://nominatim.org): поиск города
+
+---
+
+<div align="center">
+
+Автор: [quakelele](https://github.com/quakelele)
+
+</div>

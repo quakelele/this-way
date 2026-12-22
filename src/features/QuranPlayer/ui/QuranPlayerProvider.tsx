@@ -4,7 +4,7 @@ import {
   useLazyGetAudioQuery, useLazyGetChapterAudioQuery, useLazyGetChapterAyahAudioQuery,
 } from 'features/QuranReader/api/quranApi'
 import { reciters } from 'features/QuranReader/constants/reciters'
-import { QuranPlayerContext, trackId } from '../model/playerContext'
+import { isTransient, QuranPlayerContext, trackId } from '../model/playerContext'
 import type { PlaybackStatus, QuranTrack } from '../model/playerContext'
 import { useStoredState } from 'shared/hooks/useStoredState'
 
@@ -13,6 +13,7 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
   const request = useRef({ version: 0 })
   const [queue, setQueue] = useState<QuranTrack[]>([])
   const [current, setCurrent] = useState<QuranTrack | null>(null)
+  const [interrupted, setInterrupted] = useState<{ track: QuranTrack; repeat: boolean } | null>(null)
   const [chapterSequence, setChapterSequence] = useState<{ chapterId: number; reciter: string } | null>(null)
   const [status, setStatus] = useState<PlaybackStatus>('idle')
   const [repeat, setRepeat] = useState(false)
@@ -66,6 +67,7 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const resolveAudio = async (track: QuranTrack) => {
+    if (track.kind === 'name') return track.url
     if (track.kind === 'word') return new URL(track.url, 'https://audio.qurancdn.com/').href
     if (track.kind === 'ayah') {
       if (track.audioUrl) return track.audioUrl
@@ -84,6 +86,7 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     const version = ++pending.version
     setCurrent(track)
     setRepeat(loop)
+    if (!isTransient(track)) setInterrupted(null)
     setStatus('loading')
     try {
       if (!keepSource || !audio.getAttribute('src')) {
@@ -162,12 +165,17 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
       else void start(current, status === 'paused', loop)
       return
     }
+    if (isTransient(track)) {
+      // The queue and the place in it stay as they are, to come back to after the word.
+      if (current && !isTransient(current)) setInterrupted({ track: current, repeat })
+      void start(track, false, loop)
+      return
+    }
     if (track.kind !== 'ayah' || !chapterSequence || track.reciter !== chapterSequence.reciter ||
         !track.verseKey.startsWith(`${chapterSequence.chapterId}:`)) {
       setChapterSequence(null)
     }
-    // Word audio is transient. Keep the user's surah and ayah queue intact.
-    if (track.kind !== 'word') add(track)
+    add(track)
     void start(track, false, loop)
   }
 
@@ -175,6 +183,7 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     request.current.version++
     if (audioRef.current) resetSource(audioRef.current)
     setCurrent(null)
+    setInterrupted(null)
     setChapterSequence(null)
     setRepeat(false)
     setStatus('idle')
@@ -208,7 +217,17 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
   const onEnded = () => {
     const next = currentIndex >= 0 ? queue[currentIndex + 1] : undefined
     if (next) void start(next)
-    else if (current?.kind === 'word') stop()
+    else if (current && isTransient(current)) {
+      if (!interrupted) {
+        stop()
+        return
+      }
+      if (audioRef.current) resetSource(audioRef.current)
+      setCurrent(interrupted.track)
+      setRepeat(interrupted.repeat)
+      setInterrupted(null)
+      setStatus('paused')
+    }
     else {
       if (audioRef.current) audioRef.current.currentTime = 0
       setStatus('paused')
@@ -217,13 +236,13 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <QuranPlayerContext.Provider value={{
-      audioRef, queue, current, chapterSequence, status, repeat, speed, volume, expanded,
+      audioRef, queue, current, interrupted, chapterSequence, status, repeat, speed, volume, expanded,
       mainPlayerInView, setMainPlayerElement,
       setExpanded, setRepeat, setSpeed, setVolume,
       add, remove, clear, toggle, toggleTrack, playQueue, playChapterFrom, step,
     }}>
       {children}
-      <audio ref={audioRef} preload="none" loop={repeat && current?.kind !== 'word'} onEnded={onEnded}
+      <audio ref={audioRef} preload="none" loop={repeat && !!current && !isTransient(current)} onEnded={onEnded}
         onError={() => {
           if (audioRef.current?.getAttribute('src')) setStatus('error')
         }} />

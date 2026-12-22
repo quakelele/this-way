@@ -37,3 +37,24 @@
     outline-color: var(--prayer-accent);
   }
 }
+
+@include light-theme {
+  .container {
+    --prayer-accent: #a84c08;
+    --prayer-muted: #65584b;
+    --location-surface: #fffaf1;
+    --location-border: #eadcc8;
+    --location-title: #2b241d;
+    --location-icon-surface: #fbeedc;
+    --location-icon-color: #8a4a12;
+    --location-button-bg: #b4560a;
+    --location-button-border: #b4560a;
+    --location-button-hover: #984607;
+    --location-button-shadow: none;
+    border-color: #eadcc8;
+    border-bottom-color: #e6b27a;
+    background: #fffdf9;
+    box-shadow: 0 20px 50px #7a4a1a24;
+    color: #2b241d;
+  }
+}

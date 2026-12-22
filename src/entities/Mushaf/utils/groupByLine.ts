@@ -20,6 +20,7 @@ export function groupByLine(verses: MushafVerse[], page: number): Line[] {
       line.words.push({
         ...word,
         verse_number: verse.verse_number,
+        verse_key: verse.verse_key,
         isLastInVerse: word.id === last?.id,
       })
       lines.set(word.line_number, line)

@@ -1,4 +1,17 @@
 .container {
+  --location-surface: #191a1f;
+  --location-border: #2b2c32;
+  --location-title: #f7f6f8;
+  --location-text: #bebec7;
+  --location-icon-surface: #26272d;
+  --location-icon-color: #e3e2e8;
+  --location-button-bg: #251b16;
+  --location-button-border: #ff9a45;
+  --location-button-hover: #392419;
+  --location-button-shadow: none;
+  --settings-text: #f3f1ee;
+  --settings-muted: #bebec7;
+
   min-height: 100vh;
   margin-top: 50px;
 }
@@ -15,7 +28,7 @@
   h1 {
     font-size: 2rem;
     font-weight: 700;
-    color: #1f2937;
+    color: var(--settings-text);
     margin-bottom: 0.5rem;
     font-family: $russian-title;
 
@@ -26,7 +39,7 @@
   p {
     font-family: $russian-subtitle;
     font-size: 1rem;
-    color: #6b7280;
+    color: var(--settings-muted);
   
     @media (max-width: 768px) {
       font-size: 0.95rem;
@@ -49,7 +62,7 @@
     font-size: 1rem;
     font-family: $russian-subtitle;
     font-weight: 500;
-    color: $base-dark-color;
+    color: var(--settings-text);
 
   }
   :global(.ant-card-body) {
@@ -148,4 +161,20 @@
 .quoteRef {
   font-size: 0.75rem;
   color: #6b7280;
+}
+
+@include light-theme {
+  .container {
+    --location-surface: #fffdf9;
+    --location-border: #eadcc8;
+    --location-title: #2b241d;
+    --location-text: #65584b;
+    --location-icon-surface: #fbeedc;
+    --location-icon-color: #8a4a12;
+    --location-button-bg: #b4560a;
+    --location-button-border: #b4560a;
+    --location-button-hover: #984607;
+    --settings-text: #2b241d;
+    --settings-muted: #65584b;
+  }
 }

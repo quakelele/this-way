@@ -17,6 +17,9 @@ align-items: center;
   }
 
 }
+@media (max-width: 480px) {
+  .langToggle svg { display: none; }
+}
 .langLabel {
   font-size: 0.9rem;
   color: var(--site-header-text, var(--text-primary));

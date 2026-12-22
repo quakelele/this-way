@@ -1,4 +1,4 @@
-import { ConfigProvider, Select, theme } from 'antd'
+import { ConfigProvider, Select } from 'antd'
 import { ArrowUpRight, Headphones, LoaderCircle, Pause, Play, Repeat2, SkipBack, SkipForward, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
@@ -11,11 +11,13 @@ import { reciters } from 'features/QuranReader/constants/reciters'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
 import { optionsQuranReader } from 'features/QuranReader/lib/optionsQuranReader'
 import { useStoredState } from 'shared/hooks/useStoredState'
+import { useAntdTheme } from 'shared/hooks/useAntdTheme'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import styles from './HomeListening.module.scss'
 
 export const HomeListening = () => {
   const { t } = useTranslation()
+  const antdTheme = useAntdTheme({ colorPrimary: '#ffae55' })
   const [chapterId, setChapterId] = useStoredState('quran-home-chapter', 2)
   const [reciter, setReciter] = useStoredState(READER_RECITER_KEY, readReaderReciter())
   const player = useQuranPlayer()
@@ -42,7 +44,7 @@ export const HomeListening = () => {
   }
 
   return (
-    <ConfigProvider theme={{ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#ffae55' } }}>
+    <ConfigProvider theme={antdTheme}>
       <section ref={player.setMainPlayerElement} className={styles.panel} aria-labelledby="home-listening-title">
         <div className={styles.banner}>
           <h2 id="home-listening-title"><Headphones size={25} aria-hidden="true" /> {t('Слушать Коран')}</h2>

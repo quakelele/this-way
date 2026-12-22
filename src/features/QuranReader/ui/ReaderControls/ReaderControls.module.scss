@@ -3,7 +3,7 @@
   top: $header-h;
   z-index: 3;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template: 'back title settings' auto 'modes modes modes' auto / auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 0.25rem;
   min-height: 64px;
@@ -13,6 +13,54 @@
   border: 1px solid var(--reader-border);
   border-radius: 0 0 0.875rem 0.875rem;
   box-shadow: 0 4px 15px #0005;
+
+  @media (min-width: 720px) {
+    grid-template: 'back title modes settings' auto / auto minmax(0, 1fr) auto auto;
+    gap: 0.6rem;
+  }
+}
+
+.settings { position: relative; grid-area: settings; }
+
+.navigation { grid-area: modes; display: flex; gap: 0.4rem; }
+
+.jumpButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--reader-border);
+  border-radius: 0.75rem;
+  color: var(--reader-accent);
+  font-weight: 600;
+
+  &:hover { background: var(--reader-hover); }
+}
+
+.viewModes {
+  display: flex;
+  flex: 1;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border: 1px solid var(--reader-border);
+  border-radius: 0.75rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-height: 40px;
+    gap: 0.4rem;
+    padding: 0 0.65rem;
+    border-radius: 0.55rem;
+    color: var(--reader-muted);
+
+    &:hover, &[aria-pressed='true'] {
+      background: var(--reader-hover);
+      color: var(--reader-accent);
+    }
+  }
 }
 
 .title {
@@ -21,6 +69,18 @@
   font-weight: 700;
   line-height: 1.22;
   overflow-wrap: anywhere;
+
+  button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 0.35rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    font: inherit;
+    &:hover { background: var(--reader-hover); }
+  }
+
+  svg { display: inline; vertical-align: -0.15em; color: var(--reader-accent); }
 
   span {
     display: block;
@@ -43,9 +103,48 @@
   font-size: 0.8rem;
 
   &:hover { background: var(--reader-hover); }
+  &[data-hint] { background: var(--reader-hover); box-shadow: 0 0 0 2px var(--reader-accent); }
 
   @media (max-width: 359px) {
     span { display: none; }
+  }
+}
+
+.hint {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% + 0.7rem);
+  right: 0;
+  display: grid;
+  justify-items: end;
+  gap: 0.35rem;
+  width: min(17rem, calc(100vw - 2rem));
+  padding: 0.8rem 0.9rem 0.5rem;
+  border-radius: 0.85rem;
+  background: var(--reader-accent);
+  color: var(--reader-panel);
+  box-shadow: 0 10px 30px #0005;
+  font-size: 0.95rem;
+  line-height: 1.4;
+
+  &::before {
+    content: '';
+    position: absolute;
+    bottom: 100%;
+    right: 1.5rem;
+    border: 8px solid transparent;
+    border-top-width: 0;
+    border-bottom-color: var(--reader-accent);
+  }
+
+  p { width: 100%; }
+
+  button {
+    min-height: 44px;
+    padding: 0 0.6rem;
+    color: inherit;
+    font-weight: 700;
+    text-decoration: underline;
   }
 }
 
@@ -61,13 +160,56 @@
   gap: 0.35rem;
   font-weight: 600;
 
-  :global(.ant-select) { width: 100%; font-weight: 400; }
+  :global(.ant-select), :global(.ant-input-number) { width: 100%; font-weight: 400; }
 }
 
-.options {
+.jump {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
-  gap: 0.375rem 0.75rem;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.75rem;
 
-  label { min-height: 42px; align-items: center; }
+  // The surah takes its own row above the number.
+  .field:first-child:not(:nth-last-child(2)) { grid-column: 1 / -1; }
+}
+
+.submit {
+  min-height: 40px;
+  padding: 0 1.4rem;
+  border-radius: 0.5rem;
+  background: var(--reader-button);
+  color: var(--reader-button-text);
+  font-weight: 700;
+
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+
+.size {
+  font-weight: 600;
+
+  > div { display: flex; align-items: center; gap: 0.75rem; }
+  > div > span { font: 700 1.2rem/1 $arabic-description; }
+  > div > span:last-child { font-size: 2rem; }
+  :global(.ant-slider) { flex: 1; }
+}
+
+.switches {
+  display: grid;
+
+  label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+// The drawer is rendered outside the page, so it does not get the reader variables.
+.submit { --reader-button: #ffa54f; --reader-button-text: #241203; }
+
+@include light-theme {
+  .submit { --reader-button: #b4560a; --reader-button-text: #fff; }
+  .toolbar { box-shadow: 0 4px 15px #7a4a1a1f; }
 }

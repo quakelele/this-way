@@ -7,6 +7,7 @@ export const ROUTE = {
     BOOKMARK: 'bookmark',
     SETTINGS: 'settings',
     READER: 'reader',
-    PRAYER:'prayer'
+    PRAYER:'prayer',
+    NAMES: 'names',
 
 } as const

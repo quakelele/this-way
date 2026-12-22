@@ -3,6 +3,7 @@ import {
   Search,
   Book,
   Clock2,
+  Sparkles,
 } from 'lucide-react'
 
 import { ROUTE } from 'shared/lib/constants'
@@ -13,5 +14,6 @@ export const navItems = [
   { path: ROUTE.SEARCH, icon: <Search size={22} />, label: 'Поиск' },
   { path: ROUTE.PRAYER, icon: <Clock2 size={22} />, label: 'Время молитвы' },
   { path: ROUTE.LISTEN, icon: <Headphones size={22} />, label: 'Слушать Коран' },
+  { path: ROUTE.NAMES, icon: <Sparkles size={22} />, label: 'Имена Аллаха' },
 ]
 

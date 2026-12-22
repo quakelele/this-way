@@ -1,36 +1,26 @@
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  overflow: clip;
-  font-size: clamp(1.1rem, 4.3vw, 2.6rem);
-  line-height: 1.7;
-}
-
 .line {
   display: flex;
-  align-items: baseline;
-  gap: 0.15em;
-  width: max-content;
-  transform: scale(var(--mushaf-scale, 1));
-  transform-origin: right center;
+  justify-content: space-between;
+  white-space: nowrap;
+  line-height: 1.95;
+
+  &[data-short] { justify-content: center; }
 }
 
 .word, .verseNumber {
   flex: none;
   font: inherit;
-  white-space: nowrap;
+  line-height: inherit;
 }
 
 .word {
   color: inherit;
   border-radius: 0.2em;
 
-  &:is(button):hover, &[data-playing] { background: var(--reader-hover, #e4f0e7); }
+  &[data-target] { color: var(--reader-accent, #28574a); }
+  &:is(button):hover { background: var(--reader-hover, #e4f0e7); }
+  &[data-playing] { background: var(--reader-word, #ffd9a8); }
   &:focus-visible { outline-offset: -2px; }
 }
 
-.verseNumber {
-  color: var(--reader-accent, #41715c);
-  font-size: 0.8em;
-}
+.verseNumber { color: var(--reader-accent, #41715c); }

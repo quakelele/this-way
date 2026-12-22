@@ -1,14 +1,18 @@
 import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, Headphones, Repeat2 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
 import { AyahCardQuran } from 'entities/AyahCard/ui/AyahCardQuran/AyahCardQuran'
+import { allahNames } from 'entities/AllahNames/model/names'
+import { useNameBookmarks } from 'features/AllahNames/hooks/useNameBookmarks'
+import { NamesGrid } from 'features/AllahNames/ui/NamesGrid/NamesGrid'
 import { useFavorites } from 'features/Favorites/hooks/useFavorites'
-import { readReaderReciter, trackId, useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
+import { readReaderReciter, trackId, useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
 import type { QuranTrack } from 'features/QuranPlayer/model/playerContext'
 import { useGetVerseQuery } from 'features/QuranReader/api/quranApi'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
+import { useArabicScale } from 'features/QuranReader/hooks/useArabicScale'
 import { optionsQuranReader } from 'features/QuranReader/lib/optionsQuranReader'
 import { ROUTE } from 'shared/lib/constants'
 import { useTranslation } from 'shared/hooks/useTranslation'
@@ -29,6 +33,7 @@ const BookmarkAyah = ({ track, study, translation, translationLocale, onRemove }
   const { currentData, isError, refetch } = useGetVerseQuery({ verseKey, translation })
   const { t } = useTranslation()
   const player = useQuranPlayer()
+  const { playingWord, playWord } = useWordAudio()
   const [revealed, setRevealed] = useState(false)
   const [chapter] = verseKey.split(':')
   const surah = surahOptions[Number(chapter) - 1]
@@ -51,6 +56,7 @@ const BookmarkAyah = ({ track, study, translation, translationLocale, onRemove }
   return (
     <AyahCardQuran {...currentData.verse} surahName={surah ? t(surah.label.russian) : undefined}
       showTranslation showTranscription={false} translationLocale={translationLocale}
+      playingWord={playingWord} onPlayWord={playWord}
       active={active} playing={playing} audioLoading={loading}
       bookmarked onBookmark={onRemove} onPlay={() => player.toggleTrack(track)}
       onReveal={study && !revealed ? () => setRevealed(true) : undefined}
@@ -83,10 +89,15 @@ const BookmarkAyah = ({ track, study, translation, translationLocale, onRemove }
 export const BookmarkReader = () => {
   const { t } = useTranslation()
   const { favorites, toggleFavorite } = useFavorites()
+  const { bookmarks: nameBookmarks, toggleBookmark } = useNameBookmarks()
+  const [params, setParams] = useSearchParams()
+  const showNames = params.get('tab') === 'names'
+  const names = allahNames.filter(item => nameBookmarks.includes(item.number))
   const { playQueue } = useQuranPlayer()
   const language = useSelector((state: RootState) => state.language.lang)
   const translation = optionsQuranReader.find(option => option.value === language.translationLanguage)
   const translationId = translation?.value ?? optionsQuranReader[0].value
+  const { style } = useArabicScale()
   const [study, setStudy] = useState(false)
   const [chapter, setChapter] = useState('')
   const reciter = readReaderReciter()
@@ -98,13 +109,31 @@ export const BookmarkReader = () => {
     .map(verseKey => ({ kind: 'ayah', verseKey, reciter }))
 
   return (
-    <main className={styles.page} data-reading-page>
+    <main className={styles.page} style={style} data-reading-page>
       <Link className={styles.back} to={`/${ROUTE.READER}`}>
         <ArrowLeft size={18} aria-hidden="true" /> {t('Все суры')}
       </Link>
       <h1>{t('Закладки')}</h1>
 
-      {tracks.length ? (
+      <div className={styles.tabs} role="group" aria-label={t('Закладки')}>
+        <button className={styles.button} type="button" aria-pressed={!showNames}
+          onClick={() => setParams({}, { replace: true })}>{t('Аяты')} · {bookmarks.length}</button>
+        <button className={styles.button} type="button" aria-pressed={showNames}
+          onClick={() => setParams({ tab: 'names' }, { replace: true })}>{t('Имена Аллаха')} · {names.length}</button>
+      </div>
+
+      {showNames ? (
+        names.length ? (
+          <NamesGrid names={names} bookmarks={nameBookmarks} onToggleBookmark={toggleBookmark} />
+        ) : (
+          <div className={styles.empty}>
+            <p>{t('Отметьте закладкой имена, которые заучиваете, и они появятся здесь')}</p>
+            <Link className={styles.back} to={`/${ROUTE.NAMES}`}>
+              {t('Имена Аллаха')} <ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </div>
+        )
+      ) : tracks.length ? (
         <>
           <div className={styles.toolbar}>
             <div className={styles.modes} role="group" aria-label={t('Режим закладок')}>

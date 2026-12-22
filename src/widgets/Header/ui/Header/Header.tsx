@@ -1,7 +1,10 @@
 /* Header_V2.tsx */
 import React, { useState, useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { Bookmark, BookOpen, Headphones, Menu, X } from 'lucide-react'
+import { useDispatch, useSelector } from 'react-redux'
+import type { RootState } from 'app/store/store'
+import { toggleTheme } from 'app/store/slice/themeSlice'
+import { Bookmark, BookOpen, Headphones, Menu, Moon, Sun, X } from 'lucide-react'
 import classNames from 'classnames'
 import styles from './Header.module.scss'
 import { navItems } from 'features/Navigation/lib/navConfig'
@@ -19,6 +22,8 @@ export const Header: React.FC = () => {
   const isVisible = useVisibleInScroll()
   const { t } = useTranslation()
   const { setExpanded } = useQuranPlayer()
+  const dispatch = useDispatch()
+  const isDark = useSelector((state: RootState) => state.theme.mode) === 'dark'
 
   const location = useLocation()
   const isReading = /^\/\d+$/.test(location.pathname)
@@ -41,7 +46,7 @@ export const Header: React.FC = () => {
   useEffect(() => {
     if (!drawerOpen) return
 
-    const desktop = window.matchMedia('(min-width: 768px)')
+    const desktop = window.matchMedia('(min-width: 1024px)')
     const closeOnDesktop = () => {
       if (desktop.matches) setDrawerOpen(false)
     }
@@ -98,6 +103,10 @@ export const Header: React.FC = () => {
           <button type="button" className={styles.headerAction} aria-label={t('Аудиоплеер')}
             aria-haspopup="dialog" onClick={() => { setDrawerOpen(false); setExpanded(true) }}>
             <Headphones size={19} aria-hidden="true" />
+          </button>
+          <button type="button" className={styles.headerAction} onClick={() => dispatch(toggleTheme())}
+            aria-label={t(isDark ? 'Светлая тема' : 'Тёмная тема')} title={t(isDark ? 'Светлая тема' : 'Тёмная тема')}>
+            {isDark ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
           </button>
           <ChangeLanguage />
         </div>

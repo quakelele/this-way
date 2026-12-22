@@ -38,6 +38,14 @@ export type Verses = {
   text_uthmani_tajweed?: string
   verse_key: string
   verse_number: number
+  words: VerseWord[]
+}
+export type VerseWord = {
+  id: number
+  position: number
+  audio_url: string | null
+  char_type_name: string
+  text_uthmani: string
 }
 export type Translations = {
   id: number

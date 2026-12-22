@@ -71,3 +71,26 @@
   max-width: 680px;
   margin: 0.5rem auto 0;
 }
+
+@include light-theme {
+  .container {
+    --home-secondary: #fffdf9;
+    --home-secondary-hover: #fdeedb;
+    --home-secondary-text: #3a3027;
+    --home-secondary-border: #d9c8b1;
+    --home-quote-bg: #fffdf9;
+    --home-quote-border: #eadcc8;
+    --home-quote-text: #3a3027;
+    --home-quote-source: #a84c08;
+  }
+
+  .heroContent {
+    h1 { color: #2b241d; text-shadow: none; span { color: #c05c08; } }
+    p { color: #5c5045; text-shadow: none; }
+  }
+
+  .arabicTitle {
+    color: #8a5a2e;
+    &::before, &::after { background: #b98f6680; }
+  }
+}

@@ -1,4 +1,5 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import { withWordAudio } from 'shared/lib/wordAudio'
 import type { MushafPageData } from '../model/types'
 
 export const mushafApi = createApi({
@@ -11,10 +12,11 @@ export const mushafApi = createApi({
         params: {
           mushaf: 1,
           words: true,
-          word_fields: 'text_uthmani,audio_url,page_number,line_number',
+          word_fields: 'text_uthmani,code_v2,audio_url,page_number,line_number',
           per_page: 50,
         },
       }),
+      transformResponse: (data: MushafPageData) => ({ ...data, verses: data.verses.map(withWordAudio) }),
     }),
   }),
 })

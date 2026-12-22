@@ -94,3 +94,32 @@
     &:hover, &[aria-pressed='true'] { color: #ffad58; background: #44281a; }
   }
 }
+
+@include light-theme {
+  .page {
+    --search-accent: #c05c08;
+    --search-ink: #2b241d;
+    --search-muted: #65584b;
+    --ayah-card-bg: #fffdf9;
+    --ayah-card-border: #eadcc8;
+    --ayah-text: #2b241d;
+    --ayah-subtle: #fbf0e0;
+    --ayah-translation: #fdf8ef;
+    --ayah-icon: #a84c08;
+  }
+
+  .arabicTitle {
+    color: #8a5a2e;
+    &::before, &::after { background: #b98f6680; }
+  }
+
+  .status { border-color: #eadcc8; background: #fffaf1; }
+  .more { color: #a84c08; &:hover { color: #7a3606; } }
+
+  .resultActions > button {
+    color: #a84c08;
+    border-color: #e6c9a4;
+    background: #fff6e9;
+    &:hover, &[aria-pressed='true'] { color: #8f3f05; background: #fcdfbd; }
+  }
+}

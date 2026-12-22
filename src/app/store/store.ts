@@ -3,6 +3,7 @@ import { locationApi } from 'entities/LocationSetting/api/locationApi'
 import { searchApi } from 'features/QuranSearch/api/searchApi'
 import locationFormReducer from './slice/locationForm'
 import languageReducer from './slice/languageSlice'
+import themeReducer from './slice/themeSlice'
 import { quranApi } from 'features/QuranReader/api/quranApi'
 import { surahListApi } from 'features/SurahList/api/surahListApi'
 import { mushafApi } from 'entities/Mushaf/api/mushafApi'
@@ -10,6 +11,7 @@ import { mushafApi } from 'entities/Mushaf/api/mushafApi'
 export const store = configureStore({
   reducer: {
     language: languageReducer,
+    theme: themeReducer,
     locationForm: locationFormReducer,
     [searchApi.reducerPath]: searchApi.reducer,
     [locationApi.reducerPath]: locationApi.reducer,

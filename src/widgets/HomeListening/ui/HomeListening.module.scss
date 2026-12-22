@@ -163,3 +163,48 @@
   .spin { animation: spin 0.85s linear infinite; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+@include light-theme {
+  .panel {
+    --player-accent: #b4560a;
+    --player-muted: #65584b;
+    border-color: #e6c9a4;
+    background: #fffdf9;
+    color: #2b241d;
+    box-shadow: 0 12px 34px #7a4a1a26;
+  }
+
+  .banner {
+    background:
+      linear-gradient(90deg, #fff8ec 28%, #fff8ecc7 46%, #fff8ec00 66%),
+      url('../../../assets/home-kaaba-day.webp') right 48% / cover;
+    color: #2b241d;
+
+    span { color: #65584b; }
+  }
+
+  .open, .settings {
+    color: #5c5045;
+    &:hover { background: #fdeedb; color: #a84c08; }
+  }
+
+  .verse { background: linear-gradient(145deg, #fff8ec, #fffcf6); border-color: #eadcc8; }
+  .verseReading { scrollbar-color: #d9b88f transparent; }
+  .arabic { color: #221a12; }
+  .translation, .pending { color: #5c5045; }
+  .error { color: #a32a12; }
+
+  .transport {
+    button {
+      color: #5c5045;
+      &:hover, &[aria-pressed='true'] { background: #fcebd6; color: #a84c08; }
+    }
+
+    .roundPlay {
+      color: #a84c08;
+      border-color: #e07a1a;
+      background: #ffeedb;
+      box-shadow: 0 0 15px #e07a1a26;
+    }
+  }
+}

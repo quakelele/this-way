@@ -4,7 +4,9 @@
   background: var(--reader-surface, #fff);
   border: 1px solid var(--reader-border);
   border-radius: 0.875rem;
-  scroll-margin-top: calc(#{$header-h} + 5rem);
+  scroll-margin-top: calc(#{$header-h} + 7.5rem);
+
+  @media (min-width: 720px) { scroll-margin-top: calc(#{$header-h} + 5rem); }
 
   &[data-playing] {
     border-color: var(--reader-active-border, #71a08c);
@@ -70,7 +72,7 @@
 .arabic {
   color: var(--reader-ayah, #17241f);
   text-align: start;
-  font: 400 clamp(1.85rem, 4vw, 2.55rem)/1.7 $arabic-description;
+  font: 400 calc(clamp(1.85rem, 4vw, 2.55rem) * var(--arabic-scale, 1))/1.7 $arabic-description;
   padding: 0.0625rem 0;
   overflow-wrap: anywhere;
 }

@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Bookmark, ChevronDown, LoaderCircle, Pause, Play } from 'lucide-react'
-import type { Translations } from 'features/QuranReader/model/types'
+import type { Translations, VerseWord } from 'features/QuranReader/model/types'
 import { useGetTransliterationQuery } from 'features/QuranReader/api/quranApi'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { stripHtml } from '../../helpers/stripHtml'
-import { RenderTajweed } from '../RenderTajweed/RenderTajweed'
+import { AyahWords } from '../AyahWords/AyahWords'
 import styles from './AyahCardQuran.module.scss'
 
 interface Props {
@@ -13,6 +13,9 @@ interface Props {
   text_uthmani: string
   text_uthmani_tajweed?: string
   verse_key: string
+  words: VerseWord[]
+  playingWord: number | null
+  onPlayWord: (word: VerseWord) => void
   translationLocale?: string
   showTranslation: boolean
   showTranscription: boolean
@@ -30,7 +33,7 @@ interface Props {
 export const AyahCardQuran = ({
   translations, text_uthmani, text_uthmani_tajweed, verse_key, translationLocale,
   showTranslation, showTranscription, active, playing, audioLoading, bookmarked, onPlay, onBookmark,
-  surahName, onReveal, footer,
+  surahName, onReveal, footer, words, playingWord, onPlayWord,
 }: Props) => {
   const { t } = useTranslation()
   const [transcriptionOpen, setTranscriptionOpen] = useState(false)
@@ -67,7 +70,8 @@ export const AyahCardQuran = ({
         <button className={styles.reveal} type="button" onClick={onReveal}>{t('Показать арабский текст')}</button>
       ) : (
         <div className={styles.arabic} lang="ar" dir="rtl">
-          {RenderTajweed(text_uthmani_tajweed || text_uthmani)}
+          <AyahWords html={text_uthmani_tajweed || text_uthmani} words={words}
+            playingWord={playingWord} onPlayWord={onPlayWord} />
         </div>
       )}
 

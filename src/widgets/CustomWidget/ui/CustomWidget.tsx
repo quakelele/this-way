@@ -9,11 +9,11 @@ export const CustomWidget = () => {
 
   return (
     <div className={styles.actions}>
-      <Link to={ROUTE.READER} className={styles.primary}>
+      <Link to={`/${ROUTE.READER}`} className={styles.primary}>
         <BookOpen size={18} aria-hidden="true" />
         {t('Читать Коран')}
       </Link>
-      <Link to={ROUTE.SEARCH} className={styles.secondary}>
+      <Link to={`/${ROUTE.SEARCH}`} className={styles.secondary}>
         <Search size={18} aria-hidden="true" />
         {t('Найти аяты')}
       </Link>
