@@ -6,8 +6,7 @@ import { Navigation } from 'lucide-react'
 import styles from './LocationSetting.module.scss'
 import { SettingItem } from 'features/Settings/ui/SettingItem/SettingItem'
 import { useLocationWithSearch } from 'entities/LocationSetting/hooks/useLocationWithSearch'
-import { DEFAULT_METHOD } from 'app/store/slice/locationForm'
-import { methods } from 'entities/LocationSetting/lib/methods'
+import { methods, recommendedMethod } from 'entities/LocationSetting/lib/methods'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
 interface LocationSettingProps {
@@ -21,12 +20,14 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [city, setCity] = useState('')
-  const [method, setMethod] = useState(DEFAULT_METHOD)
+  // Only a method picked in this window; until then the current one is shown.
+  const [picked, setPicked] = useState<number>()
+  const method = picked ?? location?.method ?? recommendedMethod()
   const cityLabel = location?.city === 'Ваше местоположение' ? t(location.city) : location?.city
 
   const openSettings = () => {
     setCity(location?.city === 'Ваше местоположение' ? '' : location?.city ?? '')
-    setMethod(location?.method ?? DEFAULT_METHOD)
+    setPicked(undefined)
     clearSearch()
     setOpen(true)
   }
@@ -86,7 +87,7 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
               <Button
                 disabled={loading}
                 onClick={async () => {
-                  if (await autoDetect(method)) setOpen(false)
+                  if (await autoDetect(picked)) setOpen(false)
                 }}
                 block>
                 {t('Определить автоматически')}
@@ -106,7 +107,7 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
                     disabled={loading}
                     style={{ height: 'auto', whiteSpace: 'normal', textAlign: 'start' }}
                     onClick={async () => {
-                      if (await selectPlace(place, method)) setOpen(false)
+                      if (await selectPlace(place, picked)) setOpen(false)
                     }}>
                     {place.label}
                   </Button>
@@ -115,7 +116,7 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
             )}
 
             <Form.Item label={t('Метод расчёта')} htmlFor="prayer-method">
-              <Select id="prayer-method" options={methods} value={method} onChange={setMethod} disabled={loading} />
+              <Select id="prayer-method" options={methods} value={method} onChange={setPicked} disabled={loading} />
             </Form.Item>
             <Button
               disabled={!location || loading || method === location.method}

@@ -1,3 +1,10 @@
+.item {
+  border-radius: 0.2em;
+  transition: background 150ms ease;
+
+  &[data-spoken] { background: var(--reader-word, #ffd9a8); }
+}
+
 .word {
   border-radius: 0.2em;
   cursor: pointer;

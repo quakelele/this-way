@@ -52,6 +52,8 @@ interface QuranPlayer {
   repeat: boolean
   speed: number
   volume: number
+  /** Light up each word while the reciter says it. */
+  highlightWords: boolean
   expanded: boolean
   mainPlayerInView: boolean
   setMainPlayerElement: (element: HTMLElement | null) => void
@@ -59,6 +61,7 @@ interface QuranPlayer {
   setRepeat: (repeat: boolean) => void
   setSpeed: (speed: number) => void
   setVolume: (volume: number) => void
+  setHighlightWords: (highlight: boolean) => void
   add: (track: QuranTrack) => void
   remove: (track: QuranTrack) => void
   clear: () => void

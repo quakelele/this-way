@@ -16,10 +16,11 @@
 .word {
   color: inherit;
   border-radius: 0.2em;
+  transition: background 150ms ease;
 
   &[data-target] { color: var(--reader-accent, #28574a); }
   &:is(button):hover { background: var(--reader-hover, #e4f0e7); }
-  &[data-playing] { background: var(--reader-word, #ffd9a8); }
+  &[data-playing], &[data-spoken] { background: var(--reader-word, #ffd9a8); }
   &:focus-visible { outline-offset: -2px; }
 }
 

@@ -1,3 +1,4 @@
+import { memo } from 'react'
 import { Tooltip } from 'antd'
 import type { MushafWord } from '../../model/types'
 import styles from './MushafLine.module.scss'
@@ -5,13 +6,15 @@ import styles from './MushafLine.module.scss'
 interface Props {
   words: MushafWord[]
   full: boolean
+  /** The ayah to pick out: the one being recited or jumped to. */
   targetVerse?: string
+  spokenWord: number | null
   playingWord: number | null
   onPlayWord: (word: MushafWord) => void
 }
 
 // code_v2 is a glyph code of the page font, so screen readers get the real text.
-export const MushafLine = ({ words, full, targetVerse, onPlayWord, playingWord }: Props) => (
+export const MushafLine = memo(({ words, full, targetVerse, spokenWord, onPlayWord, playingWord }: Props) => (
   <div className={styles.line} data-short={!full || undefined}>
     {words.map(word => word.char_type_name === 'end' ? (
       <span key={word.id} className={styles.verseNumber} role="img" aria-label={String(word.verse_number)}>
@@ -23,6 +26,7 @@ export const MushafLine = ({ words, full, targetVerse, onPlayWord, playingWord }
         {word.audio_url ? (
           <button type="button" className={styles.word} aria-label={word.text_uthmani}
             onClick={() => onPlayWord(word)} data-playing={playingWord === word.id || undefined}
+            data-spoken={(word.verse_key === targetVerse && word.position === spokenWord) || undefined}
             data-target={(targetVerse && word.verse_key === targetVerse) || undefined}>
             {word.code_v2}
           </button>
@@ -32,4 +36,4 @@ export const MushafLine = ({ words, full, targetVerse, onPlayWord, playingWord }
       </Tooltip>
     ))}
   </div>
-)
+))

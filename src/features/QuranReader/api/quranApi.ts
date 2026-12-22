@@ -1,9 +1,10 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
 import { withWordAudio } from 'shared/lib/wordAudio'
 import type {
-  AyahAudioResponse,
-  AyahTransliterationResponse,
   GetAyaResponse,
+  Recitation,
+  RecitationResponse,
+  TransliterationResponse,
   Verses,
 } from '../model/types'
 import { QURAN_TRANSLATION_BASE_URL } from '../constants/urls'
@@ -16,14 +17,23 @@ export const quranApi = createApi({
   reducerPath: 'quranApi',
   baseQuery: fetchBaseQuery({ baseUrl: QURAN_TRANSLATION_BASE_URL, timeout: 15000 }),
   endpoints: build => ({
-    getChapterAyahAudio: build.query<{
-      data: {
-        number: number
-        numberOfAyahs: number
-        ayahs: { numberInSurah: number; audio?: string; audioSecondary?: string[] }[]
-      }
-    }, { chapterId: number; reciter: string }>({
-      query: ({ chapterId, reciter }) => `https://api.alquran.cloud/v1/surah/${chapterId}/${reciter}`,
+    /** Sound of every ayah of a surah, with the time each word is said at. */
+    getRecitation: build.query<Recitation, { chapterId: number; reciterId: number }>({
+      query: ({ chapterId, reciterId }) => ({
+        url: `recitations/${reciterId}/by_chapter/${chapterId}`,
+        params: { fields: 'segments,url', per_page: 300 },
+      }),
+      transformResponse: ({ audio_files }: RecitationResponse) => Object.fromEntries(audio_files.map(file => [
+        file.verse_key,
+        {
+          // The mirror the API names for one of the reciters often hangs; this is its original.
+          url: new URL(
+            file.url.replace('//mirrors.quranicaudio.com/everyayah/', 'https://everyayah.com/data/'),
+            'https://verses.quran.com/',
+          ).href,
+          words: (file.segments ?? []).map(([, position, start, end]) => ({ position, start, end })),
+        },
+      ])),
     }),
     getVerse: build.query<{ verse: Verses }, { verseKey: string; translation: number }>({
       query: ({ verseKey, translation }) => ({
@@ -75,35 +85,22 @@ export const quranApi = createApi({
       },
       providesTags: [{ type: 'ay', id: 'LIST' }],
     }),
-    getTransliteration: build.query<AyahTransliterationResponse, string>({
-      query: verseKey => ({
-        url: `https://api.alquran.cloud/v1/ayah/${verseKey}/en.transliteration`,
-        baseUrl: '',
-      }),
-    }),
-    getAudio: build.query<
-      AyahAudioResponse,
-      { surahKeys: string; reciter: string }
-    >({
-      query: ({ surahKeys, reciter }) => {
-        return {
-          url: `https://api.alquran.cloud/v1/ayah/${surahKeys}/${reciter}`,
-          baseUrl: '',
-        }
-      },
+    /** Every ayah of a surah by its number. */
+    getTransliteration: build.query<Record<number, string>, number>({
+      query: chapterId => `https://api.alquran.cloud/v1/surah/${chapterId}/en.transliteration`,
+      transformResponse: ({ data }: TransliterationResponse) =>
+        Object.fromEntries(data.ayahs.map(ayah => [ayah.numberInSurah, ayah.text])),
     }),
   }),
 })
 
 export const {
-  useLazyGetChapterAyahAudioQuery,
+  useGetRecitationQuery,
+  useLazyGetRecitationQuery,
   useGetVerseQuery,
   useLazyGetVerseQuery,
   useLazyGetChapterAudioQuery,
-  useLazyGetTransliterationQuery,
   useGetAyaInfiniteQuery,
-  useLazyGetAudioQuery,
-  useGetAudioQuery,
   useGetTransliterationQuery,
 } = quranApi
 

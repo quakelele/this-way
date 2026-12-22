@@ -12,7 +12,7 @@ import { readReaderReciter, trackId, useQuranPlayer, useWordAudio } from 'featur
 import type { QuranTrack } from 'features/QuranPlayer/model/playerContext'
 import { useGetVerseQuery } from 'features/QuranReader/api/quranApi'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
-import { useArabicScale } from 'features/QuranReader/hooks/useArabicScale'
+import { useTextSize } from 'features/QuranReader/hooks/useTextSize'
 import { optionsQuranReader } from 'features/QuranReader/lib/optionsQuranReader'
 import { ROUTE } from 'shared/lib/constants'
 import { useTranslation } from 'shared/hooks/useTranslation'
@@ -97,7 +97,7 @@ export const BookmarkReader = () => {
   const language = useSelector((state: RootState) => state.language.lang)
   const translation = optionsQuranReader.find(option => option.value === language.translationLanguage)
   const translationId = translation?.value ?? optionsQuranReader[0].value
-  const { style } = useArabicScale()
+  const { style } = useTextSize()
   const [study, setStudy] = useState(false)
   const [chapter, setChapter] = useState('')
   const reciter = readReaderReciter()

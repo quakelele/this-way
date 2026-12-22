@@ -20,6 +20,7 @@ interface ReaderContentProps {
   targetVerse?: string
   showTranslation: boolean
   showTranscription: boolean
+  translationOnly: boolean
   language: Language
   onAyahInView: (verseKey: string, page: number) => void
 }
@@ -28,7 +29,7 @@ const toolbarBottom = () =>
   document.querySelector('[data-reader-toolbar]')?.getBoundingClientRect().bottom ?? 0
 
 export const ReaderContent = ({
-  chapterId, reciter, targetVerse, showTranslation, showTranscription, language, onAyahInView,
+  chapterId, reciter, targetVerse, showTranslation, showTranscription, translationOnly, language, onAyahInView,
 }: ReaderContentProps) => {
   const { t } = useTranslation()
   const { favorites, toggleFavorite } = useFavorites()
@@ -158,7 +159,7 @@ export const ReaderContent = ({
         return (
           <AyahCardQuran key={ayah.id} {...ayah}
             translationLocale={translationLocale} playingWord={playingWord} onPlayWord={playWord}
-            showTranslation={showTranslation} showTranscription={showTranscription}
+            showTranslation={showTranslation} showTranscription={showTranscription} translationOnly={translationOnly}
             active={selected && player.status !== 'error'} playing={selected && player.status === 'playing'}
             audioLoading={selected && player.status === 'loading'}
             bookmarked={favorites.includes(ayah.verse_key)}

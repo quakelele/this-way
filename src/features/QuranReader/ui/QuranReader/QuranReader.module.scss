@@ -14,3 +14,20 @@
   h1 { margin-bottom: 1rem; }
   a { text-decoration: underline; }
 }
+
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--reader-border);
+  border-radius: 0.5rem;
+  background: var(--reader-surface);
+  color: var(--reader-accent);
+  font-weight: 600;
+
+  &:hover { background: var(--reader-hover); }
+  &:disabled { opacity: 0.7; }
+}

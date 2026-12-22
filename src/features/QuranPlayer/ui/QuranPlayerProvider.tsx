@@ -1,9 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import {
-  useLazyGetAudioQuery, useLazyGetChapterAudioQuery, useLazyGetChapterAyahAudioQuery,
-} from 'features/QuranReader/api/quranApi'
-import { reciters } from 'features/QuranReader/constants/reciters'
+import { useLazyGetChapterAudioQuery, useLazyGetRecitationQuery } from 'features/QuranReader/api/quranApi'
+import { reciterId } from 'features/QuranReader/constants/reciters'
 import { isTransient, QuranPlayerContext, trackId } from '../model/playerContext'
 import type { PlaybackStatus, QuranTrack } from '../model/playerContext'
 import { useStoredState } from 'shared/hooks/useStoredState'
@@ -20,12 +18,12 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
   const [speed, setSpeed] = useState(1)
   const [savedVolume, setVolume] = useStoredState('quran-player-volume', 1)
   const volume = Number.isFinite(savedVolume) ? Math.min(1, Math.max(0, savedVolume)) : 1
+  const [highlightWords, setHighlightWords] = useStoredState('quran-highlight-words', true)
   const [expanded, setExpanded] = useState(false)
   const [mainPlayerElement, setMainPlayerElement] = useState<HTMLElement | null>(null)
   const [mainPlayerInView, setMainPlayerInView] = useState(false)
-  const [getAyahAudio] = useLazyGetAudioQuery()
   const [getChapterAudio] = useLazyGetChapterAudioQuery()
-  const [getChapterAyahAudio] = useLazyGetChapterAyahAudioQuery()
+  const [getRecitation] = useLazyGetRecitationQuery()
 
   useLayoutEffect(() => {
     if (!mainPlayerElement) {
@@ -71,11 +69,11 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     if (track.kind === 'word') return new URL(track.url, 'https://audio.qurancdn.com/').href
     if (track.kind === 'ayah') {
       if (track.audioUrl) return track.audioUrl
-      const response = await getAyahAudio({ surahKeys: track.verseKey, reciter: track.reciter }, true).unwrap()
-      return response.data?.audioSecondary?.[0] || response.data?.audio
+      const chapterId = Number(track.verseKey.split(':')[0])
+      const ayahs = await getRecitation({ chapterId, reciterId: reciterId(track.reciter) }, true).unwrap()
+      return ayahs[track.verseKey]?.url
     }
-    const reciter = reciters.find(item => item.value === track.reciter) ?? reciters[0]
-    const response = await getChapterAudio({ chapterId: track.chapterId, reciterId: reciter.chapterReciterId }, true).unwrap()
+    const response = await getChapterAudio({ chapterId: track.chapterId, reciterId: reciterId(track.reciter) }, true).unwrap()
     return response.audio_file?.audio_url
   }
 
@@ -117,18 +115,12 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     setRepeat(false)
     setStatus('loading')
     try {
-      const { data } = await getChapterAyahAudio({ chapterId, reciter }, true).unwrap()
+      const ayahs = await getRecitation({ chapterId, reciterId: reciterId(reciter) }, true).unwrap()
       if (version !== pending.version) return
-      const ayahs = [...data.ayahs].sort((a, b) => a.numberInSurah - b.numberInSurah)
-      if (data.number !== chapterId || ayahs.length !== data.numberOfAyahs ||
-          ayahs.some((ayah, index) => ayah.numberInSurah !== index + 1)) {
-        throw new Error('Incomplete chapter audio')
-      }
-      const tracks = ayahs.slice(verse - 1).map((ayah): QuranTrack => ({
-        kind: 'ayah',
-        verseKey: `${chapterId}:${ayah.numberInSurah}`,
-        reciter,
-        audioUrl: ayah.audioSecondary?.[0] || ayah.audio,
+      const verseKeys = Object.keys(ayahs).map((_, index) => `${chapterId}:${index + 1}`)
+      if (verseKeys.some(verseKey => !ayahs[verseKey]?.url)) throw new Error('Incomplete chapter audio')
+      const tracks = verseKeys.slice(verse - 1).map((verseKey): QuranTrack => ({
+        kind: 'ayah', verseKey, reciter, audioUrl: ayahs[verseKey].url,
       }))
       if (!tracks.length) throw new Error('Ayah outside chapter')
       setQueue(tracks)
@@ -236,9 +228,9 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <QuranPlayerContext.Provider value={{
-      audioRef, queue, current, interrupted, chapterSequence, status, repeat, speed, volume, expanded,
+      audioRef, queue, current, interrupted, chapterSequence, status, repeat, speed, volume, highlightWords, expanded,
       mainPlayerInView, setMainPlayerElement,
-      setExpanded, setRepeat, setSpeed, setVolume,
+      setExpanded, setRepeat, setSpeed, setVolume, setHighlightWords,
       add, remove, clear, toggle, toggleTrack, playQueue, playChapterFrom, step,
     }}>
       {children}

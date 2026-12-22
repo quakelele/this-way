@@ -1,6 +1,5 @@
-import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Bookmark, ChevronDown, LoaderCircle, Pause, Play } from 'lucide-react'
+import { Bookmark, LoaderCircle, Pause, Play } from 'lucide-react'
 import type { Translations, VerseWord } from 'features/QuranReader/model/types'
 import { useGetTransliterationQuery } from 'features/QuranReader/api/quranApi'
 import { useTranslation } from 'shared/hooks/useTranslation'
@@ -19,6 +18,8 @@ interface Props {
   translationLocale?: string
   showTranslation: boolean
   showTranscription: boolean
+  /** Reading in the reader's own language, without the Arabic text. */
+  translationOnly?: boolean
   active: boolean
   playing: boolean
   audioLoading: boolean
@@ -32,19 +33,18 @@ interface Props {
 
 export const AyahCardQuran = ({
   translations, text_uthmani, text_uthmani_tajweed, verse_key, translationLocale,
-  showTranslation, showTranscription, active, playing, audioLoading, bookmarked, onPlay, onBookmark,
+  showTranslation, showTranscription, translationOnly, active, playing, audioLoading, bookmarked, onPlay, onBookmark,
   surahName, onReveal, footer, words, playingWord, onPlayWord,
 }: Props) => {
   const { t } = useTranslation()
-  const [transcriptionOpen, setTranscriptionOpen] = useState(false)
-  const transcriptionVisible = showTranscription && transcriptionOpen
-  const { currentData, isFetching, isError, refetch } = useGetTransliterationQuery(verse_key, {
+  const [chapter, verse] = verse_key.split(':').map(Number)
+  const transcriptionVisible = showTranscription && !translationOnly
+  const { currentData, isError, refetch } = useGetTransliterationQuery(chapter, {
     skip: !transcriptionVisible,
   })
   const AudioIcon = audioLoading ? LoaderCircle : playing ? Pause : Play
   const actionLabel = `${t(playing ? 'Пауза' : 'Воспроизвести')} · ${verse_key}`
   const bookmarkLabel = `${t(bookmarked ? 'Удалить закладку' : 'Добавить закладку')} · ${verse_key}`
-  const transcriptionId = `transcription-${verse_key}`
 
   return (
     <article className={styles.ayahCard} data-playing={active || undefined}
@@ -68,39 +68,32 @@ export const AyahCardQuran = ({
 
       {onReveal ? (
         <button className={styles.reveal} type="button" onClick={onReveal}>{t('Показать арабский текст')}</button>
-      ) : (
+      ) : !translationOnly && (
         <div className={styles.arabic} lang="ar" dir="rtl">
           <AyahWords html={text_uthmani_tajweed || text_uthmani} words={words}
-            playingWord={playingWord} onPlayWord={onPlayWord} />
+            reciting={active} playingWord={playingWord} onPlayWord={onPlayWord} />
         </div>
       )}
 
-      {showTranslation && translations?.map(translation => (
-        <p key={translation.id} className={styles.translation} lang={translationLocale}>
+      {transcriptionVisible && (
+        <div className={styles.transcription}>
+          {isError ? (
+            <div role="alert">
+              {t('Не удалось загрузить транскрипцию')}{' '}
+              <button type="button" className={styles.retry} onClick={() => void refetch()}>{t('Повторить')}</button>
+            </div>
+          ) : (
+            <p lang="ar-Latn">{currentData?.[verse] ?? `${t('Загрузка')}…`}</p>
+          )}
+        </div>
+      )}
+
+      {(showTranslation || translationOnly) && translations?.map(translation => (
+        <p key={translation.id} className={styles.translation} data-only={translationOnly || undefined}
+          lang={translationLocale}>
           {stripHtml(translation.text)}
         </p>
       ))}
-
-      {showTranscription && (
-        <div className={styles.transcription}>
-          <button type="button" className={styles.disclosure} aria-expanded={transcriptionOpen}
-            aria-controls={transcriptionId} onClick={() => setTranscriptionOpen(value => !value)}>
-            <ChevronDown size={15} aria-hidden="true" /> {t('Транскрипция')}
-          </button>
-          <div id={transcriptionId} hidden={!transcriptionVisible} className={styles.transcriptionContent}>
-            {isError ? (
-              <div role="alert">
-                {t('Не удалось загрузить транскрипцию')}{' '}
-                <button type="button" className={styles.disclosure} onClick={() => void refetch()}>{t('Повторить')}</button>
-              </div>
-            ) : isFetching ? (
-              <span role="status">{t('Загрузка')}…</span>
-            ) : (
-              <p>{currentData?.data.text}</p>
-            )}
-          </div>
-        </div>
-      )}
       {footer}
     </article>
   )

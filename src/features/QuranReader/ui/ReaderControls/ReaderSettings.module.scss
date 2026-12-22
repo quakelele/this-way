@@ -1,0 +1,112 @@
+// The drawer is rendered outside the page, so it does not get the reader variables.
+.settings {
+  --settings-card: #22252b;
+  --settings-line: #ffffff17;
+  --settings-muted: #c6bdb5;
+  --settings-accent: #ffa54f;
+  --settings-button: #35302c;
+  --settings-text: #f4eeea;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  color: var(--settings-text);
+
+  h3 { margin: 0 0 0.4rem 0.9rem; color: var(--settings-muted); font-size: 0.875rem; font-weight: 600; }
+}
+
+// Stays in sight while the settings scroll, and keeps its height, so the buttons do not
+// move away from the finger when the text grows.
+.sample {
+  flex: none;
+  height: clamp(7.5rem, 23dvh, 11.5rem);
+  display: flex;
+  flex-direction: column;
+  padding: 0.25rem 1.1rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--settings-line);
+  text-align: center;
+
+  &::before, &::after { content: ''; flex: 1; }
+  p { flex: none; margin: 0; }
+}
+
+// The same sizes as in the ayah card.
+.arabic { font: 400 calc(clamp(1.85rem, 4vw, 2.55rem) * var(--arabic-scale))/1.5 $arabic-description; white-space: nowrap; }
+
+.transcription { font-size: calc(1rem * var(--translation-scale)); line-height: 1.35; }
+.translation { color: var(--settings-muted); font-size: calc(1rem * var(--translation-scale)); line-height: 1.35; }
+.translation[data-only] { color: inherit; font-size: calc(1.125rem * var(--translation-scale)); }
+
+.groups {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.1rem;
+  padding: 1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--settings-line) transparent;
+}
+
+.group { border-radius: 1rem; background: var(--settings-card); }
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 56px;
+  padding: 0.3rem 0.9rem;
+  font-size: 1rem;
+  font-weight: 600;
+
+  & + & { border-top: 1px solid var(--settings-line); }
+
+  small { display: block; color: var(--settings-muted); font-size: 0.85rem; font-weight: 400; line-height: 1.35; }
+
+  :global(.ant-select) { min-width: 0; margin-inline-end: -0.7rem; font-weight: 400; text-align: end; }
+  :global(.ant-switch) { flex: none; }
+}
+
+label.row { cursor: pointer; }
+
+.stepper {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 44px;
+    border-radius: 0.75rem;
+    background: var(--settings-button);
+    color: var(--settings-accent);
+    transition: transform 100ms ease-out;
+    touch-action: manipulation;
+
+    &:active:not(:disabled) { transform: scale(0.94); }
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+
+  output { min-width: 3.6rem; text-align: center; font-variant-numeric: tabular-nums; }
+}
+
+@include light-theme {
+  .settings {
+    --settings-card: #f9f1e4;
+    --settings-line: #7a4a1a21;
+    --settings-muted: #65584b;
+    --settings-accent: #a84c08;
+    --settings-button: #fffdf9;
+    --settings-text: #2b241d;
+  }
+
+  .stepper button { box-shadow: 0 1px 4px #7a4a1a2e; }
+}

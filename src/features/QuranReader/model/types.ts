@@ -71,59 +71,20 @@ export interface GetAyaArg {
 
 }
 
-export type AyahTransliterationResponse = {
-  data: {
-    edition: {
-      identifier: string
-      language: string
-      name: string
-      englishName: string
-      format: string
-      type: string
-      direction: string
-    }
-    surah: {
-      number: number
-      name: string
-      englishName: string
-      englishNameTranslation: string
-      numberOfAyahs: number
-      revelationType: string
-    }
-    text: string
-    numberInSurah: number
-    number: number
-  }
+export type TransliterationResponse = {
+  data: { ayahs: { numberInSurah: number; text: string }[] }
 }
 
-export type AyahAudioResponse = {
-  data: {
-    audio?: string
-    audioSecondary?: string[]
-    edition: {
-      identifier: string
-      language: string
-      name: string
-      englishName: string
-      format: string
-      type: string
-      direction: string
-    }
-    surah: {
-      number: number
-      name: string
-      englishName: string
-      englishNameTranslation: string
-      numberOfAyahs: number
-      revelationType: string
-    }
-    numberInSurah: number
-    juz: number
-    manzil: number
-    page: number
-    ruku: number
-    hizbQuarter: number
-    sajda: false
-    text: string
-  }
+export type RecitationResponse = {
+  audio_files: {
+    verse_key: string
+    url: string
+    /** [index, position, start, end], the times are in milliseconds. */
+    segments?: [number, number, number, number][]
+  }[]
 }
+
+export type Recitation = Record<string, {
+  url: string
+  words: { position: number; start: number; end: number }[]
+}>

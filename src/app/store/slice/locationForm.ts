@@ -1,12 +1,14 @@
 import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import type { Location } from 'entities/PrayerTimes/model/types'
+import { methods, recommendedMethod } from 'entities/LocationSetting/lib/methods'
 
 export const LOCATION_STORAGE_KEY = 'prayer_location'
-export const DEFAULT_METHOD = 4
 
 export interface PrayerLocation extends Location {
   method: number
+  /** The user picked the method, so it must not follow the country. */
+  methodChosen: boolean
   verifiedAt: number
 }
 
@@ -18,13 +20,18 @@ function restoreLocation(): PrayerLocation | null {
         typeof data.city !== 'string' || typeof data.timezone !== 'string' ||
         typeof data.isAuto !== 'boolean') return null
 
+    // Entries saved before `methodChosen` existed: anything but the old default was picked by hand.
+    const known = methods.some(({ value }) => value === data.method)
+    const methodChosen = known && (data.methodChosen ?? data.method !== 4)
+
     return {
       lat: data.lat,
       lng: data.lng,
       city: data.city,
       timezone: data.timezone,
       isAuto: data.isAuto,
-      method: [2, 3, 4].includes(data.method) ? data.method : DEFAULT_METHOD,
+      method: methodChosen ? data.method : recommendedMethod(data.timezone),
+      methodChosen,
       verifiedAt: Number.isFinite(data.verifiedAt) ? data.verifiedAt : 0,
     }
   } catch {

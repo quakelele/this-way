@@ -2,11 +2,11 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
 import {
-  DEFAULT_METHOD,
   LOCATION_STORAGE_KEY,
   setPrayerLocation,
 } from 'app/store/slice/locationForm'
 import type { PrayerLocation } from 'app/store/slice/locationForm'
+import { recommendedMethod } from '../lib/methods'
 
 const AUTO_MAX_AGE = 60 * 60 * 1000
 const NOMINATIM = 'https://nominatim.openstreetmap.org'
@@ -18,13 +18,36 @@ interface Place {
   label?: string
 }
 
-async function readJson(url: string, signal?: AbortSignal) {
-  const response = await fetch(url, {
-    signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(10000)]) : AbortSignal.timeout(10000),
-  })
-  if (!response.ok) throw new Error('Request failed')
-  return response.json()
+/** An error whose text is shown to the user as it is. */
+class LocationError extends Error {}
+
+// AbortSignal.any and AbortSignal.timeout are missing in browsers of phones a few years old.
+async function readJson(url: string, signal: AbortSignal) {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  if (signal.aborted) abort()
+  signal.addEventListener('abort', abort)
+  const timer = window.setTimeout(abort, 10000)
+  try {
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) throw new Error('Request failed')
+    return await response.json()
+  } finally {
+    window.clearTimeout(timer)
+    signal.removeEventListener('abort', abort)
+  }
 }
+
+const getPosition = () => new Promise<GeolocationPosition>((resolve, reject) => {
+  if (!navigator.geolocation) {
+    return reject(new LocationError('Браузер не умеет определять местоположение. Выберите город вручную'))
+  }
+  // Indoors the first fix can take long, and a place known a few minutes ago is good enough.
+  navigator.geolocation.getCurrentPosition(resolve, ({ code }) => reject(new LocationError(code === 1
+    ? 'Нет доступа к местоположению. Разрешите его в настройках браузера или выберите город вручную'
+    : 'Телефон не смог определить местоположение. Включите геолокацию или выберите город вручную')),
+  { timeout: 30000, maximumAge: 10 * 60 * 1000 })
+})
 
 async function resolveTimezone(lat: number, lng: number, signal: AbortSignal): Promise<string> {
   const url = new URL('https://api.aladhan.com/v1/timings')
@@ -68,8 +91,8 @@ export function useLocationWithSearch() {
     try {
       await operation(controller.signal)
       return !controller.signal.aborted
-    } catch {
-      if (!controller.signal.aborted) setError(errorMessage)
+    } catch (reason) {
+      if (!controller.signal.aborted) setError(reason instanceof LocationError ? reason.message : errorMessage)
       return false
     } finally {
       if (request.current === controller && !controller.signal.aborted) {
@@ -82,24 +105,29 @@ export function useLocationWithSearch() {
   const applyPlace = useCallback(async (
     place: Place,
     isAuto: boolean,
-    method: number,
+    chosenMethod: number | undefined,
     signal: AbortSignal,
   ) => {
-    const timezone = await resolveTimezone(place.lat, place.lng, signal)
+    const timezone = await resolveTimezone(place.lat, place.lng, signal).catch(reason => {
+      // The phone is at this place, so its own time zone will do.
+      const own = isAuto && Intl.DateTimeFormat().resolvedOptions().timeZone
+      if (!own) throw reason
+      return own
+    })
     if (signal.aborted) return
     save({
       lat: place.lat, lng: place.lng, city: place.city,
-      timezone, method, isAuto, verifiedAt: Date.now(),
+      timezone, isAuto, verifiedAt: Date.now(),
+      method: chosenMethod ?? recommendedMethod(timezone), methodChosen: chosenMethod !== undefined,
     })
   }, [save])
 
-  const autoDetect = useCallback((method = location?.method ?? DEFAULT_METHOD) => {
+  const chosenMethod = location?.methodChosen ? location.method : undefined
+
+  const autoDetect = useCallback((method = chosenMethod) => {
     autoAttemptAt.current = Date.now()
     return run(async signal => {
-      const { coords } = await new Promise<GeolocationPosition>((resolve, reject) => {
-        if (!navigator.geolocation) return reject(new Error('Geolocation unavailable'))
-        navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10000 })
-      })
+      const { coords } = await getPosition()
       if (signal.aborted) return
       const { latitude: lat, longitude: lng } = coords
       let city = 'Ваше местоположение'
@@ -116,7 +144,7 @@ export function useLocationWithSearch() {
       if (signal.aborted) return
       await applyPlace({ lat, lng, city }, true, method, signal)
     }, 'Не удалось определить местоположение')
-  }, [applyPlace, location?.method, run])
+  }, [applyPlace, chosenMethod, run])
 
   useEffect(() => {
     const refresh = () => {
@@ -127,7 +155,7 @@ export function useLocationWithSearch() {
         void autoDetect()
       } else if (!location.isAuto && !location.verifiedAt) {
         autoAttemptAt.current = now
-        void run(signal => applyPlace(location, false, location.method, signal),
+        void run(signal => applyPlace(location, false, chosenMethod, signal),
           'Не удалось определить часовой пояс')
       }
     }
@@ -140,7 +168,7 @@ export function useLocationWithSearch() {
       document.removeEventListener('visibilitychange', refresh)
       window.clearInterval(timer)
     }
-  }, [applyPlace, autoDetect, location, run])
+  }, [applyPlace, autoDetect, chosenMethod, location, run])
 
   const searchCity = (value: string) => {
     const query = value.trim()
@@ -170,11 +198,11 @@ export function useLocationWithSearch() {
     }, 'Ошибка при поиске города')
   }
 
-  const selectPlace = (place: Place, method: number) =>
+  const selectPlace = (place: Place, method = chosenMethod) =>
     run(signal => applyPlace(place, false, method, signal), 'Не удалось определить часовой пояс')
 
   const changeMethod = (method: number) => {
-    if (location) save({ ...location, method })
+    if (location) save({ ...location, method, methodChosen: true })
   }
 
   return {

@@ -1,12 +1,16 @@
-import { Fragment, useEffect } from 'react'
+import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { skipToken } from '@reduxjs/toolkit/query'
+import { useSpokenWord } from 'features/QuranPlayer/model/useSpokenWord'
+import { useGetVerseQuery } from 'features/QuranReader/api/quranApi'
 import { surahs } from 'entities/AyahCard/model/surahs'
 import { BasmalaSvg } from 'shared/ui/BasmalaSvg/BasmalaSvg'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { useGetMushafPageQuery } from '../../api/mushafApi'
+import { optionsQuranReader } from 'features/QuranReader/lib/optionsQuranReader'
 import { quranSurahPages } from '../../lib/quranSurahPages'
 import { isFullLine, mushafFontFamily, useMushafFont } from '../../lib/mushafFont'
 import { groupByLine } from '../../utils/groupByLine'
-import type { MushafChapter, MushafWord } from '../../model/types'
+import type { MushafChapter, MushafVerse, MushafWord } from '../../model/types'
 import { PaginationControls } from '../PaginationControls/PaginationControls'
 import { MushafLine } from '../MushafLine/MushafLine'
 import styles from './Mushaf.module.scss'
@@ -15,6 +19,8 @@ interface MushafProps {
   chapterId: number
   page?: number
   targetVerse?: string
+  /** The ayah the reciter is at, on any page. */
+  recitedVerse?: string
   chapters?: MushafChapter[]
   playingWord: number | null
   onPlayWord: (word: MushafWord) => void
@@ -23,18 +29,39 @@ interface MushafProps {
 }
 
 export const Mushaf = ({
-  chapterId, page: selectedPage, targetVerse, chapters, playingWord, onPlayWord, onPageChange, onPageLoaded,
+  chapterId, page: selectedPage, targetVerse, recitedVerse, chapters, playingWord, onPlayWord, onPageChange, onPageLoaded,
 }: MushafProps) => {
   const { t } = useTranslation()
   const chapter = chapters?.find(surah => surah.id === chapterId)
   const page = selectedPage ?? chapter?.pages[0] ?? quranSurahPages[chapterId] ?? 1
   const { currentData, isError, refetch } = useGetMushafPageQuery(page)
-  const lines = currentData ? groupByLine(currentData.verses, page) : []
+  const lines = useMemo(() => currentData ? groupByLine(currentData.verses, page) : [], [currentData, page])
   const font = useMushafFont(page)
 
   useEffect(() => {
-    if (currentData) onPageLoaded(page, currentData.verses.map(verse => verse.verse_key))
+    if (!currentData) return
+    // An ayah that only ends on this page comes after the ones that begin on it.
+    const begins = (verse: MushafVerse) => verse.words[0]?.page_number === page
+    const verses = [...currentData.verses].sort((a, b) => Number(begins(b)) - Number(begins(a)))
+    onPageLoaded(page, verses.map(verse => verse.verse_key))
   }, [currentData, page, onPageLoaded])
+
+  const spokenWord = useSpokenWord(!!recitedVerse)
+  const recitedHere = currentData?.verses.find(verse => verse.verse_key === recitedVerse)
+  const { currentData: elsewhere } = useGetVerseQuery(recitedVerse && currentData && !recitedHere
+    ? { verseKey: recitedVerse, translation: optionsQuranReader[0].value } : skipToken)
+  const recitedPage = recitedHere
+    ? (recitedHere.words.find(word => word.position === spokenWord) ?? recitedHere.words[0]).page_number
+    : elsewhere?.verse.page_number
+  const lastRecitedPage = useRef<number | undefined>(undefined)
+
+  // The page turns with the reciter only for a reader who was on the page being recited.
+  useEffect(() => {
+    if (!recitedPage) return
+    const following = lastRecitedPage.current === page
+    lastRecitedPage.current = recitedPage
+    if (following && recitedPage !== page) onPageChange(recitedPage)
+  }, [recitedPage, page, onPageChange])
 
   return (
     <section className={styles.mushafContainer} aria-label={t('Мусхаф')}>
@@ -58,7 +85,9 @@ export const Mushaf = ({
                     </header>
                   )
                 })}
-                <MushafLine words={line.words} full={isFullLine(line.words, page)} targetVerse={targetVerse}
+                <MushafLine words={line.words} full={isFullLine(line.words, page)}
+                  targetVerse={recitedVerse ?? targetVerse}
+                  spokenWord={line.words.some(word => word.verse_key === recitedVerse) ? spokenWord : null}
                   playingWord={playingWord} onPlayWord={onPlayWord} />
               </Fragment>
             ))}
