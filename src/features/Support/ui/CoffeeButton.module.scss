@@ -1,0 +1,67 @@
+.sheet {
+  :global(.ant-drawer-content-wrapper) { max-width: 34rem; margin-inline: auto; box-shadow: none; }
+  :global(.ant-drawer-content) { border-radius: 1.5rem 1.5rem 0 0; }
+}
+
+.coffee {
+  --coffee-card: #22252b;
+  --coffee-muted: #c6bdb5;
+  --coffee-button: #ffa54f;
+  --coffee-line: #ffffff26;
+  --coffee-button-text: #241203;
+  display: grid;
+  gap: 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 48px;
+    border-radius: 0.75rem;
+    background: var(--coffee-button);
+    color: var(--coffee-button-text);
+    font-weight: 700;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7rem;
+    min-height: 56px;
+    border: 1px solid var(--coffee-line);
+    border-radius: 0.75rem;
+    font-weight: 600;
+
+    // antd paints links blue on hover.
+    &, &:hover { color: inherit; }
+    &:hover { background: var(--coffee-card); }
+    svg { flex: none; color: var(--coffee-button); }
+    small { display: block; color: var(--coffee-muted); font-size: 0.875rem; font-weight: 400; }
+  }
+}
+
+.card {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.875rem;
+  background: var(--coffee-card);
+  text-align: center;
+
+  small { color: var(--coffee-muted); font-size: 0.875rem; }
+  strong { font-size: clamp(1.25rem, 6vw, 1.6rem); font-variant-numeric: tabular-nums; user-select: all; white-space: nowrap; }
+}
+
+@include light-theme {
+  .coffee {
+    --coffee-card: #f9f1e4;
+    --coffee-muted: #65584b;
+    --coffee-button: #b4560a;
+    --coffee-line: #e2d2bb;
+    --coffee-button-text: #fff;
+  }
+}

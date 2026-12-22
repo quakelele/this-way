@@ -1,12 +1,25 @@
+// Barely visible. Only for a mouse: on a phone the colour would stay after a tap.
+@mixin faint-hover {
+  @media (hover: hover) {
+    &:hover {
+      background: color-mix(in srgb, var(--reader-accent) 5%, transparent);
+      color: var(--reader-accent);
+    }
+  }
+}
+
 .ayahCard {
   min-width: 0;
-  padding: 0.25rem clamp(0.75rem, 3vw, 1.25rem) 0.75rem;
+  padding: 0.25rem clamp(0.75rem, 3vw, 1.25rem) 0.25rem;
   background: var(--reader-surface, #fff);
   border: 1px solid var(--reader-border);
   border-radius: 0.875rem;
-  scroll-margin-top: calc(#{$header-h} + 7.5rem);
+  // Below the header (and the toolbar on a computer), or at the top of the screen while they are hidden.
+  scroll-margin-top: calc(#{$header-h} + 0.75rem);
 
-  @media (min-width: 720px) { scroll-margin-top: calc(#{$header-h} + 5rem); }
+  @media (min-width: 1024px) { scroll-margin-top: calc(#{$header-h} + 6.9rem); }
+
+  :global(html[data-bars-hidden]) & { scroll-margin-top: 0.75rem; }
 
   &[data-playing] {
     border-color: var(--reader-active-border, #71a08c);
@@ -16,14 +29,7 @@
   &:target { border-color: var(--reader-active-border, #71a08c); }
 }
 
-.ayahHeader,
-.actions {
-  display: flex;
-  align-items: center;
-}
-
-.ayahHeader { justify-content: space-between; gap: 0.5rem; }
-.actions { gap: 0.125rem; }
+.ayahHeader { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 
 .identification {
   display: flex;
@@ -52,20 +58,51 @@
   font-variant-numeric: tabular-nums;
   padding: 0.25rem 0.5rem;
   border-radius: 0.375rem;
+
+  [data-playing] > .ayahHeader & { background: var(--reader-accent); color: var(--reader-surface); }
 }
 
-.action {
+.bookmark {
   display: grid;
   place-items: center;
   width: 44px;
   height: 44px;
   border-radius: 0.5rem;
+  // The icon lines up with the edge of the text.
+  margin-inline-end: -0.75rem;
   color: var(--reader-muted, #3c6257);
 
-  &:hover, &[aria-pressed='true'] {
-    background: var(--reader-hover, #e5f0e9);
-    color: var(--reader-accent, #244d41);
-  }
+  &[aria-pressed='true'] { color: var(--reader-accent, #244d41); }
+  @include faint-hover;
+}
+
+// Keeps its place while nothing plays, so the card does not grow.
+.progress {
+  --player-accent: var(--reader-accent);
+  position: relative;
+  height: 2px;
+  margin-top: 0.6rem;
+  overflow: hidden;
+  border-radius: 1px;
+
+  &:not(:empty) { background: var(--reader-border); }
+  > i { inset-inline: 0; }
+}
+
+.tools { display: flex; flex-wrap: wrap; gap: 0 0.5rem; margin: 0.15rem 0 0 -0.5rem; }
+
+.tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  color: var(--reader-muted, #3c6257);
+  font-size: 0.875rem;
+
+  &[data-active] { color: var(--reader-accent, #244d41); }
+  @include faint-hover;
   &:disabled { cursor: wait; }
 }
 

@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { setLanguage } from 'app/store/slice/languageSlice'
 import type { RootState } from 'app/store/store'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useStoredState } from 'shared/hooks/useStoredState'
 import { DEFAULT_RECITER, READER_RECITER_KEY, useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
 import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
@@ -95,6 +96,7 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
     if (shownTranslationOnly.current === translationOnly) return
     shownTranslationOnly.current = translationOnly
     if (window.scrollY > 40 && position.current) {
+      holdBars()
       document.getElementById(`ayah-${position.current.verseKey}`)?.scrollIntoView({ block: 'start' })
     }
   }, [translationOnly])

@@ -8,19 +8,21 @@
   border-bottom: 1px solid #e5e7eb;
   z-index: 50;
   height: 4rem;
-  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  transition: transform 0.25s ease-out, opacity 0.25s ease-out;
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 
   &.withDrawer {
     z-index: 60;
   }
 
   &.visible,
-  &.hidden:focus-within {
+  &.hidden:has(:focus-visible) {
     transform: translateY(0);
     opacity: 1;
   }
 
-  &.hidden:not(:focus-within) {
+  &.hidden:not(:has(:focus-visible)) {
     transform: translateY(-100%);
     opacity: 0;
   }

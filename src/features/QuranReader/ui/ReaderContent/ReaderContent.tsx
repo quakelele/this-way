@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Check, ListPlus, Pause, Play } from 'lucide-react'
 import type { Language } from 'app/store/slice/languageSlice'
+import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { ROUTE } from 'shared/lib/constants'
 import { useFavorites } from 'features/Favorites/hooks/useFavorites'
@@ -10,6 +11,7 @@ import type { QuranTrack } from 'features/QuranPlayer/model/playerContext'
 import { AyahCardQuran } from 'entities/AyahCard/ui/AyahCardQuran/AyahCardQuran'
 import { AYAH_PAGE_SIZE, useGetAyaInfiniteQuery } from '../../api/quranApi'
 import { useIntersectionObserver } from '../../hooks/useIntersectionObserver'
+import { readingArea } from '../../lib/readingArea'
 import { optionsQuranReader } from '../../lib/optionsQuranReader'
 import { surahOptions } from '../../constants/surahs'
 import styles from './ReaderContent.module.scss'
@@ -24,9 +26,6 @@ interface ReaderContentProps {
   language: Language
   onAyahInView: (verseKey: string, page: number) => void
 }
-
-const toolbarBottom = () =>
-  document.querySelector('[data-reader-toolbar]')?.getBoundingClientRect().bottom ?? 0
 
 export const ReaderContent = ({
   chapterId, reciter, targetVerse, showTranslation, showTranscription, translationOnly, language, onAyahInView,
@@ -78,6 +77,7 @@ export const ReaderContent = ({
     const timer = requestAnimationFrame(() => {
       const ayah = document.getElementById(`ayah-${targetVerse}`)
       ayah?.focus({ preventScroll: true })
+      holdBars()
       ayah?.scrollIntoView({ block: 'start' })
     })
     return () => cancelAnimationFrame(timer)
@@ -90,7 +90,9 @@ export const ReaderContent = ({
       lastFollowed.current = sequenceVerse
       const ayah = document.getElementById(`ayah-${sequenceVerse}`)
       const bounds = ayah?.getBoundingClientRect()
-      if (bounds && (bounds.top < toolbarBottom() || bounds.top > window.innerHeight - 145)) {
+      const area = readingArea()
+      if (bounds && (bounds.top < area.top || bounds.top > area.bottom - 65)) {
+        holdBars()
         ayah?.scrollIntoView({ block: 'start' })
       }
       return
@@ -107,7 +109,7 @@ export const ReaderContent = ({
     let frame = 0
     const report = () => {
       frame = 0
-      const top = toolbarBottom() + 24
+      const top = readingArea().top + 24
       const verse = loaded.find(item => {
         const card = document.getElementById(`ayah-${item.verse_key}`)
         return card && card.getBoundingClientRect().bottom > top

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { ConfigProvider, Drawer } from 'antd'
 import { ArrowLeft, BookOpen, ChevronDown, Hash, Languages, List, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -41,8 +42,23 @@ export const ReaderControls = ({
   const surah = surahOptions[chapterId - 1]?.label
   const titleWords = `${chapterId}. ${surah ? t(surah.russian) : ''}`.split(' ')
 
+  const toolbar = useRef<HTMLDivElement>(null)
+
+  // On phones the mini player and the end of the page make room for the toolbar.
+  useEffect(() => {
+    const element = toolbar.current
+    if (!element) return
+    const root = document.documentElement
+    const observer = new ResizeObserver(() => root.style.setProperty('--reader-toolbar-h', `${element.offsetHeight}px`))
+    observer.observe(element)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--reader-toolbar-h')
+    }
+  }, [])
+
   return (
-    <div className={styles.toolbar} data-reader-toolbar>
+    <div className={styles.toolbar} ref={toolbar} data-reader-toolbar>
       <Link className={styles.action} to={`/${ROUTE.READER}`} aria-label={t('Все суры')}>
         <ArrowLeft size={19} aria-hidden="true" />
         <span>{t('Все суры')}</span>
@@ -92,7 +108,10 @@ export const ReaderControls = ({
           onClose={() => onPanelChange(null)} open={panel === 'jump'} destroyOnHidden>
           <ReaderJump chapterId={chapterId} showMushaf={showMushaf} onJump={onJump} onPageJump={onPageJump} />
         </Drawer>
-        <Drawer title={t('Настройки чтения')} placement="bottom" height="min(94dvh, 54rem)"
+        {/* The few settings of the translation do not fill the screen. The full list keeps its height,
+            so the switches stay in place when they hide other rows. */}
+        <Drawer title={t('Настройки чтения')} placement="bottom"
+          height={settings.translationOnly ? 'auto' : 'min(94dvh, 54rem)'}
           rootClassName={styles.sheet} styles={{ body: { padding: 0, overflow: 'hidden' } }}
           onClose={() => onPanelChange(null)} open={panel === 'settings'} destroyOnHidden>
           <ReaderSettings {...settings} />

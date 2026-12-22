@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { Bookmark, LoaderCircle, Pause, Play } from 'lucide-react'
+import { PlayerLine } from 'features/QuranPlayer/ui/PlayerProgress'
 import type { Translations, VerseWord } from 'features/QuranReader/model/types'
 import { useGetTransliterationQuery } from 'features/QuranReader/api/quranApi'
+import { TafsirButton } from 'features/Tafsir/ui/TafsirButton'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { stripHtml } from '../../helpers/stripHtml'
 import { AyahWords } from '../AyahWords/AyahWords'
@@ -43,7 +45,7 @@ export const AyahCardQuran = ({
     skip: !transcriptionVisible,
   })
   const AudioIcon = audioLoading ? LoaderCircle : playing ? Pause : Play
-  const actionLabel = `${t(playing ? 'Пауза' : 'Воспроизвести')} · ${verse_key}`
+  const action = t(playing ? 'Пауза' : 'Слушать')
   const bookmarkLabel = `${t(bookmarked ? 'Удалить закладку' : 'Добавить закладку')} · ${verse_key}`
 
   return (
@@ -54,16 +56,10 @@ export const AyahCardQuran = ({
           <h2 id={`verse-${verse_key}`} className={styles.ayahNumber}>{verse_key}</h2>
           {surahName && <span>{surahName}</span>}
         </div>
-        <div className={styles.actions}>
-          <button className={styles.action} type="button" onClick={onPlay}
-            aria-label={actionLabel} title={actionLabel} disabled={audioLoading} aria-busy={audioLoading}>
-            <AudioIcon size={17} className={audioLoading ? styles.spin : undefined} aria-hidden="true" />
-          </button>
-          <button className={styles.action} type="button" onClick={onBookmark}
-            aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={bookmarked}>
-            <Bookmark size={18} fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
-          </button>
-        </div>
+        <button className={styles.bookmark} type="button" onClick={onBookmark}
+          aria-label={bookmarkLabel} title={bookmarkLabel} aria-pressed={bookmarked}>
+          <Bookmark size={19} fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
+        </button>
       </header>
 
       {onReveal ? (
@@ -94,6 +90,19 @@ export const AyahCardQuran = ({
           {stripHtml(translation.text)}
         </p>
       ))}
+      <div className={styles.progress}>{active && <PlayerLine />}</div>
+      <div className={styles.tools}>
+        <button className={styles.tool} type="button" onClick={onPlay} data-active={active || undefined}
+          aria-label={`${action} · ${verse_key}`} disabled={audioLoading} aria-busy={audioLoading}>
+          <AudioIcon size={17} className={audioLoading ? styles.spin : undefined} aria-hidden="true" />
+          {action}
+        </button>
+        {/* The tafsir is in Russian, so it goes with the Russian translation. */}
+        {translationLocale === 'ru' && (
+          <TafsirButton className={styles.tool} verseKey={verse_key}
+            translation={translations?.[0] && stripHtml(translations[0].text)} />
+        )}
+      </div>
       {footer}
     </article>
   )

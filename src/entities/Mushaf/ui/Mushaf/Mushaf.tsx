@@ -9,11 +9,14 @@ import { useGetMushafPageQuery } from '../../api/mushafApi'
 import { optionsQuranReader } from 'features/QuranReader/lib/optionsQuranReader'
 import { quranSurahPages } from '../../lib/quranSurahPages'
 import { isFullLine, mushafFontFamily, useMushafFont } from '../../lib/mushafFont'
+import { QUARTER_SIGN, pageParts } from '../../lib/quranParts'
 import { groupByLine } from '../../utils/groupByLine'
 import type { MushafChapter, MushafVerse, MushafWord } from '../../model/types'
 import { PaginationControls } from '../PaginationControls/PaginationControls'
 import { MushafLine } from '../MushafLine/MushafLine'
 import styles from './Mushaf.module.scss'
+
+const QUARTERS = ['', '¼', '½', '¾']
 
 interface MushafProps {
   chapterId: number
@@ -36,6 +39,7 @@ export const Mushaf = ({
   const page = selectedPage ?? chapter?.pages[0] ?? quranSurahPages[chapterId] ?? 1
   const { currentData, isError, refetch } = useGetMushafPageQuery(page)
   const lines = useMemo(() => currentData ? groupByLine(currentData.verses, page) : [], [currentData, page])
+  const parts = currentData?.verses.length ? pageParts(currentData.verses, page) : null
   const font = useMushafFont(page)
 
   useEffect(() => {
@@ -66,8 +70,20 @@ export const Mushaf = ({
   return (
     <section className={styles.mushafContainer} aria-label={t('Мусхаф')}>
       {lines.length && font.ready ? (
-        <div className={styles.page} lang="ar" dir="rtl">
-          <div className={styles.lines} style={{ fontFamily: mushafFontFamily(page) }}>
+        <div className={styles.page}>
+          {parts && (
+            <div className={styles.parts}>
+              <span>{t('Джуз')} {parts.juz} · {t('Хизб')} {parts.hizb}</span>
+              {parts.start && (
+                <strong>
+                  <span aria-hidden="true">{QUARTER_SIGN}</span>{' '}
+                  {parts.start.juzBegins ? `${t('Джуз')} ${parts.start.juz}` : `${t('Хизб')} ${parts.start.hizb}`}
+                  {' · '}{QUARTERS[parts.start.quarter] || t('начало')} · {parts.start.verseKey}
+                </strong>
+              )}
+            </div>
+          )}
+          <div className={styles.lines} lang="ar" dir="rtl" style={{ fontFamily: mushafFontFamily(page) }}>
             {lines.map(line => (
               <Fragment key={line.words[0].line_number}>
                 {line.chapterStarts.map(id => {

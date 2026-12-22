@@ -11,6 +11,10 @@
   flex-direction: column;
   color: var(--settings-text);
 
+  // 3.6rem is the title of the sheet.
+  &[data-short] { height: auto; max-height: calc(94dvh - 3.6rem); }
+  &[data-short] .sample { height: 7rem; }
+
   h3 { margin: 0 0 0.4rem 0.9rem; color: var(--settings-muted); font-size: 0.875rem; font-weight: 600; }
 }
 

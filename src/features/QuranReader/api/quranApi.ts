@@ -1,4 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react'
+import type { FetchBaseQueryError } from '@reduxjs/toolkit/query/react'
+import { loadTafsir } from 'features/Tafsir/lib/loadTafsir'
+import type { ApiTafsir, Tafsir } from 'features/Tafsir/lib/loadTafsir'
 import { withWordAudio } from 'shared/lib/wordAudio'
 import type {
   GetAyaResponse,
@@ -8,9 +11,16 @@ import type {
   Verses,
 } from '../model/types'
 import { QURAN_TRANSLATION_BASE_URL } from '../constants/urls'
+import { ayahNumber } from '../lib/ayahNumber'
 
 export const AYAH_PAGE_SIZE = 12
-const WORD_FIELDS = 'text_uthmani,audio_url'
+const SAADI_RUSSIAN = 170
+const WORD_FIELDS = 'text_uthmani,audio_url,page_number'
+
+// The page of an ayah itself is from another edition of the mushaf than the one shown here.
+const prepareVerse = (verse: Verses): Verses => ({
+  ...withWordAudio(verse), page_number: verse.words[0]?.page_number ?? verse.page_number,
+})
 
 export const quranApi = createApi({
   tagTypes: ['ay'],
@@ -26,11 +36,10 @@ export const quranApi = createApi({
       transformResponse: ({ audio_files }: RecitationResponse) => Object.fromEntries(audio_files.map(file => [
         file.verse_key,
         {
-          // The mirror the API names for one of the reciters often hangs; this is its original.
-          url: new URL(
-            file.url.replace('//mirrors.quranicaudio.com/everyayah/', 'https://everyayah.com/data/'),
-            'https://verses.quran.com/',
-          ).href,
+          // The mirror the API names for Al-Husary hangs, so the same recordings are taken elsewhere.
+          url: file.url.includes('/Husary_64kbps/')
+            ? `https://cdn.islamic.network/quran/audio/64/ar.husary/${ayahNumber(file.verse_key)}.mp3`
+            : new URL(file.url, 'https://verses.quran.com/').href,
           words: (file.segments ?? []).map(([, position, start, end]) => ({ position, start, end })),
         },
       ])),
@@ -40,7 +49,7 @@ export const quranApi = createApi({
         url: `verses/by_key/${verseKey}`,
         params: { translations: translation, fields: 'text_uthmani', words: true, word_fields: WORD_FIELDS },
       }),
-      transformResponse: ({ verse }: { verse: Verses }) => ({ verse: withWordAudio(verse) }),
+      transformResponse: ({ verse }: { verse: Verses }) => ({ verse: prepareVerse(verse) }),
     }),
     getChapterAudio: build.query<{ audio_file: { audio_url: string } }, { chapterId: number; reciterId: number }>({
       query: ({ chapterId, reciterId }) => `chapter_recitations/${reciterId}/${chapterId}`,
@@ -71,7 +80,7 @@ export const quranApi = createApi({
           },
         }
       },
-      transformResponse: (data: GetAyaResponse) => ({ ...data, verses: data.verses.map(withWordAudio) }),
+      transformResponse: (data: GetAyaResponse) => ({ ...data, verses: data.verses.map(prepareVerse) }),
       infiniteQueryOptions: {
         initialPageParam: 1,
         getNextPageParam: lastPage => {
@@ -84,6 +93,22 @@ export const quranApi = createApi({
         },
       },
       providesTags: [{ type: 'ay', id: 'LIST' }],
+    }),
+    /** The explanation of as-Saadi in Russian. */
+    getTafsir: build.query<Tafsir, string>({
+      queryFn: async (verseKey, _api, _options, baseQuery) => {
+        try {
+          return {
+            data: await loadTafsir(verseKey, async key => {
+              const { data, error } = await baseQuery(`tafsirs/${SAADI_RUSSIAN}/by_ayah/${key}`)
+              if (error) throw error
+              return (data as { tafsir: ApiTafsir }).tafsir
+            }),
+          }
+        } catch (error) {
+          return { error: error as FetchBaseQueryError }
+        }
+      },
     }),
     /** Every ayah of a surah by its number. */
     getTransliteration: build.query<Record<number, string>, number>({
@@ -101,6 +126,7 @@ export const {
   useLazyGetVerseQuery,
   useLazyGetChapterAudioQuery,
   useGetAyaInfiniteQuery,
+  useGetTafsirQuery,
   useGetTransliterationQuery,
 } = quranApi
 

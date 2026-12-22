@@ -10,7 +10,7 @@
   align-items: center;
   padding: 0 1rem;
   background: var(--site-header-bg, var(--bg-primary));
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 1px var(--site-header-line, transparent), 0 2px 8px rgba(0, 0, 0, 0.1);
   z-index: 1002;
 }
 
@@ -89,6 +89,7 @@
   font-weight: 700;
   color: var(--site-header-text, var(--text-primary));
 
+  &:hover { color: var(--site-header-text, var(--text-primary)); }
   svg { color: var(--site-header-active-text, #28574a); }
 }
 
@@ -219,6 +220,11 @@
   .logo { font-size: 1.2rem; }
   .rightSection { gap: 0; }
   .headerAction { width: 38px; }
+}
+
+// Five icons next to the name on the smallest phones.
+@media (max-width: 345px) {
+  .headerAction { width: 34px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

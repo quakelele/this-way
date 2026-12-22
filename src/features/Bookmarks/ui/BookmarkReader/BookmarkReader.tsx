@@ -14,6 +14,9 @@ import { useGetVerseQuery } from 'features/QuranReader/api/quranApi'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
 import { useTextSize } from 'features/QuranReader/hooks/useTextSize'
 import { optionsQuranReader } from 'features/QuranReader/lib/optionsQuranReader'
+import { stripHtml } from 'entities/AyahCard/helpers/stripHtml'
+import { useTafsirBookmarks } from 'features/Tafsir/hooks/useTafsirBookmarks'
+import { TafsirSheet } from 'features/Tafsir/ui/TafsirSheet'
 import { ROUTE } from 'shared/lib/constants'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import styles from './BookmarkReader.module.scss'
@@ -86,12 +89,42 @@ const BookmarkAyah = ({ track, study, translation, translationLocale, onRemove }
   )
 }
 
+interface OpenedTafsir {
+  verseKey: string
+  translation?: string
+}
+
+interface TafsirBookmarkProps {
+  verseKey: string
+  translation: number
+  onOpen: (tafsir: OpenedTafsir) => void
+}
+
+const TafsirBookmark = ({ verseKey, translation, onOpen }: TafsirBookmarkProps) => {
+  const { t } = useTranslation()
+  const { currentData } = useGetVerseQuery({ verseKey, translation })
+  const surah = surahOptions[Number(verseKey.split(':')[0]) - 1]
+  const text = currentData?.verse.translations?.[0] && stripHtml(currentData.verse.translations[0].text)
+  return (
+    <button type="button" className={styles.tafsir} aria-haspopup="dialog"
+      onClick={() => onOpen({ verseKey, translation: text })}>
+      <strong>{verseKey} {surah && t(surah.label.russian)}</strong>
+      {text && <span>{text}</span>}
+    </button>
+  )
+}
+
 export const BookmarkReader = () => {
   const { t } = useTranslation()
   const { favorites, toggleFavorite } = useFavorites()
   const { bookmarks: nameBookmarks, toggleBookmark } = useNameBookmarks()
   const [params, setParams] = useSearchParams()
   const showNames = params.get('tab') === 'names'
+  const showTafsirs = params.get('tab') === 'tafsirs'
+  const { bookmarks: tafsirBookmarks } = useTafsirBookmarks()
+  // Stays after closing, so that the sheet does not lose its text while it slides away.
+  const [tafsir, setTafsir] = useState<OpenedTafsir | null>(null)
+  const [tafsirOpen, setTafsirOpen] = useState(false)
   const names = allahNames.filter(item => nameBookmarks.includes(item.number))
   const { playQueue } = useQuranPlayer()
   const language = useSelector((state: RootState) => state.language.lang)
@@ -116,13 +149,28 @@ export const BookmarkReader = () => {
       <h1>{t('Закладки')}</h1>
 
       <div className={styles.tabs} role="group" aria-label={t('Закладки')}>
-        <button className={styles.button} type="button" aria-pressed={!showNames}
+        <button className={styles.button} type="button" aria-pressed={!showNames && !showTafsirs}
           onClick={() => setParams({}, { replace: true })}>{t('Аяты')} · {bookmarks.length}</button>
         <button className={styles.button} type="button" aria-pressed={showNames}
           onClick={() => setParams({ tab: 'names' }, { replace: true })}>{t('Имена Аллаха')} · {names.length}</button>
+        <button className={styles.button} type="button" aria-pressed={showTafsirs}
+          onClick={() => setParams({ tab: 'tafsirs' }, { replace: true })}>{t('Толкования')} · {tafsirBookmarks.length}</button>
       </div>
 
-      {showNames ? (
+      {showTafsirs ? (
+        tafsirBookmarks.length ? (
+          <ul className={styles.list}>
+            {tafsirBookmarks.map(verseKey => (
+              <li key={verseKey}>
+                <TafsirBookmark verseKey={verseKey} translation={translationId}
+                  onOpen={next => { setTafsir(next); setTafsirOpen(true) }} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={styles.empty}>{t('Откройте толкование аята и нажмите «В закладки», оно появится здесь')}</p>
+        )
+      ) : showNames ? (
         names.length ? (
           <NamesGrid names={names} bookmarks={nameBookmarks} onToggleBookmark={toggleBookmark} />
         ) : (
@@ -166,6 +214,7 @@ export const BookmarkReader = () => {
       ) : (
         <p className={styles.empty}>{t('Пока нет закладок')}</p>
       )}
+      {tafsir && <TafsirSheet {...tafsir} open={tafsirOpen} onClose={() => setTafsirOpen(false)} />}
     </main>
   )
 }

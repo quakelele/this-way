@@ -28,6 +28,9 @@ export interface MushafChapter {
     verse_key: string;
     text_uthmani: string;
     page_number: number;
+    juz_number: number;
+    hizb_number: number;
+    rub_el_hizb_number: number;
     words: MushafWord[];
   }
   

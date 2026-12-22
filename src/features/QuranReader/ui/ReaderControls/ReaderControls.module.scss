@@ -3,9 +3,9 @@
   top: $header-h;
   z-index: 3;
   display: grid;
-  grid-template: 'back title settings' auto 'modes modes modes' auto / auto minmax(0, 1fr) auto;
+  grid-template: 'back title modes settings' auto / auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.6rem;
   min-height: 64px;
   padding: 0.4rem clamp(0.25rem, 2vw, 0.85rem);
   margin-bottom: 0.625rem;
@@ -13,10 +13,32 @@
   border: 1px solid var(--reader-border);
   border-radius: 0 0 0.875rem 0.875rem;
   box-shadow: 0 4px 15px #0005;
+  transition: transform 0.25s ease-out;
 
-  @media (min-width: 900px) {
-    grid-template: 'back title modes settings' auto / auto minmax(0, 1fr) auto auto;
-    gap: 0.6rem;
+  // Leaves together with the header while the reader scrolls down.
+  :global(html[data-bars-hidden]) &:not(:has(:focus-visible)) {
+    transform: translateY(calc(-100% - #{$header-h} - 1rem));
+  }
+
+  @media (prefers-reduced-motion: reduce) { transition: none; }
+
+  // On phones and tablets it is at the bottom, where the thumb is.
+  @media (max-width: 1023px) {
+    position: fixed;
+    inset: auto 0 0;
+    // Under the mini player and the site menu.
+    z-index: 40;
+    grid-template: 'back title settings' auto 'modes modes modes' auto / auto minmax(0, 1fr) auto;
+    gap: 0.1rem 0.25rem;
+    margin: 0;
+    padding: 0.3rem max(0.6rem, calc(50vw - 20rem)) calc(0.5rem + env(safe-area-inset-bottom));
+    // The same look as the site header.
+    background: var(--site-header-bg);
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 -1px var(--site-header-line, transparent), 0 -2px 8px rgba(0, 0, 0, 0.1);
+
+    :global(html[data-bars-hidden]) &:not(:has(:focus-visible)) { transform: translateY(calc(100% + 1rem)); }
   }
 }
 
@@ -34,6 +56,8 @@
   color: var(--reader-accent);
   font-weight: 600;
 
+  @media (max-width: 1023px) { font-size: 0.85rem; border: 0; border-radius: 0.5rem; }
+
   &:hover { background: var(--reader-hover); }
 }
 
@@ -44,6 +68,8 @@
   padding: 0.2rem;
   border: 1px solid var(--reader-border);
   border-radius: 0.75rem;
+
+  @media (max-width: 1023px) { padding: 0; border: 0; }
 
   button {
     display: inline-flex;
@@ -56,8 +82,14 @@
     border-radius: 0.55rem;
     color: var(--reader-muted);
 
-    @media (max-width: 480px) {
+    @media (max-width: 1023px) {
+      position: relative;
+      min-height: 34px;
+      border-radius: 0.5rem;
       padding: 0 0.3rem;
+      font-size: 0.85rem;
+      // Looks small, but the finger gets a larger area.
+      &::after { content: ''; position: absolute; inset: -0.4rem 0; }
       svg { display: none; }
     }
 
@@ -110,7 +142,8 @@
   font-weight: 600;
   font-size: 0.8rem;
 
-  &:hover { background: var(--reader-hover); }
+  // The colour is repeated because antd paints links blue on hover.
+  &:hover { background: var(--reader-hover); color: var(--reader-accent); }
   &[data-hint] { background: var(--reader-hover); box-shadow: 0 0 0 2px var(--reader-accent); }
 
   @media (max-width: 359px) {
@@ -143,6 +176,13 @@
     border: 8px solid transparent;
     border-top-width: 0;
     border-bottom-color: var(--reader-accent);
+  }
+
+  @media (max-width: 1023px) {
+    top: auto;
+    bottom: calc(100% + 0.7rem);
+
+    &::before { inset: 100% 1.5rem auto auto; transform: scaleY(-1); }
   }
 
   p { width: 100%; }
@@ -203,5 +243,7 @@
 
 @include light-theme {
   .submit { --reader-button: #b4560a; --reader-button-text: #fff; }
-  .toolbar { box-shadow: 0 4px 15px #7a4a1a1f; }
+  .toolbar {
+    @media (min-width: 1024px) { box-shadow: 0 4px 15px #7a4a1a1f; }
+  }
 }

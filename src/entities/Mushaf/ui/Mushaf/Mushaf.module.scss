@@ -14,6 +14,21 @@
   container-type: inline-size;
 }
 
+// What part of the Quran the page is in, and which part begins on it.
+.parts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+  max-width: 44rem;
+  margin: 0 auto 0.35rem;
+  color: var(--reader-muted, #516560);
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  strong { color: var(--reader-accent, #315b4b); font-weight: 600; }
+}
+
 // The widest line of the page fonts is just under 16em, so 16.1 lines the text up with both edges.
 .lines {
   width: min(100%, 44rem);

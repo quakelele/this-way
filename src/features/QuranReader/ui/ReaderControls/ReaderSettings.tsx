@@ -88,7 +88,7 @@ export const ReaderSettings = ({
   const sampleLocale = optionsQuranReader.find(option => option.value === language.translationLanguage)?.localLanguage
 
   return (
-    <div className={styles.settings} style={textSize.style}>
+    <div className={styles.settings} style={textSize.style} data-short={translationOnly || undefined}>
       <div className={styles.sample} role="img" aria-label={t('Пример текста')}>
         {!translationOnly && (
           <p className={styles.arabic} lang="ar" dir="rtl">

@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { useSpokenWord } from 'features/QuranPlayer/model/useSpokenWord'
+import { readingArea } from 'features/QuranReader/lib/readingArea'
 import type { VerseWord } from 'features/QuranReader/model/types'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { splitWords } from '../../lib/splitWords'
 import { RenderTajweed } from '../RenderTajweed/RenderTajweed'
 import styles from './AyahWords.module.scss'
-
-/** The mini player covers this much of the bottom of the screen. */
-const PLAYER_HEIGHT = 80
 
 interface AyahWordsProps {
   html: string
@@ -41,7 +39,7 @@ export const AyahWords = ({ html, words, reciting, playingWord, onPlayWord }: Ay
       return
     }
     const { top, bottom } = element.getBoundingClientRect()
-    const inView = top > 0 && bottom < window.innerHeight - PLAYER_HEIGHT
+    const inView = top > 0 && bottom < readingArea().bottom
     if (!inView && wasInView.current && top > 0 && top < window.innerHeight * 1.5) {
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
       element.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' })

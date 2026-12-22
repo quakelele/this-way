@@ -44,6 +44,8 @@ export type VerseWord = {
   id: number
   position: number
   audio_url: string | null
+  /** Page of the mushaf the word is printed on. */
+  page_number: number
   char_type_name: string
   text_uthmani: string
 }

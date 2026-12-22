@@ -4,6 +4,13 @@
   position: relative;
   padding: $header-h 0.5rem calc(8rem + env(safe-area-inset-bottom));
 
+  @media (max-width: 1023px) {
+    padding-bottom: calc(8rem + var(--reader-toolbar-h, 0px) + env(safe-area-inset-bottom));
+  }
+
+  // A line between the dark bars and the dark page. The light bars have enough of a shadow.
+  --site-header-line: #ffffff1f;
+
   --names-text: #f5f1ec;
   --names-muted: #c6bdb5;
   --names-accent: #ffb167;
@@ -18,7 +25,7 @@
   --names-bookmark-hover: #ffb16726;
 
   &:has([data-home-page], [data-search-page]) {
-    --site-header-bg: #101216;
+    --site-header-bg: #1f2329;
     --site-header-text: #f3f1ee;
     --site-header-active-bg: #2c211b;
     --site-header-active-text: #ffb167;
@@ -38,7 +45,7 @@
   }
 
   &:has([data-prayer-page], [data-names-page]) {
-    --site-header-bg: #131419;
+    --site-header-bg: #1f2329;
     --site-header-text: #eeedf1;
     --site-header-active-bg: #2c211b;
     --site-header-active-text: #ffb167;
@@ -47,7 +54,7 @@
   }
 
   &:has([data-reading-page]) {
-    --site-header-bg: #121416;
+    --site-header-bg: #1f2329;
     --site-header-text: #f4eeea;
     --site-header-active-bg: transparent;
     --site-header-active-text: #ffbd7e;
@@ -104,6 +111,7 @@
 @include light-theme {
   .app, .app:has([data-home-page], [data-search-page], [data-prayer-page], [data-names-page], [data-reading-page]) {
     --site-header-bg: #fffdf9;
+    --site-header-line: transparent;
     --site-header-text: #3a3027;
     --site-header-active-bg: #fcebd6;
     --site-header-active-text: #a84c08;

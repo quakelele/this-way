@@ -13,6 +13,11 @@
 }
 
 .bar {
+  // Above the reader's toolbar while that is at the bottom of the screen.
+  @media (max-width: 1023px) {
+    :global(html:not([data-bars-hidden])) & { --lift: var(--reader-toolbar-h, 0px); }
+  }
+
   position: fixed;
   z-index: 55;
   left: 50%;
@@ -35,7 +40,7 @@
   backdrop-filter: blur(20px) saturate(170%);
 
   &[data-visible='true'] {
-    transform: translate(-50%, 0);
+    transform: translate(-50%, calc(-1 * var(--lift, 0px)));
     opacity: 1;
     visibility: visible;
     pointer-events: auto;

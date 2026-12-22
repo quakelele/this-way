@@ -14,6 +14,7 @@ import { useLocation } from 'react-router'
 import { ROUTE } from 'shared/lib/constants'
 import { ChangeLanguage } from '../../../../features/ChangeLanguage/ui/ChangeLanguage'
 import { useVisibleInScroll } from 'shared/hooks/useVisibleInScroll'
+import { CoffeeButton } from 'features/Support/ui/CoffeeButton'
 import { useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
 
 export const Header: React.FC = () => {
@@ -32,6 +33,13 @@ export const Header: React.FC = () => {
     location.pathname === hrefFor(path) ||
     (path === ROUTE.PRAYER && location.pathname === `/${ROUTE.PRAYER}`) ||
     (path === ROUTE.READER && isReading)
+  const isShown = isVisible || drawerOpen
+
+  // The reader's toolbar is hidden together with the header.
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-bars-hidden', !isShown)
+  }, [isShown])
+
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : ''
     return () => {
@@ -67,10 +75,10 @@ export const Header: React.FC = () => {
   return (
     <div
       className={`${headerStyles.header} ${
-        isVisible || drawerOpen || isReading ? headerStyles.visible : headerStyles.hidden
+        isShown ? headerStyles.visible : headerStyles.hidden
       } ${drawerOpen ? headerStyles.withDrawer : ''}`}
       >
-      <header className={styles.header}>
+      <header className={styles.header} data-site-header>
         <div className={styles.leftSection}>
           <button
             ref={burgerRef}
@@ -86,7 +94,7 @@ export const Header: React.FC = () => {
             onClick={() => setDrawerOpen(false)}
             className={styles.logo}>
            <BookOpen size={23} aria-hidden="true" />
-           QuranApp
+           ThisWay
           </Link>
         </div>
         <nav className={styles.desktopNav} aria-label={t('Меню')}>
@@ -97,6 +105,7 @@ export const Header: React.FC = () => {
           })}
         </nav>
         <div className={styles.rightSection}>
+          <CoffeeButton className={styles.headerAction} />
           <Link to={`/${ROUTE.BOOKMARK}`} className={styles.headerAction} aria-label={t('Закладки')}>
             <Bookmark size={19} aria-hidden="true" />
           </Link>
