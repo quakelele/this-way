@@ -1,5 +1,5 @@
 // The window is outside of the page, so it has its own colours.
-.body { --chip: #3a2a1f; --chip-ink: #ffab57; --line: #ffffff17; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important; }
+.body { --line: #ffffff17; padding-bottom: calc(1.5rem + env(safe-area-inset-bottom)) !important; }
 
 .picture {
   display: grid;
@@ -11,38 +11,14 @@
 .failed { margin: 0.75rem 0 0; color: #ff9c8f; text-align: center; }
 
 .ways {
-  display: flex;
-  justify-content: center;
-  gap: clamp(0rem, 2vw, 1.25rem);
-  margin-top: 1.25rem;
-
-  a, button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0.4rem;
-    width: 5rem;
-    min-width: 0;
-    color: inherit;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-    &:disabled { opacity: 0.4; }
-    &:active i { transform: scale(0.94); }
-  }
-  i {
-    display: grid;
-    place-items: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    border-radius: 50%;
-    background: var(--chip);
-    color: var(--chip-ink);
-    transition: transform 100ms;
-  }
-  a i { color: #fff; }
+  display: grid;
+  gap: 0.6rem;
+  max-width: 24rem;
+  margin: 1.25rem auto 0;
+  button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; }
 }
 
 @include light-theme {
-  .body { --chip: #fbeedc; --chip-ink: #a84c08; --line: #eadcc8; }
+  .body { --line: #eadcc8; }
   .failed { color: #b3261e; }
 }

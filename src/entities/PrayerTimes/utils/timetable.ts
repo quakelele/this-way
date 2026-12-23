@@ -69,13 +69,6 @@ export async function drawTimetable({ title, subtitle, head, rows }: Timetable):
   return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('No picture')), 'image/png'))
 }
 
-/** The same table as a text, for the messengers. */
-export const textOf = ({ title, subtitle, head, rows }: Timetable) => [
-  title, subtitle, '',
-  ...(head ? [head.filter(Boolean).join(' · ')] : []),
-  ...rows.map(({ cells }) => cells.length === 2 ? cells.join(' — ') : `${cells[0].replace(/\s+/g, ' ')}: ${cells.slice(1).join(' ')}`),
-].join('\n')
-
 export const pictureFile = (blob: Blob, name: string) => new File([blob], `${name}.png`, { type: 'image/png' })
 
 /** Whether there is a menu of the system that takes pictures. It works only over https. */
@@ -89,6 +82,12 @@ export async function sendPicture(file: File) {
     if ((error as Error).name !== 'AbortError') throw error
   }
 }
+
+/** To paste it into a chat on a computer. A phone has the menu for that. */
+export const canCopy = () => typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write
+  && window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+export const copyPicture = (file: File) => navigator.clipboard.write([new ClipboardItem({ [file.type]: file })])
 
 export function savePicture(file: File, url: string) {
   const link = document.createElement('a')
