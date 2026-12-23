@@ -1,4 +1,6 @@
 .toolbar {
+  // How much of the text does not show through the bar.
+  --glass: 45%;
   position: sticky;
   top: $header-h;
   z-index: 3;
@@ -27,9 +29,9 @@
       inset: 0 -50vw;
       z-index: -1;
       border-bottom: 1px solid var(--reader-border);
-      background: color-mix(in srgb, var(--site-header-bg) 45%, transparent);
+      background: color-mix(in srgb, var(--site-header-bg) var(--glass), transparent);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
-      backdrop-filter: blur(9px);
+      backdrop-filter: blur(12px);
     }
   }
 
@@ -49,7 +51,7 @@
     border-radius: 0;
     box-shadow: 0 -1px var(--site-header-line, transparent), 0 -2px 8px rgba(0, 0, 0, 0.1);
 
-    :global(html[data-bars-hidden]) &:not(:has(:focus-visible)) { transform: translateY(calc(100% + 1rem)); }
+    :global(html:is([data-bars-hidden], :has([data-mushaf-clean]))) &:not(:has(:focus-visible)) { transform: translateY(calc(100% + 1rem)); }
   }
 }
 
@@ -59,7 +61,16 @@
 
   // The mushaf has no settings, but the view buttons must not move under the finger.
   .placeholder { visibility: hidden; }
-  @media (min-width: 1024px) { .placeholder { display: none; } }
+
+  @media (min-width: 1024px) {
+    .action { min-height: 42px; padding: 0 0.85rem; border-radius: 0.65rem; }
+    .action:not([data-hint]) {
+      background: var(--raised);
+      box-shadow: var(--raised-shadow);
+
+      &:active { transform: translateY(1px); }
+    }
+  }
 
   // The same size as the view buttons beside it, with the same larger area for the finger.
   @media (max-width: 1023px) {
@@ -79,8 +90,8 @@
   :global([data-reading-page]:has([data-tafsir-side])) .toolbar {
     gap: 0.35rem;
 
-    .title { font-size: 1.1rem; }
-    .viewModes > button { min-width: 0; padding: 0 0.6rem; font-size: 0.875rem; }
+    .title { font-size: clamp(0.95rem, 1.45vw, 1.1rem); }
+    .viewModes > button { min-width: 0; padding: 0 clamp(0.35rem, 0.8vw, 0.6rem); font-size: 0.875rem; }
     .settings .action span { display: none; }
   }
 }
@@ -90,6 +101,8 @@
 .navigation { grid-area: modes; display: flex; gap: 0.4rem; }
 
 .viewModes {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex: 1;
   gap: 0.125rem;
@@ -97,14 +110,18 @@
   border: 1px solid var(--reader-border);
   border-radius: 0.75rem;
 
-  @media (max-width: 1023px) { padding: 0; border: 0; }
+  @media (max-width: 1023px) {
+    padding: 0;
+    border: 0;
+    .thumb { border-radius: 0.5rem; background: var(--reader-hover); box-shadow: none; }
+  }
 
   @media (min-width: 1024px) {
     border: 0;
-    background: var(--reader-hover);
+    background: var(--groove);
+    box-shadow: var(--groove-shadow);
     > button { min-width: 5.5rem; svg { display: none; } }
-    // Twice, to win over the shared rule of the pressed button below.
-    > button[aria-pressed='true'][aria-pressed] { background: var(--reader-surface); font-weight: 600; }
+    > button[aria-pressed='true'] { font-weight: 600; }
   }
 
   button {
@@ -117,6 +134,7 @@
     padding: 0 0.65rem;
     border-radius: 0.55rem;
     color: var(--reader-muted);
+    transition: color 200ms ease;
 
     @media (max-width: 1023px) {
       position: relative;
@@ -129,10 +147,8 @@
       svg { display: none; }
     }
 
-    &:hover, &[aria-pressed='true'] {
-      background: var(--reader-hover);
-      color: var(--reader-accent);
-    }
+    // The background of the pressed one is SlidingThumb.
+    &:hover, &[aria-pressed='true'] { color: var(--reader-accent); }
   }
 }
 
@@ -324,4 +340,9 @@
 
 @include light-theme {
   .submit { --reader-button: #b4560a; --reader-button-text: #fff; }
+
+  .toolbar {
+    // The dark letters under it make a clearer glass look dirty.
+    --glass: 80%;
+  }
 }

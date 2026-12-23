@@ -15,7 +15,7 @@
   top: $header-h;
   bottom: 0;
   left: 0;
-  width: 15rem;
+  width: var(--side-w);
   border-inline-end: 1px solid var(--reader-border);
   background: var(--reader-surface);
   transition: top 0.25s ease-out;
@@ -39,13 +39,15 @@
   align-items: center;
   gap: 0.35rem;
   min-height: 44px;
-  margin-bottom: 0.5rem;
   padding: 0.45rem 0.75rem;
   border: 1px solid var(--reader-border);
   border-radius: 0.5rem;
   background: var(--reader-surface);
   color: var(--reader-accent);
   font-weight: 600;
+
+  // In the bar over the mushaf.
+  @media (max-width: 1023px) { justify-self: end; min-height: 40px; margin: 0; }
 
   &:hover { background: var(--reader-hover); }
   &:disabled { opacity: 0.7; }

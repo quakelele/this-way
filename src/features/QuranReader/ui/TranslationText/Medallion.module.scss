@@ -1,0 +1,113 @@
+// Where the text is narrow, the sign stands above the page between two lines:
+// — page ◇(15)◇ juz 1 —
+.rail {
+  min-width: 0;
+  &[data-wide-only] { display: none; }
+}
+
+.sign {
+  display: grid;
+  // Equal sides keep the number in the middle.
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  align-items: center;
+  padding: 0.35rem 0;
+
+  small {
+    order: -1;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--reader-muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    text-transform: lowercase;
+
+    &::before {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--page-edge));
+    }
+  }
+
+  .aside {
+    order: 1;
+    &::before { order: 1; transform: scaleX(-1); }
+  }
+}
+
+.rosette, .knot {
+  flex: none;
+  fill: none;
+  stroke: var(--page-edge);
+  stroke-width: 1.2;
+  transition: stroke 250ms ease;
+}
+
+.rosette {
+  width: 46px;
+  height: 46px;
+
+  path { fill: var(--reader-surface); }
+
+  text {
+    fill: var(--page-number);
+    stroke: none;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+    transition: fill 250ms ease;
+  }
+}
+
+// Drawn upright, with the point at the top.
+.knot { margin: -5px 5px -5px 13px; transform: rotate(-90deg); }
+.rosette + .knot { margin: -5px 13px -5px 5px; transform: rotate(90deg); }
+
+// Beside the text the signs go along with the reading.
+@container pages (min-width: 640px) {
+  .rail, .rail[data-wide-only] {
+    display: block;
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 calc(50% - 0.5px);
+      width: 1px;
+      background: linear-gradient(transparent, var(--page-edge) 4rem calc(100% - 4rem), transparent);
+      opacity: 0.6;
+    }
+  }
+
+  .sign {
+    position: sticky;
+    top: calc(#{$header-h} + 6rem);
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 0.4rem;
+    // The line does not go through the sign.
+    background: var(--reader-page);
+
+    small {
+      order: 0;
+      display: block;
+      margin-top: 0.2rem;
+      font-size: 0.75rem;
+      line-height: 1.3;
+      &::before { content: none; }
+    }
+    .aside { display: none; }
+  }
+
+  .rosette { width: 48px; height: 48px; margin: -1px 0; }
+  .knot { margin: 0; transform: none; }
+  .rosette + .knot { margin: 0; transform: scaleY(-1); }
+}
+
+// Above the text the sign leaves the screen soon after its page begins, so it is always bright.
+@container pages (max-width: 639.98px) {
+  .sign { --page-edge: var(--reader-active-border); --page-number: var(--reader-accent); }
+}

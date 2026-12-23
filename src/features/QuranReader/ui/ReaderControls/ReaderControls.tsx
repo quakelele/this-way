@@ -10,6 +10,7 @@ import { useTranslation } from 'shared/hooks/useTranslation'
 import { ROUTE } from 'shared/lib/constants'
 import { surahOptions } from '../../constants/surahs'
 import { ReaderJump } from './ReaderJump'
+import { SlidingThumb } from 'shared/ui/SlidingThumb/SlidingThumb'
 import { ReaderSettings } from './ReaderSettings'
 import type { ReaderSettingsProps } from './ReaderSettings'
 import styles from './ReaderControls.module.scss'
@@ -19,8 +20,8 @@ export type ReaderView = 'ayahs' | 'mushaf' | 'translation'
 
 const VIEWS = [
   { view: 'ayahs', label: 'Аяты', Icon: List },
-  { view: 'mushaf', label: 'Мусхаф', Icon: BookOpen },
   { view: 'translation', label: 'Перевод', Icon: Languages },
+  { view: 'mushaf', label: 'Мусхаф', Icon: BookOpen },
 ] as const
 
 interface ReaderControlsProps {
@@ -80,6 +81,7 @@ export const ReaderControls = ({
       </h1>
       <div className={styles.navigation}>
         <div className={styles.viewModes} role="group" aria-label={t('Режим чтения')}>
+          <SlidingThumb name="reader-view" className={styles.thumb} />
           {VIEWS.map(({ view: item, label, Icon }) => (
             <button key={item} type="button" aria-pressed={view === item} onClick={() => onViewChange(item)}>
               <Icon size={17} aria-hidden="true" /> {t(label)}

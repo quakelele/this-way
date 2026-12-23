@@ -13,7 +13,7 @@
 
   // The column of surahs beside the text on a computer.
   @media (min-width: 1024px) {
-    &:has([data-surah-side]) { --side-w: 15rem; padding-left: calc(15rem + 0.5rem); }
+    &:has([data-surah-side]) { --side-w: #{$side-w}; padding-left: calc(var(--side-w) + 0.5rem); }
     // And the tafsir on the other side of it.
     &:has([data-tafsir-side]) { --tafsir-w: clamp(18rem, 26vw, 25rem); padding-right: calc(var(--tafsir-w) + 0.5rem); }
   }
@@ -21,6 +21,12 @@
     padding: $header-h 0 0;
     @media (max-width: 1023px) { padding: env(safe-area-inset-top) 0 0; }
   }
+
+  // A groove with a raised button in it: the menu of the header and the views of the reader.
+  --groove: #0e1013;
+  --groove-shadow: inset 0 1px 3px #000a, 0 1px 0 #ffffff0d;
+  --raised: linear-gradient(#3b2f27, #2c241f);
+  --raised-shadow: 0 1px 3px #0009, inset 0 1px 0 #ffffff1c;
 
   --tab-active-bg: #3a2a1f;
 
@@ -55,7 +61,6 @@
 
   &:has([data-search-page]) {
     --site-header-active-bg: transparent;
-    --site-header-indicator: #ff9c38;
     background:
       linear-gradient(180deg, #0b0e14c7, #10121742 62%, #101115 100%),
       #101115 url('../../assets/home-kaaba-twilight.webp') center top / max(100%, 1300px) auto no-repeat;
@@ -75,7 +80,6 @@
     --site-header-text: #f4eeea;
     --site-header-active-bg: transparent;
     --site-header-active-text: #ffbd7e;
-    --site-header-indicator: #ffa54f;
     --focus-ring: #ffb977;
     --reader-surface: #181b20;
     --reader-panel: #14171b;
@@ -166,12 +170,15 @@ html:not([data-theme='light']) .app:has([data-search-page])::before { display: n
 @include light-theme {
   .app, .app:has([data-search-page], [data-prayer-page], [data-names-page], [data-reading-page]) {
     --site-header-bg: #fffdf9;
+    --groove: #faf1e4;
+    --groove-shadow: inset 0 1px 2px #7a4a1a24, 0 1px 0 #fff;
+    --raised: linear-gradient(#fff, #fffaf2);
+    --raised-shadow: 0 1px 2px #7a4a1a33, 0 3px 8px #7a4a1a1f, inset 0 1px 0 #fff;
     --tab-active-bg: #fcebd6;
     --site-header-line: transparent;
     --site-header-text: #3a3027;
     --site-header-active-bg: #fcebd6;
     --site-header-active-text: #a84c08;
-    --site-header-indicator: transparent;
     --focus-ring: #b4560a;
     --names-text: #2b241d;
     --names-muted: #6b5d50;

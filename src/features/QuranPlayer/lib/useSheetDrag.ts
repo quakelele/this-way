@@ -5,7 +5,7 @@ const SHEET = '.ant-drawer-content'
 const CLOSE_AT = 0.4
 
 /** Where a flick would come to rest: the exponential decay used by native scrolling. */
-const project = (velocity: number, rate = 0.99) => (velocity / 1000) * rate / (1 - rate)
+export const project = (velocity: number, rate = 0.99) => (velocity / 1000) * rate / (1 - rate)
 
 /** Lets the user drag a bottom sheet down by its header and drop or flick it to close. */
 export const useSheetDrag = (onClose: () => void) => {

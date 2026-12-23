@@ -21,6 +21,7 @@ import type { ReaderPanel, ReaderView } from '../ReaderControls/ReaderControls'
 import { ReaderContent } from '../ReaderContent/ReaderContent'
 import { surahOptions } from '../../constants/surahs'
 import { ayahPath, isMushafPage, mushafPath, saveReadingPosition } from '../../lib/readingPosition'
+import { pageStyleOf } from '../../lib/pageStyles'
 import type { ReadingPosition } from '../../lib/readingPosition'
 import styles from './QuranReader.module.scss'
 
@@ -32,6 +33,8 @@ interface ChapterProps {
 const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
   const [showTranscription, setShowTranscription] = useStoredState('quran-show-transcription', false)
   const [translationOnly, setTranslationOnly] = useStoredState('quran-translation-only', false)
+  const [storedPageStyle, setPageStyle] = useStoredState<string>('quran-page-style', '')
+  const pageStyle = pageStyleOf(storedPageStyle)
   const [params] = useSearchParams()
   const showMushaf = params.get('view') === 'mushaf'
   const pageParam = Number(params.get('page'))
@@ -40,12 +43,14 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
   const position = useRef<ReadingPosition | null>(targetVerse ? { verseKey: targetVerse } : null)
   const addressTimer = useRef<number | undefined>(undefined)
   const [panel, setPanel] = useState<ReaderPanel>(null)
+  const [cleanMushaf, setCleanMushaf] = useState(false)
   const language = useSelector((state: RootState) => state.language.lang)
   const { playingWord, playWord } = useWordAudio()
   const player = useQuranPlayer()
   const { t } = useTranslation()
   const recited = player.current?.kind === 'ayah' && player.status !== 'error' ? player.current.verseKey : undefined
   const recitingChapter = !!recited?.startsWith(`${chapterId}:`) && player.chapterSequence?.chapterId === chapterId
+  const isWide = useMediaQuery('(min-width: 1024px)')
   const textSize = useTextSize()
   // The translation is read aloud in the language of the site each time its view is opened.
   // Another voice can be chosen there, but it is forgotten together with the view.
@@ -75,16 +80,18 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
   // The view that replaces the ayahs has an address of its own.
   useEffect(() => () => window.clearTimeout(addressTimer.current), [showMushaf])
 
+  const openJump = useCallback(() => setPanel('jump'), [])
+
   const onMushafPageLoaded = useCallback((page: number, verseKeys: string[]) => {
     const previous = position.current?.verseKey
-    const verseKey = verseKeys.find(key => key === previous) ??
+    const verseKey = verseKeys.find(key => key === targetVerse) ?? verseKeys.find(key => key === previous) ??
       verseKeys.find(key => key.startsWith(`${chapterId}:`)) ?? verseKeys[0]
     if (!verseKey) return
     position.current = { verseKey, page }
     if (mushafPage) saveReadingPosition({ verseKey, page })
     const chapter = verseKey.split(':')[0]
     if (Number(chapter) !== chapterId) navigate(mushafPath(chapter, page), { replace: true })
-  }, [chapterId, mushafPage, navigate])
+  }, [chapterId, mushafPage, navigate, targetVerse])
 
   const onPageChange = useCallback((page: number) => {
     navigate(mushafPath(chapterId, page), { replace: true })
@@ -100,16 +107,17 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
     else navigate(place ? ayahPath(place.verseKey) : `/${chapterId}`, { replace: true })
   }
 
-  // The cards change their height with the text in them, so the ayah being read is put back.
-  const shownTranslationOnly = useRef(translationOnly)
+  // The text changes its height with its look, so the ayah being read is put back.
+  const look = `${translationOnly} ${pageStyle}`
+  const shownLook = useRef(look)
   useLayoutEffect(() => {
-    if (shownTranslationOnly.current === translationOnly) return
-    shownTranslationOnly.current = translationOnly
+    if (shownLook.current === look) return
+    shownLook.current = look
     if (window.scrollY > 40 && position.current) {
       holdBars()
       document.getElementById(`ayah-${position.current.verseKey}`)?.scrollIntoView({ block: 'start' })
     }
-  }, [translationOnly])
+  }, [look])
 
   const onJump = async (chapter: number, verse: number) => {
     const verseKey = `${chapter}:${verse}`
@@ -136,6 +144,7 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
         onPageJump={page => { setPanel(null); navigate(mushafPath(chapterId, page)) }}
         settings={{
           textSize, language, showTranscription, translationOnly, reciter: player.voice,
+          pageStyle, onPageStyleChange: setPageStyle,
           onReciterChange: player.setReciter,
           onTranslationChange: value => dispatch(setLanguage({ translationLanguage: value })),
           onTajweedChange: value => dispatch(setLanguage({ isTajweedEnabled: value })),
@@ -144,20 +153,21 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
         }}
       />
       {showMushaf ? (
-        <>
-          <button type="button" className={styles.listen} disabled={player.status === 'loading'} onClick={() => {
-            if (recitingChapter) player.toggle()
-            else player.playChapterFrom(chapterId, Number(position.current?.verseKey.split(':')[1] ?? 1))
-          }}>
-            {recitingChapter && player.status === 'playing'
-              ? <><Pause size={16} aria-hidden="true" /> {t('Пауза')}</>
-              : <><Play size={16} aria-hidden="true" /> {t(recitingChapter ? 'Продолжить' : 'Слушать с этой страницы')}</>}
-          </button>
-          <Mushaf chapterId={chapterId} chapters={catalog?.chapters} playingWord={playingWord}
+        <Mushaf chapterId={chapterId} chapters={catalog?.chapters} playingWord={playingWord}
           page={mushafPage} onPageLoaded={onMushafPageLoaded}
           onPageChange={onPageChange} recitedVerse={recited}
-          targetVerse={targetVerse} onPlayWord={playWord} onPartsClick={() => setPanel('jump')} />
-        </>
+          targetVerse={targetVerse} onPlayWord={playWord} onPartsClick={openJump}
+          action={(
+            <button type="button" className={styles.listen} disabled={player.status === 'loading'} onClick={() => {
+              if (recitingChapter) player.toggle()
+              else player.playChapterFrom(chapterId, Number(position.current?.verseKey.split(':')[1] ?? 1))
+            }}>
+              {recitingChapter && player.status === 'playing'
+                ? <><Pause size={16} aria-hidden="true" /> {t('Пауза')}</>
+                : <><Play size={16} aria-hidden="true" /> {t(recitingChapter ? 'Продолжить' : isWide ? 'Слушать с этой страницы' : 'Слушать')}</>}
+            </button>
+          )}
+          clean={cleanMushaf} onCleanChange={setCleanMushaf} />
       ) : (
         <ReaderContent
           chapterId={chapterId}
@@ -165,6 +175,7 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
           showTranslation={!!language.isVisibleTrans}
           showTranscription={showTranscription}
           translationOnly={translationOnly}
+          pageStyle={pageStyle}
           language={language}
           onAyahInView={onAyahInView}
         />
@@ -203,7 +214,8 @@ export const QuranReader = () => {
             renderEnd={surah => <span lang="ar" dir="rtl">{surah.name_arabic}</span>} />
         </nav>
       )}
-      <ChapterReader key={`${chapterId}:${targetVerse ?? ''}`} chapterId={chapterId} targetVerse={targetVerse} />
+      {/* The mushaf goes on from surah to surah: its pages are turned, not built anew. */}
+      <ChapterReader key={showMushaf ? 'mushaf' : `${chapterId}:${targetVerse ?? ''}`} chapterId={chapterId} targetVerse={targetVerse} />
     </>
   )
 }

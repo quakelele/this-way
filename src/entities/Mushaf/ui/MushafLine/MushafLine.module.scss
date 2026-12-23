@@ -2,7 +2,7 @@
   display: flex;
   justify-content: space-between;
   white-space: nowrap;
-  line-height: 1.95;
+  line-height: var(--mushaf-line, 1.95);
 
   &[data-short] { justify-content: center; }
 }
@@ -19,8 +19,8 @@
   transition: background 150ms ease;
 
   &[data-target] { color: var(--reader-accent, #28574a); }
-  &:is(button):hover { background: var(--reader-hover, #e4f0e7); }
-  &[data-playing], &[data-spoken] { background: var(--reader-word, #ffd9a8); }
+  @media (hover: hover) { &:is(button):hover { background: var(--reader-hover, #e4f0e7); } }
+  &[data-playing], &[data-spoken], &[data-held] { background: var(--reader-word, #ffd9a8); }
   &:focus-visible { outline-offset: -2px; }
 }
 

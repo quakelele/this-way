@@ -13,6 +13,7 @@ import { useIntersectionObserver } from '../../hooks/useIntersectionObserver'
 import { readingArea } from '../../lib/readingArea'
 import { optionsQuranReader } from '../../lib/optionsQuranReader'
 import { surahOptions } from '../../constants/surahs'
+import type { PageStyle } from '../../lib/pageStyles'
 import type { Verses } from '../../model/types'
 import { TranslationText } from '../TranslationText/TranslationText'
 import styles from './ReaderContent.module.scss'
@@ -23,12 +24,13 @@ interface ReaderContentProps {
   showTranslation: boolean
   showTranscription: boolean
   translationOnly: boolean
+  pageStyle: PageStyle
   language: Language
   onAyahInView: (verseKey: string, page: number) => void
 }
 
 export const ReaderContent = ({
-  chapterId, targetVerse, showTranslation, showTranscription, translationOnly, language, onAyahInView,
+  chapterId, targetVerse, showTranslation, showTranscription, translationOnly, pageStyle, language, onAyahInView,
 }: ReaderContentProps) => {
   const { t } = useTranslation()
   const { favorites, toggleFavorite } = useFavorites()
@@ -64,6 +66,7 @@ export const ReaderContent = ({
   const sequenceReady = verses.some(verse => verse.verse_key === sequenceVerse)
   const firstVerseNumber = verses[0]?.verse_number
   const lastVerseNumber = verses[verses.length - 1]?.verse_number
+  const [pageInView, setPageInView] = useState<number>()
   const wentToTarget = useRef(false)
   const lastFollowed = useRef<string | undefined>(undefined)
   const contentRef = useRef<HTMLElement>(null)
@@ -129,7 +132,9 @@ export const ReaderContent = ({
         const card = document.getElementById(`ayah-${item.verse_key}`)
         return card && card.getBoundingClientRect().bottom > top
       })
-      if (verse) onAyahInView(verse.verse_key, verse.page_number)
+      if (!verse) return
+      setPageInView(verse.page_number)
+      onAyahInView(verse.verse_key, verse.page_number)
     }
     const onScroll = () => { frame ||= requestAnimationFrame(report) }
     onScroll()
@@ -181,6 +186,7 @@ export const ReaderContent = ({
       {translationOnly && verses.length > 0 && (
         <TranslationText chapterId={chapterId} verses={verses} locale={translationLocale}
           activeVerse={verses.find(ayah => toolsFor(ayah).active)?.verse_key}
+          pageStyle={pageStyle} pageInView={pageInView}
           toolsFor={toolsFor} onNeedMore={onNeedMore} />
       )}
 

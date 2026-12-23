@@ -19,7 +19,10 @@ export async function loadFont(page: number) {
 }
 
 export function useMushafFont(page: number) {
-  const [result, setResult] = useState<{ page: number; ok: boolean } | null>(null)
+  const [result, setResult] = useState<{ page: number; ok: boolean } | null>(
+    // A page seen before is shown at once.
+    () => loaded.has(page) ? { page, ok: true } : null,
+  )
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {

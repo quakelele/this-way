@@ -15,6 +15,8 @@ import { reciters } from '../../constants/reciters'
 import { ARABIC_SIZE, TRANSLATION_SIZE } from '../../hooks/useTextSize'
 import type { TextSize } from '../../hooks/useTextSize'
 import { optionsQuranReader } from '../../lib/optionsQuranReader'
+import { PAGE_STYLES } from '../../lib/pageStyles'
+import type { PageStyle } from '../../lib/pageStyles'
 import styles from './ReaderSettings.module.scss'
 
 export interface ReaderSettingsProps {
@@ -23,6 +25,9 @@ export interface ReaderSettingsProps {
   showTranscription: boolean
   /** Only the translation is on the screen, so the settings of the Arabic text are of no use. */
   translationOnly: boolean
+  /** The look of the pages of the translation. It is chosen where they are seen. */
+  pageStyle?: PageStyle
+  onPageStyleChange?: (value: PageStyle) => void
   reciter: string
   onReciterChange: (value: string) => void
   onTranslationChange: (value: number) => void
@@ -76,8 +81,15 @@ const SizeRow = ({ label, value, range, onChange }: SizeRowProps) => {
   )
 }
 
+// Small drawings of the pages: two lines of text between the edges.
+const PAGE_DRAWINGS: Record<PageStyle, ReactNode> = {
+  frame: <path d="M6 4V40M9 4V40M55 4V40M58 4V40" />,
+  medallions: <path d="M8 4V14M8 30V40M56 4V14M56 30V40M8 15.5 14.5 22 8 28.5 1.5 22ZM56 15.5 62.5 22 56 28.5 49.5 22Z" />,
+  braces: <path d="M13 4C9 4 8 6 8 9V17C8 20 7 21 4 22 7 23 8 24 8 27V35C8 38 9 40 13 40M51 4C55 4 56 6 56 9V17C56 20 57 21 60 22 57 23 56 24 56 27V35C56 38 55 40 51 40" />,
+}
+
 export const ReaderSettings = ({
-  textSize, language, showTranscription, translationOnly, reciter, onReciterChange, onTranslationChange, onTajweedChange,
+  textSize, language, showTranscription, translationOnly, pageStyle, onPageStyleChange, reciter, onReciterChange, onTranslationChange, onTajweedChange,
   onShowTranslationChange, onShowTranscriptionChange,
 }: ReaderSettingsProps) => {
   const { t } = useTranslation()
@@ -146,6 +158,22 @@ export const ReaderSettings = ({
               onChange={textSize.setTranslation} />
           )}
         </Group>
+
+        {translationOnly && pageStyle && (
+          <Group title={t('Оформление страниц')}>
+            <div className={styles.looks} role="group" aria-label={t('Оформление страниц')}>
+              {PAGE_STYLES.map(({ value, label }) => (
+                <button key={value} type="button" aria-pressed={value === pageStyle} onClick={() => onPageStyleChange?.(value)}>
+                  <svg viewBox="0 0 64 44" aria-hidden="true">
+                    {PAGE_DRAWINGS[value]}
+                    <path className={styles.lines} d="M19 14H45M19 22H45M19 30H37" />
+                  </svg>
+                  {t(label)}
+                </button>
+              ))}
+            </div>
+          </Group>
+        )}
 
         <Group title={t('Звук')}>
           <div className={styles.row}>

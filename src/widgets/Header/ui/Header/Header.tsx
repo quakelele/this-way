@@ -8,6 +8,7 @@ import styles from './Header.module.scss'
 import { hrefFor, isSelected, navItems } from 'features/Navigation/lib/navConfig'
 import headerStyles from 'features/Navigation/styles/Header_v2.module.scss'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import { SlidingThumb } from 'shared/ui/SlidingThumb/SlidingThumb'
 import { ROUTE } from 'shared/lib/constants'
 import { ChangeLanguage } from '../../../../features/ChangeLanguage/ui/ChangeLanguage'
 import { useVisibleInScroll } from 'shared/hooks/useVisibleInScroll'
@@ -34,6 +35,7 @@ export const Header = () => {
           ThisWay
         </Link>
         <nav className={styles.desktopNav} aria-label={t('Меню')}>
+          <SlidingThumb name="menu" />
           {navItems.map(item => (
             <Link key={item.path} to={hrefFor(item.path)} aria-current={isSelected(item.path, pathname) ? 'page' : undefined}>
               {t(item.label)}

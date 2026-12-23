@@ -6,11 +6,13 @@ import { useTranslation } from 'shared/hooks/useTranslation'
 interface PrayerListProps {
   prayers: TodayPrayerTime[]
   currentPrayer: string | null
+  nextPrayer: string | null
   isLoading: boolean
 }
 export const PrayerList: React.FC<PrayerListProps> = ({
   prayers,
   currentPrayer,
+  nextPrayer,
   isLoading,
 }) => {
   const { t } = useTranslation()
@@ -25,6 +27,7 @@ export const PrayerList: React.FC<PrayerListProps> = ({
             key={prayer.key}
             prayer={prayer}
             isActive={currentPrayer === prayer.key}
+            isNext={nextPrayer === prayer.key && currentPrayer !== prayer.key}
           />
         ))
       ) : (

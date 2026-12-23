@@ -8,7 +8,7 @@
   --stage-light: #2a211b;
   // The mini player shows up here only with a sound from another page, and it needs a place then.
   --mini-h: 0px;
-  --left: 15rem;
+  --left: #{$side-w};
   --right: 14rem;
   display: grid;
   grid-template-columns: var(--left) minmax(0, 1fr) var(--right);

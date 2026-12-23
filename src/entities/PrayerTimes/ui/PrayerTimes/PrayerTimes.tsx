@@ -30,7 +30,8 @@ export const PrayerTimes = ({ onEditLocation }: { onEditLocation: () => void }) 
           action={<Button size="small" onClick={() => void retry()}>{t('Повторить')}</Button>}
         />
       ) : (
-        <PrayerList prayers={todayPrayerTimes} currentPrayer={currentPrayer} isLoading={todayFetching} />
+        <PrayerList prayers={todayPrayerTimes} currentPrayer={currentPrayer}
+          nextPrayer={nextPrayer?.key ?? null} isLoading={todayFetching} />
       )}
     </div>
   )

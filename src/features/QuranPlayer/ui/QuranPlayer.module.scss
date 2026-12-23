@@ -44,6 +44,8 @@
     --lift: var(--tab-bar-h, 0px);
     :global(html:not([data-bars-hidden])) & { --lift: calc(var(--reader-toolbar-h, 0px) + var(--tab-bar-h, 0px)); }
     .desk { display: none; }
+    // Goes away with the other bars over the page of the mushaf.
+    :global(html:has([data-mushaf-clean])) &[data-visible='true'] { transform: translateY(calc(100% + 1rem)); pointer-events: none; }
   }
 
   @media (min-width: 1024px) {

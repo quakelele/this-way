@@ -11,6 +11,8 @@ $russian-subtitle: 'Montserrat', sans-serif;
 $russian-description: 'Open Sans', sans-serif;
 
 $header-h: 64px;
+// The list of surahs on a computer. At its widest the longest name, in bold, takes one line.
+$side-w: clamp(16rem, 22.7vw, 19.5rem);
 
 // A slim slider that fills up to --fill. The input itself is taller, so it is easy to grab.
 @mixin player-range {
