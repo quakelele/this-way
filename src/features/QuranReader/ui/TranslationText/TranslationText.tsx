@@ -97,7 +97,7 @@ export const TranslationText = ({ chapterId, verses, locale, activeVerse, toolsF
         <BookOpen size={16} aria-hidden="true" />
         {t(explained ? 'Нажмите на аят, чтобы открыть тафсир' : 'Нажмите на аят, чтобы послушать его или сохранить')}
       </p>
-      <div className={styles.text}>
+      <div className={styles.text} data-plain-text>
         {verses.map((item, index) => {
           const { verse_key, verse_number, page_number } = item
           const { bookmarked, onBookmark } = toolsFor(item)

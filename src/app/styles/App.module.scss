@@ -102,6 +102,39 @@
   @media (min-width: 1024px) { &:has([data-surah-side]) { background: var(--reader-page); } }
 }
 
+// The ornament behind every page. It stands still while the page scrolls.
+.app {
+  isolation: isolate;
+  // The reading toolbar is wider than the page.
+  overflow-x: clip;
+
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: #ffa54f;
+    opacity: 0.1;
+    pointer-events: none;
+    mask: $ornament 50% 0 / 112px;
+
+    // Paler in the middle, where the text is.
+    @media (min-width: 768px) {
+      mask:
+        $ornament 50% 0 / 112px,
+        linear-gradient(90deg, #000, #0004 30% 70%, #000);
+      mask-composite: intersect;
+    }
+  }
+
+  // The player has its own, and here the text lies right on the page.
+  &:has([data-listen-page])::before { display: none; }
+  @media (max-width: 1023px) { &:has([data-plain-text])::before { display: none; } }
+}
+
+// The photo of the Kaaba is enough there.
+html:not([data-theme='light']) .app:has([data-search-page])::before { display: none; }
+
 .patternTopLeft {
   position: absolute;
   top: 0;
@@ -179,4 +212,6 @@
   @media (min-width: 768px) { .app:has([data-listen-page]) { background: var(--reader-page); } }
   .app:has([data-flat-page]) { background: var(--reader-page); }
   @media (min-width: 1024px) { .app:has([data-surah-side]) { background: var(--reader-page); } }
+
+  .app::before { background: #a84c08; opacity: 0.15; }
 }
