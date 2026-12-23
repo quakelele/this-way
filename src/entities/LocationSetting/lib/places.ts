@@ -19,7 +19,7 @@ export const distanceKm = (a: Point, b: Point) => {
   return Math.hypot(x, y) * 6371
 }
 
-const isInBaku = ({ lat, lng }: Point) => lat > 40.28 && lat < 40.56 && lng > 49.7 && lng < 50.25
+export const isInBaku = ({ lat, lng }: Point) => lat > 40.28 && lat < 40.56 && lng > 49.7 && lng < 50.25
 
 /** Some districts of Baku are marked as cities on the map. */
 export const cityName = (name: string, point: Point) => {

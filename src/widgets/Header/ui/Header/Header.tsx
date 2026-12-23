@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
@@ -14,6 +14,16 @@ import { ChangeLanguage } from '../../../../features/ChangeLanguage/ui/ChangeLan
 import { useVisibleInScroll } from 'shared/hooks/useVisibleInScroll'
 import { CoffeeButton } from 'features/Support/ui/CoffeeButton'
 
+/** How wide the scrollbar is. Not a whole number when the page is zoomed. */
+const measureScrollbar = () => {
+  const probe = document.createElement('div')
+  probe.style.cssText = 'position:absolute;visibility:hidden;width:50px;height:50px;overflow-y:scroll'
+  const inside = probe.appendChild(document.createElement('div'))
+  document.body.append(probe)
+  document.documentElement.style.setProperty('--scrollbar-w', `${50 - inside.getBoundingClientRect().width}px`)
+  probe.remove()
+}
+
 /** Seen only on a computer: phones and tablets have the tabs at the bottom instead. */
 export const Header = () => {
   const isVisible = useVisibleInScroll()
@@ -21,6 +31,12 @@ export const Header = () => {
   const dispatch = useDispatch()
   const isDark = useSelector((state: RootState) => state.theme.mode) === 'dark'
   const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    measureScrollbar()
+    window.addEventListener('resize', measureScrollbar)
+    return () => window.removeEventListener('resize', measureScrollbar)
+  }, [])
 
   // The reader's toolbar is hidden together with the header, on phones too.
   useEffect(() => {

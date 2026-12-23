@@ -2,9 +2,16 @@ import dayjs from 'dayjs'
 import { skipToken } from '@reduxjs/toolkit/query'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
+import type { PrayerLocation } from 'app/store/slice/locationForm'
 import { useGetPrayerMonthQuery } from 'entities/LocationSetting/api/locationApi'
 import { useCurrentTime } from '../utils/helpers'
 import { isPolarDay, parsePrayers } from '../utils/schedule'
+
+/** What to ask for to have a month of prayers in this place. */
+export const monthQuery = (location: PrayerLocation | null, month: string) => location?.verifiedAt ? {
+  month, latitude: location.lat, longitude: location.lng, method: location.method,
+  hanafiAsr: location.hanafiAsr, timezone: location.timezone,
+} : skipToken
 
 export function usePrayerTimes() {
   const location = useSelector((state: RootState) => state.locationForm.location)
@@ -14,10 +21,7 @@ export function usePrayerTimes() {
   const dayAt = (days: number) => dayjs.utc(date).add(days, 'day').format('YYYY-MM-DD')
   const [yesterday, tomorrow] = [dayAt(-1), dayAt(1)]
   const monthOf = (day: string) => day.slice(0, 7)
-  const query = (month: string, needed = true) => location && zone && needed ? {
-    month, latitude: location.lat, longitude: location.lng, method: location.method,
-    hanafiAsr: location.hanafiAsr, timezone: zone,
-  } : skipToken
+  const query = (month: string, needed = true) => needed ? monthQuery(location, month) : skipToken
 
   const month = monthOf(date)
   // The next month is asked for a week before, so that it is there without the internet.

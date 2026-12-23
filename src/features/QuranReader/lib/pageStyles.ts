@@ -1,7 +1,7 @@
 /** How the pages are told apart in the translation view. The first one is the default. */
 export const PAGE_STYLES = [
   { value: 'frame', label: 'Рамка' },
-  { value: 'medallions', label: 'Медальоны' },
+  { value: 'medallions', label: 'Ромбик' },
   { value: 'braces', label: 'Скобки' },
 ] as const
 

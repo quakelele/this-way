@@ -15,6 +15,7 @@
   --page-edge-on: #b9804f;
   // Under the ayah that is chosen or pointed at.
   --tint: var(--reader-accent);
+  --ayah-number: #cf9a6b;
   container: pages / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -124,10 +125,10 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 
 .button {
   display: grid;
-  grid-template-columns: minmax(1.6em, auto) minmax(0, 1fr);
-  gap: 0 0.5rem;
+  grid-template-columns: minmax(1.2em, auto) minmax(0, 1fr);
+  gap: 0 0.3rem;
   // The room at the end is for the bookmark.
-  padding: 0.45rem 2.6rem 0.45rem 0.5rem;
+  padding: 0.45rem 2.6rem 0.45rem 0.25rem;
   border-radius: inherit;
   color: var(--reader-text);
   font-size: calc(1.125rem * var(--translation-scale, 1));
@@ -142,11 +143,11 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 }
 
 .number {
-  // Paler than the text, so that it does not stop the reading.
-  color: color-mix(in srgb, var(--reader-muted) 82%, transparent);
-  font-size: 0.8em;
+  // Small and of a light orange, so that it does not stop the reading.
+  color: var(--ayah-number);
+  font-size: 0.66em;
   // On the line of the first words of the text, which is larger.
-  line-height: calc(1.7 / 0.8);
+  line-height: calc(1.7 / 0.66);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -175,5 +176,5 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 }
 
 @include light-theme {
-  .text { --page-edge-on: var(--reader-accent); --tint: #dc8a1e; }
+  .text { --page-edge-on: var(--reader-accent); --tint: #dc8a1e; --ayah-number: #dd9350; }
 }

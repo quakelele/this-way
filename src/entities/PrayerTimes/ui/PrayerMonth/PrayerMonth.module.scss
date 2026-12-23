@@ -1,0 +1,124 @@
+.cards {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-top: 0.9rem;
+
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+    padding: 0.875rem;
+    border-radius: 1.25rem;
+    backdrop-filter: var(--glass);
+    box-shadow:
+      inset 0 1px var(--glass-edge), inset 0 0 0 1px var(--glass-light), inset 0 2rem 2rem -1.75rem var(--glass-light),
+      inset 0 -2rem 2rem -1.75rem var(--glass-shade), 0 1rem 2rem -1rem var(--glass-fall);
+    background: linear-gradient( var(--pt-row), var(--pt-row-low));
+    color: var(--prayer-muted);
+    text-align: start;
+    transition: transform 100ms;
+
+    &:hover b { color: var(--pt-soon); }
+    &:active { transform: scale(0.98); }
+  }
+  i {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.75rem;
+    border-radius: 0.75rem;
+    background: linear-gradient(var(--pt-chip), var(--pt-chip-low));
+    box-shadow: inset 0 1px #ffffff40, 0 3px 8px -2px #2b1a0c4d;
+    color: var(--pt-chip-ink);
+  }
+  b { color: var(--pt-ink); font-size: 1rem; line-height: 1.4; }
+  span { font-size: 0.8125rem; line-height: 1.35; }
+}
+
+// The window is outside of the page, so it has its own colours.
+.body {
+  --accent: #ffab57;
+  --muted: #bebec7;
+  --line: #ffffff17;
+  --today: #4a2b1a;
+  --friday: #ffffff0a;
+  --head: #1b1c21;
+  --band: #33261d;
+  --band-text: #ffcf9c;
+  --fall: #0009;
+  padding: 0 0.5rem 1rem !important;
+}
+
+.months {
+  // The name of the month stays while the days scroll, and so does the head of the table under it.
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--head);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 30rem;
+  margin: 0 auto;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--accent);
+    &:disabled { opacity: 0.25; cursor: default; }
+  }
+}
+
+.table {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  // Collapsed borders would stay behind the sticky head.
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: clamp(0.75rem, 3.7vw, 0.9375rem);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+
+  thead th {
+    position: sticky;
+    top: 44px;
+    z-index: 1;
+    padding: 0.55rem 0;
+    background: var(--head);
+    color: var(--band-text);
+    font-size: clamp(0.6875rem, 3.1vw, 0.8125rem);
+    font-weight: 600;
+
+    // A band of its own colour, and the days go into the shadow under it.
+    &::before, &::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--band); }
+    &::after { inset: 100% 0 auto; height: 0.6rem; background: linear-gradient(var(--fall), transparent); opacity: 0.35; pointer-events: none; }
+    &:first-child::before { border-radius: 0.6rem 0 0 0.6rem; }
+    &:last-child::before { border-radius: 0 0.6rem 0.6rem 0; }
+  }
+  tbody tr:first-child :is(th, td) { border-top: 0; }
+  tbody :is(th, td) { height: 2.5rem; border-top: 1px solid var(--line); }
+  tbody th { padding-left: 0.4rem; font-weight: 700; text-align: start; white-space: nowrap; }
+  small { display: inline-block; margin-left: 0.3rem; color: var(--muted); font-size: 0.75em; font-weight: 400; }
+
+  [data-mark='friday'] { background: var(--friday); small { color: var(--accent); font-weight: 600; } }
+  [data-mark='today'] {
+    background: var(--today);
+    font-weight: 700;
+    th { color: var(--accent); }
+    th:first-child { border-radius: 0.6rem 0 0 0.6rem; }
+    td:last-child { border-radius: 0 0.6rem 0.6rem 0; }
+  }
+}
+
+.loading { display: block; margin: 4rem auto; }
+
+@include light-theme {
+  .body { --accent: #a84c08; --muted: #65584b; --line: #eadcc8; --today: #ffdfb8; --friday: #fbf1e2; --head: #fff; --band: #f8e6cd; --band-text: #6b3a10; --fall: #a0683066; }
+}

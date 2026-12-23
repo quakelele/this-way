@@ -1,4 +1,5 @@
-import { ChevronDown, Clock, MapPin, Settings } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { ChevronDown, Clock, MapPin } from 'lucide-react'
 import type { Dayjs } from 'dayjs'
 import type { NextPrayer } from 'entities/PrayerTimes/model/types'
 import type { PrayerLocation } from 'app/store/slice/locationForm'
@@ -12,17 +13,23 @@ interface PrayerHeaderProps {
   nextPrayer: NextPrayer | null
   location: PrayerLocation | null
   onEditLocation: () => void
+  /** Beside the city. */
+  settings?: ReactNode
+  /** Under the date. */
+  children?: ReactNode
 }
 
 export const PrayerHeader = ({
-  currentTime, nextPrayer, location, onEditLocation,
+  currentTime, nextPrayer, location, onEditLocation, settings, children,
 }: PrayerHeaderProps) => {
   const { t } = useTranslation()
   const city = location && (location.isGuess || location.city === UNKNOWN_CITY) ? t(location.city) : location?.city
   const localizedDate = useLocalizedDate(currentTime)
   const remaining = nextPrayer?.remaining
   const duration = nextPrayer?.duration
-  const durationStart = remaining && duration ? remaining.indexOf(duration) : -1
+  // «До Магриб: Осталось 41 минута» goes in two lines.
+  const [title, left] = remaining?.includes(': ') ? remaining.split(': ') : [undefined, remaining]
+  const durationStart = left && duration ? left.indexOf(duration) : -1
 
   return (
     <div className={styles.header}>
@@ -32,22 +39,20 @@ export const PrayerHeader = ({
           <span>{city || t('Город не выбран')}</span>
           <ChevronDown size={14} aria-hidden="true" />
         </button>
-        <button type="button" className={styles.settings} onClick={onEditLocation}
-          aria-label={t('Изменить местоположение')}>
-          <Settings size={18} aria-hidden="true" />
-        </button>
+        {settings}
       </div>
 
       <div className={styles.time}>{location?.verifiedAt ? currentTime.format('HH:mm') : '—'}</div>
-      {location?.verifiedAt && <div className={styles.date}>{localizedDate}</div>}
+      {location?.verifiedAt && <div className={styles.date}>{localizedDate}{children}</div>}
 
-      {remaining && (
+      {left && (
         <div className={styles.nextPrayer}>
-          <Clock className={styles.clockIcon} size={17} aria-hidden="true" />
+          <i><Clock size={18} aria-hidden="true" /></i>
           <span>
+            {title && <small>{title}</small>}
             {durationStart >= 0 && duration ? (
-              <>{remaining.slice(0, durationStart)}<strong>{duration}</strong>{remaining.slice(durationStart + duration.length)}</>
-            ) : remaining}
+              <>{left.slice(0, durationStart)}<strong>{duration}</strong>{left.slice(durationStart + duration.length)}</>
+            ) : left}
           </span>
         </div>
       )}

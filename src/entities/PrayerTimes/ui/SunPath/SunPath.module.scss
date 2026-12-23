@@ -1,0 +1,79 @@
+.path {
+  // The colours are in PrayerPalette. From edge to edge of the card.
+  margin: 0 calc(-1 * var(--side)) 0.75rem;
+  padding: 0.25rem var(--side) 0.5rem;
+  overflow: hidden;
+  // The hills end at the card, and the flash of the sun may go higher.
+  @supports (overflow: clip) { overflow: visible; overflow-x: clip; }
+
+  &[data-night] { --pt-dawn: #ff8a3c; --pt-noon: #b9a898; --pt-dusk: #c98a55; --pt-light: #ffe9c8; }
+
+  svg { display: block; width: 100%; overflow: visible; }
+}
+
+// The rest of the way: the same tube, not lit yet.
+.ahead { opacity: 0.42; }
+.aura { filter: blur(6px); animation: breathe 5s ease-in-out infinite alternate; }
+.bloom { filter: blur(2px); opacity: 0.85; }
+.core { fill: var(--pt-core); }
+// A light runs along the tube, flows into the sun and lights it up; the sun slowly cools down, and the next one goes.
+// All of it takes the same 6 seconds: the head arrives at 33 %, the tail at 42 %.
+.spark {
+  fill: none;
+  stroke: var(--pt-core);
+  stroke-linecap: round;
+  filter: blur(0.4px) drop-shadow(0 0 3px var(--pt-light));
+  opacity: 0;
+  animation: show 6s linear infinite;
+
+  path { stroke-dasharray: var(--length) 400px; animation: run 6s linear infinite; }
+}
+@keyframes breathe { from { opacity: 0.65; } to { opacity: 1; } }
+@keyframes show { 0%, 43%, 100% { opacity: 0; } 5%, 41% { opacity: 1; } }
+// From before the beginning until the whole tail is behind the end.
+@keyframes run {
+  from { stroke-dashoffset: var(--length); }
+  42%, to { stroke-dashoffset: calc(var(--length) - 128px); }
+}
+.flare, .hot {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: flare 6s linear infinite;
+}
+.hot { fill: var(--pt-core); filter: blur(1px); animation-name: hot; }
+@keyframes flare {
+  0%, 32% { opacity: 0; transform: scale(0.5); animation-timing-function: ease-out; }
+  42% { opacity: 1; transform: scale(1); animation-timing-function: ease-out; }
+  100% { opacity: 0; transform: scale(0.65); }
+}
+@keyframes hot {
+  0%, 32% { opacity: 0; animation-timing-function: ease-out; }
+  40% { opacity: 1; animation-timing-function: ease-out; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .aura, .spark, .spark path, .flare, .hot { animation: none; } }
+.dawn { stop-color: var(--pt-dawn); }
+.noon { stop-color: var(--pt-noon); }
+.dusk { stop-color: var(--pt-dusk); }
+
+.land { filter: var(--pt-weather); transition: filter 1.6s ease; }
+.far { stop-color: var(--pt-hills); }
+.near { stop-color: var(--pt-town); }
+.glow { stop-color: var(--pt-light); }
+.hotStop { stop-color: var(--pt-core); }
+
+.done { fill: var(--pt-noon); }
+.dot { fill: var(--pt-page); stroke: var(--pt-dim); stroke-width: 1.5; }
+.light { fill: var(--pt-light); }
+
+.labels {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: var(--pt-on-sky);
+  font-size: 0.8125rem;
+  time { color: inherit; font-weight: 600; font-variant-numeric: tabular-nums; }
+}
+

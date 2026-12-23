@@ -1,0 +1,215 @@
+// All the colours of the card on a phone. They follow the sky in the chosen city, not only the theme:
+// the night is dark in both themes, and a dull day is dull. The state is on PrayerSky, inside of the card.
+$colors:
+  // the card, and the panels on it
+  page, edge, edge-low, row, row-low, line, chip, chip-low, chip-ink,
+  ink, text, muted, soon, accent, bad,
+  // what is written on the picture
+  time, on-sky, glow, pill, pill-low,
+  // the picture, the way of the sun, the town
+  tint, tint-low, zenith, sky, horizon, hills, town, dawn, noon, dusk, light, core, dim, cloud, drops;
+
+// Only a colour the browser knows to be one can change smoothly.
+@each $color in $colors {
+  @property --pt-#{$color} { syntax: '<color>'; inherits: true; initial-value: transparent; }
+}
+
+$changes: ();
+@each $color in $colors { $changes: append($changes, --pt-#{$color} 1.6s ease, comma); }
+
+.palette {
+  // The night.
+  --pt-page: #111216;
+  --pt-edge: #292a31;
+  --pt-edge-low: #915127;
+  // The panels are of glass: the light falls on the top of them, and the bottom is in the shade.
+  --pt-row: #57453899;
+  --pt-row-low: #1d1510d1;
+  --glass: blur(18px) saturate(1.5) brightness(0.8);
+  --glass-edge: #ffffff6b;
+  --glass-light: #ffffff30;
+  --glass-shade: #0000008c;
+  --glass-fall: #0009;
+  --pt-line: #ffffff1f;
+  --pt-chip: #74665a;
+  --pt-chip-low: #463a30;
+  --pt-soon: #ffcb85;
+  --pt-chip-ink: #fff3e0;
+  --pt-ink: #fff9f0;
+  --pt-text: #eee3d6;
+  --pt-muted: #cfc0b0;
+  --pt-accent: #ffab57;
+  --pt-bad: #ff9c8f;
+  --pt-time: #f7f6f8;
+  --pt-on-sky: #ebe8ea;
+  --pt-glow: #000a;
+  --pt-pill: #57453880;
+  --pt-pill-low: #1d1510a6;
+
+  --pt-tint: #fff;
+  --pt-tint-low: #fff;
+  --pt-zenith: #0b0a0e;
+  --pt-sky: #1a1214;
+  --pt-horizon: #3a2318;
+  --pt-hills: #2a1c16;
+  --pt-town: #181210;
+  --pt-dawn: #a5562a;
+  --pt-noon: #ffc27a;
+  --pt-dusk: #ff8a3c;
+  --pt-light: #ffc56b;
+  --pt-core: #fff3dc;
+  --pt-dim: #8d8078;
+  --pt-cloud: #6b5a4e66;
+  --pt-drops: #f3e4d4;
+  // 1 shows the picture of the night, 0 the one of the day.
+  --pt-night: 1;
+  // How bright the picture is, and what the weather does to it.
+  --pt-bright: 1;
+  --pt-weather: saturate(1) brightness(1);
+
+  --prayer-accent: var(--pt-accent);
+  --prayer-muted: var(--pt-muted);
+
+  @media (prefers-reduced-motion: no-preference) { transition: $changes; }
+
+  &:has([data-weather='clouds']) { --pt-weather: saturate(0.6) brightness(0.93); }
+  &:has([data-weather='rain']) { --pt-weather: saturate(0.4) brightness(0.84); }
+  &:has([data-weather='snow']) { --pt-weather: saturate(0.4) brightness(0.88); --pt-hills: #5a4c43; --pt-town: #372c26; }
+  &:has([data-weather]:not([data-weather='clear'])) {
+    --pt-page: #171617;
+    --pt-edge: #363233;
+    --pt-edge-low: #6b4a35;
+  }
+
+  // The dark theme: the same sky for eyes used to the dark.
+  &:has([data-sky='dusk']) {
+    --pt-horizon: #5a2f18;
+    --pt-hills: #402316;
+    --pt-town: #24150d;
+    --pt-page: #17110f;
+    --pt-edge: #412a1d;
+  }
+  &:has([data-sky='day']) {
+    --pt-night: 0;
+    --pt-bright: 0.48;
+    --pt-tint: #ffe0b8;
+    --pt-tint-low: #ffb877;
+    --pt-zenith: #b9c3c4;
+    --pt-sky: #f3dcc0;
+    --pt-horizon: #f2b97c;
+    --pt-hills: #4d3120;
+    --pt-town: #2b1b11;
+    --pt-page: #1c1612;
+    --pt-edge: #43352a;
+  }
+  &:has([data-sky='day']:not([data-weather='clear'])), &:has([data-sky='dusk']:not([data-weather='clear'])) {
+    --pt-page: #1b1918;
+    --pt-edge: #3e3935;
+    --pt-edge-low: #6b4a35;
+  }
+  &:has([data-sky='day'][data-weather='snow']) { --pt-hills: #6b5d52; --pt-town: #40342c; }
+}
+
+:global(html[data-theme='light']) .palette {
+  &:has([data-sky='day'], [data-sky='dusk']) {
+    // The sand of the hills goes on under the whole card.
+    --pt-page: #f7e0c0;
+    --pt-edge: #ecc99c;
+    --pt-edge-low: #e6b27a;
+    --pt-accent: #a84c08;
+    --pt-bad: #b3261e;
+    // The sky is seen through the digits a little.
+    --pt-time: #1a1208b3;
+    --pt-on-sky: #3f342a;
+    --pt-glow: #fffaf0;
+    --pt-pill: #fffcf5b3;
+    --pt-pill-low: #fbead299;
+
+    --pt-night: 0;
+    --pt-bright: 1;
+    --pt-tint: #fff;
+    --pt-tint-low: #fff;
+    --pt-zenith: #b7d3e0;
+    --pt-sky: #f8e6cc;
+    --pt-horizon: #f7cf9d;
+    --pt-hills: #eebd84;
+    --pt-town: #e2a869;
+    // Darker than the sky, with a white middle: only so does a light glow by day.
+    --pt-dawn: #ee9420;
+    --pt-noon: #f08a10;
+    --pt-dusk: #e8780c;
+    --pt-light: #f9961e;
+    --pt-core: #fff8e8;
+    --pt-dim: #8a6b4c;
+    --pt-cloud: #fff9;
+    --pt-drops: #6a5a4c;
+  }
+  // The sun is at the ground, and everything is in its light.
+  &:has([data-sky='dusk']) {
+    --pt-tint: #ffc9ac;
+    --pt-tint-low: #ffb673;
+    --pt-zenith: #d9b3a2;
+    --pt-sky: #fbd2a8;
+    --pt-horizon: #f4ae72;
+    --pt-hills: #e39a60;
+    --pt-town: #c97c46;
+    --pt-dawn: #e2610f;
+    --pt-noon: #e2560a;
+    --pt-dusk: #b83a04;
+    --pt-light: #ea5c08;
+    --pt-dim: #96694a;
+    --pt-page: #f3c394;
+    --pt-edge: #e0a46c;
+    --pt-accent: #983f04;
+  }
+  &:has([data-sky='day'][data-weather='clouds']) { --pt-page: #e9ddcc; --pt-edge: #dfd6ca; }
+  &:has([data-sky='day'][data-weather='rain']) { --pt-page: #dbd1c3; --pt-edge: #d2c8bb; }
+  &:has([data-sky='day'][data-weather='snow']) { --pt-page: #ebe5dc; --pt-edge: #dcd7d0; }
+  &:has([data-sky='dusk']:not([data-weather='clear'])) { --pt-page: #e2cbb3; --pt-edge: #dcc3ac; }
+  &:has([data-weather='snow']:not([data-sky='night'])) { --pt-drops: #fff; --pt-cloud: #ffffffb3; --pt-hills: #f6eee4; --pt-town: #d8c2aa; }
+
+  // The light on the way of the sun is the light of this sky. Under grey clouds it is pale and white,
+  // like the sun behind them, over the snow it is cold, and only a clear day has it golden.
+  &:has([data-sky='day'][data-weather='clouds']) { --pt-dawn: #d9a45c; --pt-noon: #d49a4c; --pt-dusk: #cc8c40; --pt-light: #e0a95c; --pt-core: #fffaf0; }
+  &:has([data-sky='day'][data-weather='rain']) { --pt-dawn: #f0e2cc; --pt-noon: #fff4e0; --pt-dusk: #ffe9c8; --pt-light: #fff3dc; --pt-core: #fff; --pt-dim: #6f6358; }
+  &:has([data-sky='day'][data-weather='snow']) { --pt-dawn: #9db6c3; --pt-noon: #7a9db1; --pt-dusk: #86a5b6; --pt-light: #8db3c8; --pt-core: #fff; --pt-dim: #7b858a; }
+  &:has([data-sky='dusk']:not([data-weather='clear'])) { --pt-dawn: #ffdcb8; --pt-noon: #ffeed8; --pt-dusk: #ffd9ae; --pt-light: #ffe8cc; --pt-core: #fff; --pt-dim: #7d5d48; }
+
+  // The panels are of light frosted glass in the colour of the sky outside: dark ones were too heavy on the sand.
+  &:has([data-sky='day'], [data-sky='dusk']) {
+    --pt-row: #fffcf5bf;
+    --pt-row-low: #fbe8cdb8;
+    --glass: blur(18px) saturate(1.4) brightness(1.08);
+    --glass-edge: #fff;
+    --glass-light: #ffffffd9;
+    --glass-shade: #b8763a40;
+    --glass-fall: #7a451a73;
+    --pt-line: #ead7bd;
+    --pt-chip: #fffefb;
+    --pt-chip-low: #f5e5cf;
+    --pt-chip-ink: #3f352b;
+    --pt-ink: #2b241d;
+    --pt-text: #3f352b;
+    --pt-muted: #6b5d4f;
+    --pt-soon: #a84c08;
+  }
+  &:has([data-sky='day'][data-weather='clouds']) { --pt-row: #fdfbf7bf; --pt-row-low: #ebe1d3b8; --pt-line: #dfd3c3; --pt-chip-low: #ebe1d3; }
+  &:has([data-sky='day'][data-weather='snow']) { --pt-row: #ffffffbf; --pt-row-low: #e9e5deb8; --pt-line: #dedad3; --pt-chip-low: #e8e5df; }
+  &:has([data-sky='day'][data-weather='rain']) { --pt-row: #f8f5f0b3; --pt-row-low: #ded5c9b3; --glass-light: #ffffffa6; --glass-shade: #6f5e4c40; --glass-fall: #4a3d3073; --pt-line: #cbbfb0; --pt-chip: #fbf9f5; --pt-chip-low: #e2dacf; --pt-muted: #5f5346; --pt-soon: #8f3f05; }
+  &:has([data-sky='dusk']) {
+    --pt-row: #fff1e0a6;
+    --pt-row-low: #fbd3aa99;
+    --glass-light: #ffffff99;
+    --glass-shade: #c4682a40;
+    --glass-fall: #8a421680;
+    --pt-line: #d9965e66;
+    --pt-chip: #fff6ea;
+    --pt-chip-low: #fbd9b6;
+    --pt-chip-ink: #6b3413;
+    --pt-ink: #35200f;
+    --pt-text: #4a2f1a;
+    --pt-muted: #6e4a30;
+    --pt-soon: #8f3a04;
+  }
+  &:has([data-sky='dusk']:not([data-weather='clear'])) { --pt-row: #faf0e5a6; --pt-row-low: #ecd5bd99; --glass-shade: #9a6a4440; --pt-line: #b98f6b66; --pt-chip: #fcf5ec; --pt-chip-low: #ecd8c2; --pt-muted: #65493a; }
+}

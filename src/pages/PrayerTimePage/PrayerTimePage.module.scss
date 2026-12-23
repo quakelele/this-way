@@ -1,18 +1,17 @@
 .container {
-  --prayer-accent: #ffab57;
-  --prayer-muted: #bebec7;
-  --location-surface: #191a1f;
-  --location-border: #2b2c32;
+  // The colours are in PrayerPalette: they follow the sky.
+  --location-surface: var(--pt-row);
+  --location-border: var(--pt-line);
   --location-shadow: none;
   --location-padding: 0;
   --location-body-padding: 0.875rem;
-  --location-title: #f7f6f8;
+  --location-title: var(--pt-ink);
   --location-text: var(--prayer-muted);
   --location-description-size: 0.75rem;
   --location-description-style: normal;
   --location-description-weight: 400;
-  --location-icon-surface: #26272d;
-  --location-icon-color: #e3e2e8;
+  --location-icon-surface: var(--pt-chip);
+  --location-icon-color: var(--pt-chip-ink);
   --location-button-bg: #251b16;
   --location-button-border: #ff9a45;
   --location-button-hover: #392419;
@@ -22,12 +21,15 @@
   width: min(100%, 28.375rem);
   margin: clamp(0.75rem, 3vw, 1.5rem) auto 0;
   padding: 0 clamp(0.75rem, 4vw, 1.1875rem) clamp(1.5rem, 5vw, 2.75rem);
-  border: 1px solid #292a31;
-  border-bottom-color: #915127;
+  border: 1px solid var(--pt-edge);
+  border-bottom-color: var(--pt-edge-low);
   border-radius: 1.5rem;
-  background: #111216;
+  background:
+    radial-gradient(70% 9rem at 90% 62%, var(--pt-hills), transparent),
+    radial-gradient(60% 9rem at 5% 82%, var(--pt-hills), transparent),
+    var(--pt-page);
   box-shadow: inset 0 -9px 24px -19px #ff893b, 0 20px 55px #07080a85;
-  color: #f7f6f8;
+  color: var(--pt-ink);
   font-family: $russian-description;
   display: grid;
   gap: clamp(1.25rem, 5vw, 2.75rem);
@@ -38,23 +40,14 @@
   }
 }
 
+// By day and at dusk the light theme has filled buttons.
 @include light-theme {
-  .container {
-    --prayer-accent: #a84c08;
-    --prayer-muted: #65584b;
-    --location-surface: #fffaf1;
-    --location-border: #eadcc8;
-    --location-title: #2b241d;
-    --location-icon-surface: #fbeedc;
-    --location-icon-color: #8a4a12;
+  .container:has([data-sky='day'], [data-sky='dusk']) {
     --location-button-bg: #b4560a;
     --location-button-border: #b4560a;
     --location-button-hover: #984607;
     --location-button-shadow: none;
-    border-color: #eadcc8;
-    border-bottom-color: #e6b27a;
-    background: #fffdf9;
     box-shadow: 0 20px 50px #7a4a1a24;
-    color: #2b241d;
   }
+  .container { box-shadow: 0 20px 50px #2b241d3d; }
 }

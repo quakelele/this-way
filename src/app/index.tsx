@@ -1,3 +1,4 @@
+import 'shared/lib/previewTime'
 import './styles/global.scss'
 
 import { createRoot } from 'react-dom/client'

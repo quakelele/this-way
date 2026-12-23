@@ -2,7 +2,8 @@
   position: fixed;
   top: 0;
   left: 0;
-  right: 0;
+  // The place of the scrollbar, on the page that has none: see global.scss.
+  right: var(--gutter, 0px);
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid #e5e7eb;
@@ -12,6 +13,22 @@
 
   @media (prefers-reduced-motion: reduce) { transition: none; }
   @media (max-width: 1023px) { display: none; }
+
+  // Clear over the scene of the prayer times, in the colours of its tiles in both themes.
+  :global(body:has([data-prayer-scene])) & {
+    --site-header-bg: #2b241d;
+    --site-header-text: #fffdf9;
+    --site-header-active-bg: #fffdf924;
+    --site-header-active-text: #ffd9a8;
+    --groove: #2b241d8f;
+    --groove-shadow: inset 0 0 0 1px #fffdf924;
+    --raised: #fffdf92b;
+    --raised-shadow: 0 1px 4px #2b241d66, inset 0 1px 0 #fffdf933;
+    --focus-ring: #fbeedc;
+    background: none;
+    border-color: transparent;
+    backdrop-filter: none;
+  }
 
   &.visible,
   &.hidden:has(:focus-visible) {

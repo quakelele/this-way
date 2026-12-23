@@ -1,0 +1,103 @@
+.card {
+  --edge: 5.5rem;
+  // Before the first dot and after the last one there is a short tail for the night.
+  --tail: 3.75rem;
+  --y: 1.75rem;
+
+  position: absolute;
+  inset: auto 1.75rem 1.5rem;
+  max-width: 77.5rem;
+  height: 7.5rem;
+  margin: 0 auto;
+  border-radius: 1.25rem;
+  background: linear-gradient(#5c4a3c99, #1d1510d1);
+  backdrop-filter: blur(18px) saturate(1.5) brightness(0.85);
+  box-shadow:
+    inset 0 1px #ffffff6b, inset 0 0 0 1px #ffffff1f, inset 0 2rem 2rem -1.75rem #ffffff33,
+    inset 0 -2rem 2rem -1.5rem #0000008c, 0 1.25rem 2.5rem -1rem #0009;
+  color: #fffdf9;
+  transition: bottom 250ms ease-out;
+
+  // Above the strip of the player.
+  :global(body:has([data-quran-player][data-visible='true'])) & { bottom: 3.5rem; }
+}
+
+.line {
+  position: absolute;
+  top: var(--y);
+  left: calc(var(--edge) - var(--tail));
+  right: calc(var(--edge) - var(--tail));
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, #fffdf947 var(--tail) calc(100% - var(--tail)), transparent);
+
+  i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--tail) + (100% - 2 * var(--tail)) * var(--inside) + var(--tail) * var(--outside));
+    border-radius: inherit;
+    background: linear-gradient(90deg, transparent, #e09850 var(--tail), #ffd9a6);
+    box-shadow: 0 0 10px #ffab5766;
+    transition: width 1s ease;
+  }
+}
+
+.prayers {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    position: absolute;
+    top: var(--y);
+    left: calc(var(--edge) + (100% - 2 * var(--edge)) * var(--place));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 0.875rem;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    text-align: center;
+    color: #fffdf9c7;
+  }
+  i {
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fffdf9b3;
+    border-radius: 50%;
+    background: #2b241d;
+    transform: translate(-50%, -50%);
+  }
+  b { font-size: 0.9375rem; font-weight: 500; line-height: 1.375rem; }
+  time { font-size: 1.375rem; font-weight: 600; line-height: 1.75rem; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+  small { min-height: 1.25rem; font-size: 0.8125rem; line-height: 1.25rem; }
+
+  [data-passed] i { width: 10px; height: 10px; border: 0; background: #ffab57; box-shadow: 0 0 0 3px #2b241d; }
+  [data-next] { color: #fffdf9; i { border-color: #fffdf9; } small { color: #ffc182; } }
+  [aria-current] {
+    color: #fffdf9;
+    b { font-weight: 700; }
+    time { font-size: 1.75rem; font-weight: 700; }
+  }
+}
+
+.light {
+  position: absolute;
+  top: calc(var(--y) + 1px);
+  left: calc(var(--edge) + (100% - 2 * var(--edge)) * var(--inside) + var(--tail) * var(--outside));
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #fffdf9;
+  color: #a84c08;
+  box-shadow: 0 0 0 5px #fffdf92e, 0 0 22px #ffd9a699;
+  transform: translate(-50%, -50%);
+  transition: left 1s ease;
+}
+
+@media (prefers-reduced-motion: reduce) { .light, .line i { transition: none; } }

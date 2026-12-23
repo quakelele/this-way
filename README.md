@@ -102,7 +102,8 @@ api/            серверные функции для Vercel
 - [Islamic Network](https://alquran.cloud/cdn): чтение Аль-Хусари, русский перевод голосом
 - [Tarteel](https://tarteel.ai): учебное чтение Аль-Хусари
 - [AlAdhan](https://aladhan.com/prayer-times-api): время молитвы и имена Аллаха
-- [OpenStreetMap Nominatim](https://nominatim.org): поиск города
+- [Open-Meteo](https://open-meteo.com): погода и поиск города (CC BY 4.0, названия из GeoNames)
+- [OpenStreetMap Nominatim](https://nominatim.org): название места и небольшие посёлки
 
 ---
 

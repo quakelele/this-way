@@ -36,6 +36,12 @@ body {
   html { scrollbar-gutter: stable; }
   // Drawer scroll locking normally compensates for a scrollbar that disappears.
   html body { width: 100% !important; }
+
+  // The scene of the prayer times fits the window, so it takes the place of the scrollbar as well.
+  // The header leaves that place empty, or its buttons would move from page to page.
+  @media (min-width: 1024px) and (min-height: 624px) {
+    html:has([data-prayer-scene]) { overflow: hidden; scrollbar-gutter: auto; --gutter: var(--scrollbar-w, 0px); }
+  }
 }
 
 html {
@@ -121,6 +127,8 @@ img {
   // the place of the tabs: only what is on it fades in, not the bar itself.
   #root main:has([data-reader-toolbar]) > * { animation: appear 220ms ease-out; }
   #root main > [data-reader-toolbar] { animation: none; }
+  // The scene is as high as the window: moved down, it would bring the scrollbar for a moment.
+  #root main[data-prayer-scene] > * { animation: appear 220ms ease-out; }
   #root [data-reader-toolbar] > *,
   #root [data-tab-bar] > *,
   #root [data-reading-page] :is(article, ul) { animation: appear 220ms ease-out; }

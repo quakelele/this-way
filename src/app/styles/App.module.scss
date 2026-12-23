@@ -22,6 +22,9 @@
     @media (max-width: 1023px) { padding: env(safe-area-inset-top) 0 0; }
   }
 
+  // The scene of the prayer times goes from edge to edge, under the header too.
+  &:has([data-prayer-scene]) { padding: 0; }
+
   // A groove with a raised button in it: the menu of the header and the views of the reader.
   --groove: #0e1013;
   --groove-shadow: inset 0 1px 3px #000a, 0 1px 0 #ffffff0d;

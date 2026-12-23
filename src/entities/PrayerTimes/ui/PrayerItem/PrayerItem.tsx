@@ -1,35 +1,36 @@
-import type { TodayPrayerTime } from 'entities/PrayerTimes/model/types';
-import styles from '../PrayerTimes/PrayerTimes.module.scss';
-import { useTranslation } from 'shared/hooks/useTranslation';
-import { getPrayerIcons } from 'entities/PrayerTimes/utils/prayerIcons';
+import type { TodayPrayerTime } from 'entities/PrayerTimes/model/types'
+import { PRAYER_ICONS } from 'entities/PrayerTimes/utils/prayerIcons'
+import { useTranslation } from 'shared/hooks/useTranslation'
+import styles from '../PrayerTimes/PrayerTimes.module.scss'
 
 interface PrayerItemProps {
-  prayer: TodayPrayerTime;
-  isActive: boolean;
-  /** The prayer to come. */
-  isNext: boolean;
+  prayer: TodayPrayerTime
+  isPassed: boolean
+  /** How much of it has passed, from 0 to 1. Only the current prayer has it. */
+  passed?: number
+  /** When it comes. Only the next prayer has it. */
+  soon?: string
 }
 
-export const PrayerItem: React.FC<PrayerItemProps> = ({ prayer, isActive, isNext }) => {
-  const { t } = useTranslation();
-  const prayerIcons = getPrayerIcons(t); // 👈 вызов функции с t
+const ARABIC: Record<string, string> = {
+  Fajr: 'الفجر', Sunrise: 'الشروق', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء',
+}
 
-  const Icon = prayerIcons[prayer.prayer]?.icon;
+export const PrayerItem = ({ prayer: { key, prayer, time }, isPassed, passed, soon }: PrayerItemProps) => {
+  const { t } = useTranslation()
+  const Icon = PRAYER_ICONS[key]
+  const isCurrent = passed !== undefined
 
   return (
-    <div className={`${styles.prayerItem} ${isActive ? styles.active : isNext ? styles.next : ''}`} aria-current={isActive ? 'time' : undefined}>
-      <div className={styles.prayerInfo}>
-        {Icon && (
-          <Icon
-            size={23}
-            strokeWidth={1.65}
-            className={styles.icon}
-            aria-hidden="true"
-          />
-        )}
-        <span className={styles.prayerName}>{t(prayer.prayer)}</span> {/* 👈 переведённое имя */}
+    <li className={styles.prayerItem} aria-current={isCurrent ? 'time' : undefined}
+      data-passed={isPassed || undefined} data-soon={!!soon || undefined}>
+      <i className={styles.icon} aria-hidden="true">{Icon && <Icon size={22} strokeWidth={1.8} />}</i>
+      <div className={styles.names}>
+        <b>{t(prayer)}{isCurrent && <small>{t('сейчас')}</small>}</b>
+        {soon ? <em>{soon}</em> : <span lang="ar" dir="rtl">{ARABIC[key]}</span>}
       </div>
-      <span className={styles.prayerTime}>{prayer.time}</span>
-    </div>
-  );
-};
+      <time>{time}</time>
+      {isCurrent && <div className={styles.passed} aria-hidden="true"><i style={{ width: `${passed * 100}%` }} /></div>}
+    </li>
+  )
+}

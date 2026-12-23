@@ -42,6 +42,15 @@ function pluralize(value: number, forms: [string, string, string]) {
   return forms[2]
 }
 
+/** «2 ч 16 мин»; nothing for zero. */
+export function shortDuration(diff: number, t: (key: string) => string) {
+  const [hours, minutes] = [Math.floor(diff / 60), diff % 60]
+  return [
+    hours && t('{{hours}} ч').replace('{{hours}}', String(hours)),
+    minutes && t('{{minutes}} мин').replace('{{minutes}}', String(minutes)),
+  ].filter(Boolean).join(' ')
+}
+
 export function getNextPrayer(
   prayers: ScheduledPrayer[],
   now: Dayjs,

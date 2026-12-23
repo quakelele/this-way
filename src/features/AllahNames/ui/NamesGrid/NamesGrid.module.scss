@@ -11,7 +11,17 @@
     // Room for the search above and for the player below.
     scroll-margin: 5rem 0 calc(var(--tab-bar-h, 0px) + 4rem);
   }
-  li[data-wide] { grid-column: span 2; }
+  // The name of three words. On a phone it takes the whole row, and the next name fills a gap before it.
+  grid-auto-flow: dense;
+  @media (max-width: 639px) { li[data-wide] { grid-column: span 2; } }
+  // On wider screens it is written smaller to fit one card: two cells would leave an empty one in the row above.
+  @media (min-width: 640px) {
+    li[data-wide] {
+      container-type: inline-size;
+      .arabic { font-size: min(2.7rem, calc((100cqi - 1.25rem) / 6.5)); line-height: 4.32rem; }
+      strong { font-size: clamp(0.8rem, calc((100cqi - 1.25rem) / 14.6), 1rem); line-height: 1.3rem; white-space: nowrap; }
+    }
+  }
 }
 
 .card {

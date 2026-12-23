@@ -37,19 +37,18 @@ export const NamesPage = () => {
         <div className={styles.arabicTitle} lang="ar" dir="rtl">أَسْمَاءُ اللَّهِ الْحُسْنَىٰ</div>
         <h1>{t('Имена Аллаха')}</h1>
         <p>{t('Нажмите на имя, чтобы услышать его')}</p>
-        <div className={styles.actions}>
-          <button type="button" disabled={!names.length && !playingNames}
-            onClick={() => playingNames ? player.toggle() : player.playNames(names.map(nameTrack))}>
-            {playing ? <Pause size={17} aria-hidden="true" /> : <Play size={17} aria-hidden="true" />}
-            {t(playing ? 'Пауза' : playingNames ? 'Продолжить' : 'Слушать все')}
-          </button>
-          <button type="button" aria-pressed={onlySaved} onClick={() => setOnlySaved(!onlySaved)}>
-            <Bookmark size={17} fill={onlySaved ? 'currentColor' : 'none'} aria-hidden="true" />
-            {t('Сохранённые')}: {bookmarks.length}
-          </button>
-        </div>
       </header>
-      <StickySearch label={t('Имя, значение или номер')} value={search} onChange={setSearch} />
+      <StickySearch label={t('Имя, значение или номер')} value={search} onChange={setSearch}>
+        <button type="button" className={styles.action} disabled={!names.length && !playingNames}
+          onClick={() => playingNames ? player.toggle() : player.playNames(names.map(nameTrack))}>
+          {playing ? <Pause size={18} aria-hidden="true" /> : <Play size={18} aria-hidden="true" />}
+          <span>{t(playing ? 'Пауза' : playingNames ? 'Продолжить' : 'Слушать все')}</span>
+        </button>
+        <button type="button" className={styles.action} aria-pressed={onlySaved} onClick={() => setOnlySaved(!onlySaved)}>
+          <Bookmark size={18} fill={onlySaved ? 'currentColor' : 'none'} aria-hidden="true" />
+          <span>{t('Сохранённые')}:</span> {bookmarks.length}
+        </button>
+      </StickySearch>
       {names.length > 0
         ? <NamesGrid names={names} bookmarks={bookmarks} onToggleBookmark={toggleBookmark} />
         : <p className={styles.empty} role="status">{t(onlySaved && !bookmarks.length ? 'Пока нет закладок' : 'Имена не найдены')}</p>}

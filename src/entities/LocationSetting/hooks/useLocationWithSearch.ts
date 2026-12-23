@@ -7,7 +7,7 @@ import {
 } from 'app/store/slice/locationForm'
 import type { PrayerLocation } from 'app/store/slice/locationForm'
 import { recommendedMethod } from '../lib/methods'
-import { UNKNOWN_CITY, cityName, distanceKm, roundPoint } from '../lib/places'
+import { UNKNOWN_CITY, cityName, distanceKm, isInBaku, roundPoint } from '../lib/places'
 
 const AUTO_MAX_AGE = 60 * 60 * 1000
 const DAY = 24 * AUTO_MAX_AGE
@@ -20,6 +20,7 @@ interface Place {
   lng: number
   city: string
   label?: string
+  timezone?: string
 }
 
 /** An error whose text is shown to the user as it is. */
@@ -74,6 +75,33 @@ async function resolveTimezone(lat: number, lng: number, signal: AbortSignal): P
   return timezone
 }
 
+async function findCities(query: string, language: string, signal: AbortSignal): Promise<Place[]> {
+  const params = new URLSearchParams({ name: query, count: '10', language })
+  const { results } = await readJson(`https://geocoding-api.open-meteo.com/v1/search?${params}`, signal)
+  if (!Array.isArray(results)) return []
+  return results
+    // Airports and mountains are there as well.
+    .filter(({ feature_code: kind }) => typeof kind === 'string' && kind.startsWith('PPL')).slice(0, 5)
+    .map(({ latitude, longitude, name, admin1, country, timezone }) => ({
+      lat: latitude, lng: longitude, city: name, timezone,
+      label: [...new Set([name, admin1, country])].filter(Boolean).join(', '),
+    }))
+}
+
+async function findOnMap(query: string, language: string, signal: AbortSignal): Promise<Place[]> {
+  const results = await readJson(
+    `${NOMINATIM}/search?format=json&addressdetails=1&featureType=settlement&limit=5&accept-language=${language}&q=${encodeURIComponent(query)}`,
+    signal,
+  )
+  if (!Array.isArray(results)) throw new Error('Invalid search result')
+  return results.flatMap(result => {
+    const lat = Number(result.lat)
+    const lng = Number(result.lon)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) || !result.display_name) return []
+    return [{ lat, lng, city: result.name || result.display_name.split(',')[0], label: result.display_name }]
+  })
+}
+
 export function useLocationWithSearch() {
   const dispatch = useDispatch()
   const location = useSelector((state: RootState) => state.locationForm.location)
@@ -123,13 +151,13 @@ export function useLocationWithSearch() {
   const hanafiAsr = !!location?.hanafiAsr
 
   const applyPlace = useCallback(async (
-    { city, ...point }: Place,
+    { city, timezone: known, ...point }: Place,
     isAuto: boolean,
     chosenMethod: number | undefined,
     signal: AbortSignal,
   ) => {
     const { lat, lng } = roundPoint(point)
-    const timezone = await resolveTimezone(lat, lng, signal).catch(reason => {
+    const timezone = known ?? await resolveTimezone(lat, lng, signal).catch(reason => {
       // The phone is at this place, so its own time zone will do.
       const own = isAuto && Intl.DateTimeFormat().resolvedOptions().timeZone
       if (!own) throw reason
@@ -164,7 +192,12 @@ export function useLocationWithSearch() {
         city = cityName(address?.city || address?.town || address?.village ||
           address?.municipality || address?.county || city, { lat, lng })
       } catch {
-        // Coordinates can still be used when the name lookup fails.
+        // The service of names may refuse. The coordinates are still good, and some names are known without it.
+        if (location && !location.isGuess && location.city !== UNKNOWN_CITY && distanceKm(location, { lat, lng }) < SAME_PLACE_KM) {
+          city = location.city
+        } else if (isInBaku({ lat, lng })) {
+          city = localLanguage === 'az' ? 'Bakı' : 'Баку'
+        }
       }
       if (signal.aborted) return
       await applyPlace({ lat, lng, city }, true, method, signal)
@@ -187,7 +220,7 @@ export function useLocationWithSearch() {
         void autoDetect(undefined, true)
       } else if (!location.verifiedAt) {
         autoAttemptAt.current = now
-        void run('save', signal => applyPlace(location, false, chosenMethod, signal),
+        void run('save', signal => applyPlace({ lat: location.lat, lng: location.lng, city: location.city }, false, chosenMethod, signal),
           'Не удалось определить часовой пояс')
       }
     }
@@ -211,21 +244,15 @@ export function useLocationWithSearch() {
       return
     }
     void run('search', async signal => {
-      const results = await readJson(
-        `${NOMINATIM}/search?format=json&addressdetails=1&featureType=settlement&limit=5&accept-language=${localLanguage}&q=${encodeURIComponent(query)}`,
-        signal,
-      )
-      if (!Array.isArray(results)) throw new Error('Invalid search result')
-      const cities = results.flatMap(result => {
-        const lat = Number(result.lat)
-        const lng = Number(result.lon)
-        if (!Number.isFinite(lat) || !Number.isFinite(lng) || !result.display_name) return []
-        return [{
-          lat, lng,
-          city: result.name || result.display_name.split(',')[0],
-          label: result.display_name,
-        }]
+      // The first one knows the usual cities and their time zones; small villages are looked for on the map.
+      const known = await findCities(query, localLanguage, signal).catch(() => null)
+      if (signal.aborted) return
+      const cities = known?.length ? known : await findOnMap(query, localLanguage, signal).catch(reason => {
+        // The first one did answer: there is no such city.
+        if (known) return known
+        throw reason
       })
+      if (signal.aborted) return
       if (cities.length) setPlaces(cities)
       else setError('Город не найден')
     }, 'Ошибка при поиске города')

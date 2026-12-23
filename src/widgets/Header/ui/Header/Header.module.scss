@@ -11,6 +11,9 @@
   background: var(--site-header-bg, var(--bg-primary));
   box-shadow: 0 1px var(--site-header-line, transparent), 0 2px 8px rgba(0, 0, 0, 0.1);
   z-index: 1002;
+
+  // Over the scene of the prayer times the sky is seen through it.
+  :global(body:has([data-prayer-scene])) & { background: none; box-shadow: none; }
 }
 
 .rightSection {
@@ -29,6 +32,7 @@
   border-radius: 0.75rem;
   background: var(--groove);
   box-shadow: var(--groove-shadow);
+  :global(body:has([data-prayer-scene])) & { backdrop-filter: blur(14px); }
 
   a {
     display: inline-flex;

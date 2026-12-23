@@ -5,6 +5,8 @@
   --search-text: #f4eeea;
   --search-muted: #c6bdb5;
   position: relative;
+  display: flex;
+  gap: 0.5rem;
   padding: 0.5rem 0;
 
   @media (max-width: 1023px) {
@@ -37,6 +39,8 @@
 @keyframes cover { from { opacity: 0; } }
 
 .search {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -47,7 +51,7 @@
   color: var(--search-muted);
 
   svg { flex: none; }
-  input { min-width: 0; width: 100%; min-height: 46px; color: var(--search-text); font-size: 1rem; }
+  input { min-width: 0; width: 100%; min-height: 46px; text-overflow: ellipsis; color: var(--search-text); font-size: 1rem; }
   input::placeholder { color: var(--search-muted); opacity: 1; }
   &:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
   input:focus-visible { outline: none; }

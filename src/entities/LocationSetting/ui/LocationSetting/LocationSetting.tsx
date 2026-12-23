@@ -11,10 +11,12 @@ import { UNKNOWN_CITY } from 'entities/LocationSetting/lib/places'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
 interface LocationSettingProps {
-  children?: (openSettings: () => void) => ReactNode
+  children?: (openSettings: () => void, status: string | null) => ReactNode
+  /** Only the window: the page shows the place by itself. */
+  bare?: boolean
 }
 
-export const LocationSetting = ({ children }: LocationSettingProps) => {
+export const LocationSetting = ({ children, bare }: LocationSettingProps) => {
   const {
     location, loading, busy, error, places, searchCity, autoDetect, selectPlace, changeCalculation, clearSearch,
   } = useLocationWithSearch()
@@ -41,8 +43,8 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
 
   return (
     <>
-      {children?.(openSettings)}
-      <SettingItem
+      {children?.(openSettings, loading ? t('Определение...') : showError ? t(error) : null)}
+      {!bare && <SettingItem
         icon={EnvironmentOutlined}
         title={t('Текущее местоположение')}
         description={
@@ -66,7 +68,7 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
           icon={children ? <Navigation size={15} aria-hidden="true" /> : undefined}>
           {t('Изменить')}
         </Button>
-      </SettingItem>
+      </SettingItem>}
 
       <Drawer
         open={open}
@@ -93,6 +95,7 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
             <div className={children ? styles.drawerActions : `${styles.drawerActions} ${styles.defaultActions}`}>
               <Button
                 disabled={busy}
+                loading={loading && !busy}
                 onClick={async () => {
                   if (await autoDetect(picked)) setOpen(false)
                 }}

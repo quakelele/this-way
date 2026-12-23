@@ -1,0 +1,127 @@
+// The colours are the same in both themes: the sky itself is light by day and dark by night.
+.stage {
+  --cream: #fffdf9;
+  --glass: #2b241db8;
+  position: relative;
+  // It goes under the header, which is clear here.
+  height: 100dvh;
+  min-height: calc(35rem + #{$header-h});
+  overflow: hidden;
+  background: #2b241d;
+  color: var(--cream);
+
+  :focus-visible { outline-color: #fbeedc; }
+}
+
+.view {
+  position: absolute;
+  inset: 0;
+  // The picture is a frame of the scene, so it takes the same place.
+  background: center / cover no-repeat;
+  --pt-drops: #f3e4d4;
+
+  // In the card of a phone it goes on under the list and melts into the card.
+  // Its frame is another one than on the pictures, so they are out of focus until the scene is there.
+  &[data-phone] {
+    z-index: -2;
+    inset: 0 calc(-1 * var(--side)) auto;
+    height: 42rem;
+    border-radius: 1.5rem 1.5rem 0 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 74%, transparent);
+    &[data-loading] { box-shadow: none; backdrop-filter: none; filter: blur(14px); }
+    transition: filter 1.4s ease;
+  }
+
+  > canvas:not([class]) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1400ms ease-in-out;
+    @media (prefers-reduced-motion: reduce) { transition: none; }
+  }
+  &[data-ready='true'] > canvas { opacity: 1; }
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #2b241d99, #2b241d00 9rem),
+    linear-gradient(90deg, #2b241db3, #2b241d6b 26%, #2b241d00 48%),
+    linear-gradient(0deg, #2b241d80, #2b241d00 26%);
+}
+
+.hero {
+  position: absolute;
+  left: 2.5rem;
+  top: calc(#{$header-h} + 1.5rem);
+  max-width: 30rem;
+  // The scene behind can be turned with the mouse.
+  pointer-events: none;
+  text-shadow: 0 1px 10px #2b241d99;
+  p { margin: 0; }
+}
+
+.city {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid #fffdf966;
+  border-radius: 22px;
+  background: var(--glass);
+  color: inherit;
+  font-weight: 600;
+  text-shadow: none;
+  transition: background 150ms;
+
+  &:hover { background: #2b241de6; }
+  svg { flex: none; }
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.settings {
+  pointer-events: auto;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: 0.5rem;
+  border: 1px solid #fffdf966;
+  border-radius: 50%;
+  background: var(--glass);
+  color: inherit;
+  vertical-align: top;
+  transition: background 150ms;
+
+  &:hover { background: #2b241de6; }
+}
+
+// Beside the city, so that the lines below stay in place when it goes.
+.hero .status { display: inline-block; margin-left: 0.75rem; font-size: 0.875rem; }
+
+.next { padding-top: 1.625rem; font-size: 1.5rem; line-height: 2rem; font-weight: 600; }
+
+.left {
+  margin: 0;
+  color: inherit;
+  font-size: clamp(2.5rem, 4vw, 3.75rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.date { padding-top: 1rem; font-size: 1.0625rem; line-height: 1.625rem; }
+
+.notice { pointer-events: auto; max-width: 26rem; margin-top: 1rem; text-shadow: none; }
+
+.loading { position: absolute; left: 50%; bottom: 5rem; }
