@@ -68,11 +68,13 @@
     border-width: 0 1px 0 2px;
     pointer-events: none;
     transition: border-color 250ms ease;
+    // On a phone there is only the outer line.
+    @container pages (max-width: 639.98px) { border-right-width: 0; }
   }
   &::after { inset: 0 0 0 auto; transform: scaleX(-1); }
 
   // On a phone the lines go along the edges of the screen, and the text begins right after them.
-  @container pages (max-width: 639.98px) { margin-inline: var(--page-out); padding-inline: 10px; }
+  @container pages (max-width: 639.98px) { margin-inline: var(--page-out); padding-inline: 8px; }
   @container pages (min-width: 640px) { padding: 1.1rem 2.25rem; }
 }
 
@@ -149,12 +151,13 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
   cursor: pointer;
 
   // On a phone an ayah is a paragraph: the number is at the edge, at the beginning of the first line,
-  // and the others go from edge to edge. The bookmark takes room only from the first line.
+  // and the others go from edge to edge. The bookmark is at the end of the last
+  // line, and when there is no room left on it, on a line of its own.
   @container pages (max-width: 639.98px) {
     display: block;
-    padding-right: 0.25rem;
+    padding-inline: 3px;
     .number { margin-right: 0.6em; line-height: 1; }
-    > :last-child::before { content: ''; float: right; width: 34px; height: 1.7em; }
+    > :last-child::after { content: ''; display: inline-block; width: 26px; }
   }
 
   // Barely visible, and only for a mouse: on a phone the colour would stay after a tap.
@@ -195,9 +198,9 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
     &:hover { color: var(--reader-accent); }
   }
 
-  // In the middle of the first line, whatever the size of the text is.
+  // In the middle of the last line, whatever the size of the text is, and the sign ends where the text does.
   @container pages (max-width: 639.98px) {
-    top: calc(0.45rem + 0.85em - 22px);
+    inset: auto -8px calc(0.45rem + 0.85em - 22px) auto;
     font-size: calc(1.125rem * var(--translation-scale, 1));
   }
 }
