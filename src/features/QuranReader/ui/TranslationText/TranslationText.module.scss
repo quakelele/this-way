@@ -16,6 +16,9 @@
   // Under the ayah that is chosen or pointed at.
   --tint: var(--reader-accent);
   --ayah-number: #cf9a6b;
+  // Out to the edges of the screen: past the padding of QuranReader and of the app.
+  --page-out: 0px;
+  @media (max-width: 1023px) { --page-out: calc(-0.5rem - var(--reader-side)); }
   container: pages / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -43,7 +46,13 @@
   transition: color 250ms ease;
 }
 
-.ayahs { position: relative; display: grid; gap: 0.15rem; min-width: 0; }
+.ayahs {
+  position: relative;
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  @container pages (max-width: 639.98px) { gap: 0.4rem; }
+}
 
 // A sheet with a double line on both sides.
 [data-pages='frame'] .ayahs {
@@ -62,6 +71,8 @@
   }
   &::after { inset: 0 0 0 auto; transform: scaleX(-1); }
 
+  // On a phone the lines go along the edges of the screen, and the text begins right after them.
+  @container pages (max-width: 639.98px) { margin-inline: var(--page-out); padding-inline: 10px; }
   @container pages (min-width: 640px) { padding: 1.1rem 2.25rem; }
 }
 
@@ -104,6 +115,7 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
   }
   &::after { inset: 0 0 0 auto; transform: scaleX(-1); }
 
+  @container pages (max-width: 639.98px) { margin-inline: var(--page-out); padding-inline: 1.25rem; }
   @container pages (min-width: 640px) { padding-inline: 3.25rem; }
 }
 
@@ -135,6 +147,16 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
   line-height: 1.7;
   overflow-wrap: anywhere;
   cursor: pointer;
+
+  // On a phone an ayah is a paragraph of a book: the first line is indented and has the number,
+  // the others go from edge to edge. The bookmark takes room only from the first line.
+  @container pages (max-width: 639.98px) {
+    display: block;
+    padding-right: 0.25rem;
+    text-indent: 1.1em;
+    .number { margin-right: 0.6em; line-height: 1; }
+    > :last-child::before { content: ''; float: right; width: 34px; height: 1.7em; }
+  }
 
   // Barely visible, and only for a mouse: on a phone the colour would stay after a tap.
   @media (hover: hover) {
@@ -172,6 +194,12 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
     &:not([aria-pressed='true']) { opacity: 0; }
     .ayah:is(:hover, :focus-within, [data-selected]) & { opacity: 1; }
     &:hover { color: var(--reader-accent); }
+  }
+
+  // In the middle of the first line, whatever the size of the text is.
+  @container pages (max-width: 639.98px) {
+    top: calc(0.45rem + 0.85em - 22px);
+    font-size: calc(1.125rem * var(--translation-scale, 1));
   }
 }
 

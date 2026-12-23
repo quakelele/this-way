@@ -1,7 +1,8 @@
 .main {
   width: min(100%, 55rem);
   margin: 0 auto;
-  padding: 0 clamp(0.25rem, 2vw, 0.875rem) 1rem;
+  --reader-side: clamp(0.25rem, 2vw, 0.875rem);
+  padding: 0 var(--reader-side) 1rem;
   color: var(--reader-text);
 
   @media (max-width: 1023px) { padding-top: 0.75rem; }
