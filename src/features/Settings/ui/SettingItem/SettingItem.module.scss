@@ -13,6 +13,8 @@
   
   .settingContent {
     display: flex;
+    // On the narrowest phones the button goes below: the title must not be torn in the middle of a word.
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
@@ -47,6 +49,7 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
+    flex: 1 1 11.25rem;
     min-width: 0;
     overflow-wrap: anywhere;
   }

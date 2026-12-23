@@ -7,8 +7,12 @@ import {
 } from 'app/store/slice/locationForm'
 import type { PrayerLocation } from 'app/store/slice/locationForm'
 import { recommendedMethod } from '../lib/methods'
+import { UNKNOWN_CITY, cityName, distanceKm, roundPoint } from '../lib/places'
 
 const AUTO_MAX_AGE = 60 * 60 * 1000
+const DAY = 24 * AUTO_MAX_AGE
+/** The prayers of places closer than this differ by seconds. */
+const SAME_PLACE_KM = 5
 const NOMINATIM = 'https://nominatim.openstreetmap.org'
 
 interface Place {
@@ -49,6 +53,17 @@ const getPosition = () => new Promise<GeolocationPosition>((resolve, reject) => 
   { timeout: 30000, maximumAge: 10 * 60 * 1000 })
 })
 
+/** Safari forgets the permission, and then every check of the place would be a question to the user. */
+async function geolocationPermission() {
+  try {
+    return (await navigator.permissions.query({ name: 'geolocation' })).state
+  } catch {
+    return 'granted'
+  }
+}
+
+type Task = 'detect' | 'search' | 'save'
+
 async function resolveTimezone(lat: number, lng: number, signal: AbortSignal): Promise<string> {
   const url = new URL('https://api.aladhan.com/v1/timings')
   url.search = new URLSearchParams({ latitude: String(lat), longitude: String(lng) }).toString()
@@ -62,7 +77,8 @@ async function resolveTimezone(lat: number, lng: number, signal: AbortSignal): P
 export function useLocationWithSearch() {
   const dispatch = useDispatch()
   const location = useSelector((state: RootState) => state.locationForm.location)
-  const [loading, setLoading] = useState(false)
+  const localLanguage = useSelector((state: RootState) => state.language.lang.localLanguage)
+  const [task, setTask] = useState<Task | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [places, setPlaces] = useState<Place[]>([])
   const request = useRef<AbortController | null>(null)
@@ -80,13 +96,14 @@ export function useLocationWithSearch() {
   }, [dispatch])
 
   const run = useCallback(async (
+    kind: Task,
     operation: (signal: AbortSignal) => Promise<void>,
     errorMessage: string,
   ) => {
     request.current?.abort()
     const controller = new AbortController()
     request.current = controller
-    setLoading(true)
+    setTask(kind)
     setError(null)
     try {
       await operation(controller.signal)
@@ -97,18 +114,22 @@ export function useLocationWithSearch() {
     } finally {
       if (request.current === controller && !controller.signal.aborted) {
         request.current = null
-        setLoading(false)
+        setTask(null)
       }
     }
   }, [])
 
+  const chosenMethod = location?.methodChosen ? location.method : undefined
+  const hanafiAsr = !!location?.hanafiAsr
+
   const applyPlace = useCallback(async (
-    place: Place,
+    { city, ...point }: Place,
     isAuto: boolean,
     chosenMethod: number | undefined,
     signal: AbortSignal,
   ) => {
-    const timezone = await resolveTimezone(place.lat, place.lng, signal).catch(reason => {
+    const { lat, lng } = roundPoint(point)
+    const timezone = await resolveTimezone(lat, lng, signal).catch(reason => {
       // The phone is at this place, so its own time zone will do.
       const own = isAuto && Intl.DateTimeFormat().resolvedOptions().timeZone
       if (!own) throw reason
@@ -116,54 +137,66 @@ export function useLocationWithSearch() {
     })
     if (signal.aborted) return
     save({
-      lat: place.lat, lng: place.lng, city: place.city,
-      timezone, isAuto, verifiedAt: Date.now(),
+      lat, lng, city, timezone, isAuto, isGuess: false, hanafiAsr, verifiedAt: Date.now(),
       method: chosenMethod ?? recommendedMethod(timezone), methodChosen: chosenMethod !== undefined,
     })
-  }, [save])
+  }, [hanafiAsr, save])
 
-  const chosenMethod = location?.methodChosen ? location.method : undefined
 
-  const autoDetect = useCallback((method = chosenMethod) => {
+  const autoDetect = useCallback((method = chosenMethod, isBackground = false) => {
     autoAttemptAt.current = Date.now()
-    return run(async signal => {
+    return run('detect', async signal => {
       const { coords } = await getPosition()
       if (signal.aborted) return
-      const { latitude: lat, longitude: lng } = coords
-      let city = 'Ваше местоположение'
+      const { lat, lng } = roundPoint({ lat: coords.latitude, lng: coords.longitude })
+      // Still there: the timetable saved for this place stays good, without the internet too.
+      if (isBackground && location?.isAuto && !location.isGuess && location.verifiedAt && location.city !== UNKNOWN_CITY &&
+          distanceKm(location, { lat, lng }) < SAME_PLACE_KM) {
+        save({ ...location, verifiedAt: Date.now() })
+        return
+      }
+      let city = UNKNOWN_CITY
       try {
         const data = await readJson(
-          `${NOMINATIM}/reverse?format=json&lat=${lat}&lon=${lng}`, signal,
+          `${NOMINATIM}/reverse?format=json&accept-language=${localLanguage}&lat=${lat}&lon=${lng}`, signal,
         )
         const address = data.address
-        city = address?.city || address?.town || address?.village ||
-          address?.municipality || address?.county || city
+        city = cityName(address?.city || address?.town || address?.village ||
+          address?.municipality || address?.county || city, { lat, lng })
       } catch {
         // Coordinates can still be used when the name lookup fails.
       }
       if (signal.aborted) return
       await applyPlace({ lat, lng, city }, true, method, signal)
     }, 'Не удалось определить местоположение')
-  }, [applyPlace, chosenMethod, run])
+  }, [applyPlace, chosenMethod, localLanguage, location, run, save])
 
   useEffect(() => {
-    const refresh = () => {
+    let active = true
+    const refresh = async () => {
       if (request.current || document.visibilityState !== 'visible') return
       const now = Date.now()
       if (autoAttemptAt.current !== null && now - autoAttemptAt.current < AUTO_MAX_AGE) return
-      if (!location || (location.isAuto && now - location.verifiedAt >= AUTO_MAX_AGE)) {
-        void autoDetect()
-      } else if (!location.isAuto && !location.verifiedAt) {
+      if (!location || location.isGuess) {
+        void autoDetect(undefined, true)
+      } else if (location.isAuto) {
+        const age = now - location.verifiedAt
+        if (age < AUTO_MAX_AGE) return
+        const permission = await geolocationPermission()
+        if (!active || request.current || permission === 'denied' || (permission === 'prompt' && age < DAY)) return
+        void autoDetect(undefined, true)
+      } else if (!location.verifiedAt) {
         autoAttemptAt.current = now
-        void run(signal => applyPlace(location, false, chosenMethod, signal),
+        void run('save', signal => applyPlace(location, false, chosenMethod, signal),
           'Не удалось определить часовой пояс')
       }
     }
-    refresh()
+    void refresh()
     window.addEventListener('focus', refresh)
     document.addEventListener('visibilitychange', refresh)
     const timer = window.setInterval(refresh, AUTO_MAX_AGE)
     return () => {
+      active = false
       window.removeEventListener('focus', refresh)
       document.removeEventListener('visibilitychange', refresh)
       window.clearInterval(timer)
@@ -177,9 +210,9 @@ export function useLocationWithSearch() {
       setError('Город не указан')
       return
     }
-    void run(async signal => {
+    void run('search', async signal => {
       const results = await readJson(
-        `${NOMINATIM}/search?format=json&addressdetails=1&featureType=settlement&limit=5&q=${encodeURIComponent(query)}`,
+        `${NOMINATIM}/search?format=json&addressdetails=1&featureType=settlement&limit=5&accept-language=${localLanguage}&q=${encodeURIComponent(query)}`,
         signal,
       )
       if (!Array.isArray(results)) throw new Error('Invalid search result')
@@ -199,14 +232,17 @@ export function useLocationWithSearch() {
   }
 
   const selectPlace = (place: Place, method = chosenMethod) =>
-    run(signal => applyPlace(place, false, method, signal), 'Не удалось определить часовой пояс')
+    run('save', signal => applyPlace(place, false, method, signal), 'Не удалось определить часовой пояс')
 
-  const changeMethod = (method: number) => {
-    if (location) save({ ...location, method, methodChosen: true })
+  const changeCalculation = (method: number, hanafiAsr: boolean) => {
+    if (location) save({ ...location, method, hanafiAsr, methodChosen: location.methodChosen || method !== location.method })
   }
 
   return {
-    location, error, loading, places, searchCity, autoDetect, selectPlace, changeMethod,
+    location, error, places, searchCity, autoDetect, selectPlace, changeCalculation,
+    loading: task !== null,
+    /** The city can be typed while the browser waits for the permission or for the satellites. */
+    busy: task !== null && task !== 'detect',
     clearSearch: () => { setPlaces([]); setError(null) },
   }
 }

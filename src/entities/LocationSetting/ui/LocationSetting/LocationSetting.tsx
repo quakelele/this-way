@@ -7,6 +7,7 @@ import styles from './LocationSetting.module.scss'
 import { SettingItem } from 'features/Settings/ui/SettingItem/SettingItem'
 import { useLocationWithSearch } from 'entities/LocationSetting/hooks/useLocationWithSearch'
 import { methods, recommendedMethod } from 'entities/LocationSetting/lib/methods'
+import { UNKNOWN_CITY } from 'entities/LocationSetting/lib/places'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
 interface LocationSettingProps {
@@ -15,7 +16,7 @@ interface LocationSettingProps {
 
 export const LocationSetting = ({ children }: LocationSettingProps) => {
   const {
-    location, loading, error, places, searchCity, autoDetect, selectPlace, changeMethod, clearSearch,
+    location, loading, busy, error, places, searchCity, autoDetect, selectPlace, changeCalculation, clearSearch,
   } = useLocationWithSearch()
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -23,11 +24,17 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
   // Only a method picked in this window; until then the current one is shown.
   const [picked, setPicked] = useState<number>()
   const method = picked ?? location?.method ?? recommendedMethod()
-  const cityLabel = location?.city === 'Ваше местоположение' ? t(location.city) : location?.city
+  const [pickedAsr, setPickedAsr] = useState<boolean>()
+  const hanafiAsr = pickedAsr ?? !!location?.hanafiAsr
+  const isNamed = !!location && !location.isGuess && location.city !== UNKNOWN_CITY
+  const cityLabel = location && (isNamed ? location.city : t(location.city))
+  // With a saved place a failed check in the background is no trouble for the user.
+  const showError = error && !open && (!location?.verifiedAt || location.isGuess)
 
   const openSettings = () => {
-    setCity(location?.city === 'Ваше местоположение' ? '' : location?.city ?? '')
+    setCity(isNamed ? location.city : '')
     setPicked(undefined)
+    setPickedAsr(undefined)
     clearSearch()
     setOpen(true)
   }
@@ -43,13 +50,13 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
             {location && (
               <em className={location.isAuto ? styles.auto : styles.manual}>
                 {cityLabel}{location.verifiedAt ? ` · ${location.timezone}` : ''}{' '}
-                {location.isAuto
+                {location.isGuess ? t('(примерно, по часовому поясу)') : location.isAuto
                   ? t(error && !open ? '(сохранено ранее)' : '(определено авто.)')
                   : t('(выбрано вручную)')}
               </em>
             )}
             {loading && <span className={styles.status}>{t('Определение...')}</span>}
-            {error && !open && <span className={styles.status} role="alert">{t(error)}</span>}
+            {showError && <span className={styles.status} role="alert">{t(error)}</span>}
             {!location && !loading && !error && <em>{t('Нет данных')}</em>}
           </span>
         }>
@@ -74,7 +81,7 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
               <Input
                 id="prayer-city"
                 value={city}
-                disabled={loading}
+                disabled={busy}
                 onChange={event => {
                   setCity(event.target.value)
                   clearSearch()
@@ -85,14 +92,14 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
 
             <div className={children ? styles.drawerActions : `${styles.drawerActions} ${styles.defaultActions}`}>
               <Button
-                disabled={loading}
+                disabled={busy}
                 onClick={async () => {
                   if (await autoDetect(picked)) setOpen(false)
                 }}
                 block>
                 {t('Определить автоматически')}
               </Button>
-              <Button htmlType="submit" type="primary" loading={loading} block>
+              <Button htmlType="submit" type="primary" loading={busy} block>
                 {t('Найти город')}
               </Button>
             </div>
@@ -104,7 +111,7 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
                 {places.map((place, index) => (
                   <Button
                     key={`${place.lat},${place.lng},${index}`}
-                    disabled={loading}
+                    disabled={busy}
                     style={{ height: 'auto', whiteSpace: 'normal', textAlign: 'start' }}
                     onClick={async () => {
                       if (await selectPlace(place, picked)) setOpen(false)
@@ -116,16 +123,26 @@ export const LocationSetting = ({ children }: LocationSettingProps) => {
             )}
 
             <Form.Item label={t('Метод расчёта')} htmlFor="prayer-method">
-              <Select id="prayer-method" options={methods} value={method} onChange={setPicked} disabled={loading} />
+              <Select id="prayer-method" options={methods} value={method} onChange={setPicked} disabled={busy} />
+            </Form.Item>
+            <Form.Item label={t('Начало асра')} htmlFor="prayer-asr">
+              <Select id="prayer-asr" value={hanafiAsr} onChange={setPickedAsr} disabled={busy} options={[
+                { value: false, label: t('Обычное (большинство мазхабов)') },
+                { value: true, label: t('Позднее (ханафитский мазхаб)') },
+              ]} />
             </Form.Item>
             <Button
-              disabled={!location || loading || method === location.method}
+              disabled={!location || busy || (method === location.method && hanafiAsr === location.hanafiAsr)}
               onClick={() => {
-                changeMethod(method)
+                changeCalculation(method, hanafiAsr)
                 setOpen(false)
               }}>
-              {t('Применить метод')}
+              {t('Применить')}
             </Button>
+            {/* The rules of the map service ask for it. */}
+            <a className={styles.credit} href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">
+              {t('Данные о городах')}: © OpenStreetMap
+            </a>
           </Form>
         </div>
       </Drawer>

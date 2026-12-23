@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction } from '@reduxjs/toolkit'
 import type { Location } from 'entities/PrayerTimes/model/types'
 import { methods, recommendedMethod } from 'entities/LocationSetting/lib/methods'
+import { cityName, guessPlace, roundPoint } from 'entities/LocationSetting/lib/places'
 
 export const LOCATION_STORAGE_KEY = 'prayer_location'
 
@@ -9,6 +10,10 @@ export interface PrayerLocation extends Location {
   method: number
   /** The user picked the method, so it must not follow the country. */
   methodChosen: boolean
+  /** Asr by the Hanafi school begins later. */
+  hanafiAsr: boolean
+  /** Only a guess by the time zone: the real place is not known yet. */
+  isGuess: boolean
   verifiedAt: number
 }
 
@@ -25,13 +30,14 @@ function restoreLocation(): PrayerLocation | null {
     const methodChosen = known && (data.methodChosen ?? data.method !== 4)
 
     return {
-      lat: data.lat,
-      lng: data.lng,
-      city: data.city,
+      ...roundPoint(data),
+      city: cityName(data.city, data),
       timezone: data.timezone,
       isAuto: data.isAuto,
       method: methodChosen ? data.method : recommendedMethod(data.timezone),
       methodChosen,
+      hanafiAsr: data.hanafiAsr === true,
+      isGuess: data.isGuess === true,
       verifiedAt: Number.isFinite(data.verifiedAt) ? data.verifiedAt : 0,
     }
   } catch {
@@ -39,7 +45,15 @@ function restoreLocation(): PrayerLocation | null {
   }
 }
 
-const initialState: { location: PrayerLocation | null } = { location: restoreLocation() }
+function guessLocation(): PrayerLocation | null {
+  const place = guessPlace()
+  return place && {
+    ...place, isAuto: true, isGuess: true, verifiedAt: Date.now(),
+    method: recommendedMethod(place.timezone), methodChosen: false, hanafiAsr: false,
+  }
+}
+
+const initialState: { location: PrayerLocation | null } = { location: restoreLocation() ?? guessLocation() }
 
 const locationFormSlice = createSlice({
   name: 'locationForm',

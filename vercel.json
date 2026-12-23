@@ -6,10 +6,6 @@
       "destination": "/api/proxy"
     },
     {
-      "source": "/api/proxy/prayer-times/:path*",
-      "destination": "/api/prayer"
-    },
-    {
       "source": "/(.*)",  
       "destination": "/"  
     }

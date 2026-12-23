@@ -8,11 +8,11 @@ import { useTranslation } from 'shared/hooks/useTranslation'
 
 export const PrayerTimes = ({ onEditLocation }: { onEditLocation: () => void }) => {
   const {
-    location, currentTime, todayPrayerTimes, tomorrowPrayerTimes, todayFetching, todayError, retry,
+    location, currentTime, todayPrayerTimes, schedule, isPolar, loading, failed, retry,
   } = usePrayerTimes()
   const { t } = useTranslation()
-  const currentPrayer = getCurrentPrayer(todayPrayerTimes, currentTime)
-  const nextPrayer = getNextPrayer([...todayPrayerTimes, ...tomorrowPrayerTimes], currentTime, t)
+  const currentPrayer = getCurrentPrayer(schedule, currentTime)
+  const nextPrayer = getNextPrayer(schedule, currentTime, t)
 
   return (
     <div className={styles.container}>
@@ -22,7 +22,12 @@ export const PrayerTimes = ({ onEditLocation }: { onEditLocation: () => void }) 
         location={location}
         onEditLocation={onEditLocation}
       />
-      {todayError ? (
+      {isPolar && (
+        <Alert className={styles.notice} type="warning" showIcon message={t('Здесь солнце сейчас не заходит или не восходит. Время примерное, уточните его в своей мечети')} />
+      )}
+      {!location ? (
+        <Button type="primary" size="large" onClick={onEditLocation}>{t('Выбрать город')}</Button>
+      ) : failed ? (
         <Alert
           type="error"
           showIcon
@@ -31,7 +36,7 @@ export const PrayerTimes = ({ onEditLocation }: { onEditLocation: () => void }) 
         />
       ) : (
         <PrayerList prayers={todayPrayerTimes} currentPrayer={currentPrayer}
-          nextPrayer={nextPrayer?.key ?? null} isLoading={todayFetching} />
+          nextPrayer={nextPrayer?.key ?? null} isLoading={loading} />
       )}
     </div>
   )

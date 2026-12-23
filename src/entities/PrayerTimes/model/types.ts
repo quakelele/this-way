@@ -1,99 +1,34 @@
 import { LucideIcon } from 'lucide-react';
 import { Dayjs } from 'dayjs';
 
-export interface MonthlPrayerTime {
-  date: string
-  hijri: string
-  arabicDate?: string
-  timings: {
-    Fajr: string
-    Sunrise: string
-    Dhuhr: string
-    Asr: string
-    Maghrib: string
-    Isha: string
-  }
-}
-export interface AladhanMeta {
-  timezone: string;
+/** The prayers of one day, each as an ISO date with the offset of its place. */
+export interface DayTimings {
+  Fajr: string
+  Sunrise: string
+  Dhuhr: string
+  Asr: string
+  Maghrib: string
+  Isha: string
 }
 
-// 1 день в месячном запросе
-export interface AladhanDay {
-  date: AladhanDate;
-  timings: AladhanTimings;
-  meta: AladhanMeta;
-}
-
-// Ответ для /calendar (месяц)
-export interface AladhanMonthResponse {
-  code: number;
-  data: AladhanDay[];
-  status?: string;
-}
-
-export interface AladhanTimings {
-  Fajr: string;
-  Sunrise: string;
-  Dhuhr: string;
-  Asr: string;
-  Maghrib: string;
-  Isha: string;
-  [key: string]: string;
-}
-export interface AladhanDate {
-  readable: string;
-  hijri: {
-    day: string;
-    month: { en: string };
-    year: string;
-  };
-}
-
-
+/** Days by their date, YYYY-MM-DD. */
+export type PrayerMonth = Record<string, DayTimings | undefined>
 
 export interface AladhanMonthResponse {
-  code: number;
-  data: AladhanDay[];
-  status?: string;
-}
-export interface AladhanResponse {
-  code: number;
-  data: AladhanDay[]; // ← здесь должен быть массив AladhanDay с timings
-  status?: string;
+  code: number
+  data: { date?: { gregorian?: { date?: string } }; timings?: DayTimings }[]
 }
 
-export interface PrayerQueryBase {
-  latitude: number;
-  longitude: number;
-  method: number;
-  timezone: string;
+export interface PrayerMonthQuery {
+  /** YYYY-MM */
+  month: string
+  latitude: number
+  longitude: number
+  method: number
+  hanafiAsr: boolean
+  timezone: string
 }
 
-export interface PrayerMonthQuery extends PrayerQueryBase {
-  month: number;
-  year: number;
-}
-export interface AladhanTodayResponse {
-  code: number;
-  data: {
-    date: AladhanDate;
-    timings: AladhanTimings;
-    meta: AladhanMeta;
-  };
-  status?: string;
-}
-
-export type PrayerFormType = {
-  city: string
-  country: string
-}
-
-export type FormOption = {
-  value: string
-  label: string
-  children?: { value: string; label: string }[]
-}
 export interface TodayPrayerTime {
   key: string;
   prayer: string;

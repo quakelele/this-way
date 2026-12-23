@@ -2,6 +2,7 @@ import { ChevronDown, Clock, MapPin, Settings } from 'lucide-react'
 import type { Dayjs } from 'dayjs'
 import type { NextPrayer } from 'entities/PrayerTimes/model/types'
 import type { PrayerLocation } from 'app/store/slice/locationForm'
+import { UNKNOWN_CITY } from 'entities/LocationSetting/lib/places'
 import styles from '../PrayerTimes/PrayerTimes.module.scss'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { useLocalizedDate } from 'shared/hooks/useLocalizedDate'
@@ -17,7 +18,7 @@ export const PrayerHeader = ({
   currentTime, nextPrayer, location, onEditLocation,
 }: PrayerHeaderProps) => {
   const { t } = useTranslation()
-  const city = location?.city === 'Ваше местоположение' ? t(location.city) : location?.city
+  const city = location && (location.isGuess || location.city === UNKNOWN_CITY) ? t(location.city) : location?.city
   const localizedDate = useLocalizedDate(currentTime)
   const remaining = nextPrayer?.remaining
   const duration = nextPrayer?.duration
