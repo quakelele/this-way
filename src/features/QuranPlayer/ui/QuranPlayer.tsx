@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ConfigProvider, Drawer } from 'antd'
-import { ChevronDown, LoaderCircle, Pause, Play, Repeat1, SkipBack, SkipForward, X } from 'lucide-react'
+import { ChevronDown, Pause, Play, Repeat1, X } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
@@ -12,6 +12,7 @@ import { isTransient, trackId, trackTitle, useQuranPlayer } from '../model/playe
 import type { QuranTrack } from '../model/playerContext'
 import { useSheetDrag } from '../lib/useSheetDrag'
 import { PlayerLine, PlayerProgress } from './PlayerProgress'
+import { MainIcon, NextIcon, PreviousIcon } from './PlayerIcons'
 import { PlayerVolume } from './PlayerVolume'
 import { PlayerTrackPicker } from './PlayerTrackPicker'
 import styles from './QuranPlayer.module.scss'
@@ -40,7 +41,7 @@ const PlayerQueue = ({ playing, currentId }: { playing: boolean; currentId: stri
                 <span>{trackTitle(item, t)}</span>
               </button>
               {/* The ayahs of a surah play as a whole, so they have no button of their own. */}
-              {!player.chapterSequence && (
+              {(item.kind === 'surah' || !player.chapterSequence) && (
                 <button type="button" className={styles.icon} onClick={() => player.remove(item)}
                   aria-label={`${t('Удалить из очереди')} · ${trackTitle(item, t)}`}>
                   <X size={17} aria-hidden="true" />
@@ -81,7 +82,8 @@ export const QuranPlayer = () => {
   const meta = status === 'error'
     ? t('Не удалось воспроизвести аудио')
     : [verse && `${t('Аят')} ${verse.split(':')[1]}`, reciter && t(reciter.label)].filter(Boolean).join(' · ')
-  const PlayerIcon = status === 'playing' ? Pause : status === 'loading' ? LoaderCircle : Play
+  const slimTitle = status === 'error' ? meta
+    : verse ? `${title}, ${t('Аят').toLowerCase()} ${verse.split(':')[1]}` : title
   const action = t(status === 'playing' ? 'Пауза' : status === 'error' ? 'Повторить' : 'Воспроизвести')
   const toggle = () => {
     if (aside && track) player.toggleTrack(track)
@@ -92,18 +94,17 @@ export const QuranPlayer = () => {
 
   const main = (size: number) => (
     <button type="button" className={styles.primary} aria-label={action} disabled={status === 'loading'} onClick={toggle}>
-      <PlayerIcon size={size} fill={status === 'loading' ? 'none' : 'currentColor'}
-        className={status === 'loading' ? styles.spin : undefined} aria-hidden="true" />
+      <MainIcon size={size} playing={status === 'playing'} loading={status === 'loading'} spin={styles.spin} />
     </button>
   )
   const previous = (
     <button type="button" className={styles.icon} aria-label={t('Предыдущая запись')} disabled={index <= 0}
-      onClick={() => play(index - 1)}><SkipBack size={22} fill="currentColor" aria-hidden="true" /></button>
+      onClick={() => play(index - 1)}><PreviousIcon size={22} /></button>
   )
   const next = (
     <button type="button" className={styles.icon} aria-label={t('Следующая запись')}
       disabled={index < 0 || index >= queue.length - 1}
-      onClick={() => play(index + 1)}><SkipForward size={22} fill="currentColor" aria-hidden="true" /></button>
+      onClick={() => play(index + 1)}><NextIcon size={22} /></button>
   )
   const heading = (
     <span className={styles.heading}>
@@ -118,14 +119,20 @@ export const QuranPlayer = () => {
         <aside className={styles.bar} aria-label={t('Аудиоплеер')} data-quran-player
           data-visible={miniVisible} inert={!miniVisible} aria-hidden={!miniVisible}>
           <button type="button" className={styles.trackButton} aria-haspopup="dialog" onClick={() => player.setExpanded(true)}>
-            <img src={cover} alt="" />
-            {heading}
+            <strong className={styles.slimHeading} lang={isArabicTitle ? 'ar' : undefined}
+              role={status === 'error' ? 'alert' : undefined}>{slimTitle}</strong>
           </button>
-          <span className={styles.wide}>{previous}</span>
+          {/* Under a finger it can be closed only on a pause, so that a tap beside the pause does not end the listening. */}
+          {status !== 'playing' && status !== 'loading' && (
+            <button type="button" className={`${styles.icon} ${styles.close} ${styles.touch}`} aria-label={t('Закрыть плеер')} onClick={player.clear}>
+              <X size={18} aria-hidden="true" />
+            </button>
+          )}
+          <span className={styles.desk}>{previous}</span>
           {main(20)}
-          {next}
-          <button type="button" className={styles.icon} aria-label={t('Закрыть плеер')} onClick={player.clear}>
-            <X size={20} aria-hidden="true" />
+          <span className={styles.desk}>{next}</span>
+          <button type="button" className={`${styles.icon} ${styles.close} ${styles.desk}`} aria-label={t('Закрыть плеер')} onClick={player.clear}>
+            <X size={18} aria-hidden="true" />
           </button>
           {!aside && <PlayerLine />}
         </aside>

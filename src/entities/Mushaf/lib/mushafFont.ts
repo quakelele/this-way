@@ -10,7 +10,7 @@ export const mushafFontFamily = (page: number) => `mushaf-v2-p${page}`
 
 const loaded = new Set<number>()
 
-async function loadFont(page: number) {
+export async function loadFont(page: number) {
   if (loaded.has(page)) return
   const font = new FontFace(mushafFontFamily(page), `url(${FONT_URL}/p${page}.woff2)`)
   await font.load()

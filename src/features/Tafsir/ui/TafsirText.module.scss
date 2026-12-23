@@ -1,0 +1,34 @@
+// Shown in the sheet, which has its own colours, and beside the page of the reader.
+.text {
+  font-size: calc(1.0625rem * var(--translation-scale, 1));
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+
+  p { margin: 0 0 0.85em; }
+  .group { color: var(--tafsir-muted, var(--reader-muted)); font-size: 0.9em; }
+}
+
+.retry {
+  min-height: 44px;
+  color: var(--tafsir-accent, var(--reader-accent));
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.skeleton {
+  display: grid;
+  gap: 0.95rem;
+  padding-top: 0.4rem;
+
+  i {
+    height: 0.6rem;
+    border-radius: 0.3rem;
+    background: var(--tafsir-line, var(--reader-border));
+
+    &:nth-child(3n) { width: 78%; }
+    &:last-child { width: 45%; }
+    @media (prefers-reduced-motion: no-preference) { animation: wait 1.4s ease-in-out infinite alternate; }
+  }
+}
+
+@keyframes wait { to { opacity: 0.45; } }

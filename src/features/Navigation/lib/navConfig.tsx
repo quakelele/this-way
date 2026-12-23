@@ -1,19 +1,38 @@
 import {
   Headphones,
-  Search,
-  Book,
-  Clock2,
-  Sparkles,
+  BookOpen,
+  Clock,
+  Menu,
 } from 'lucide-react'
 
 import { ROUTE } from 'shared/lib/constants'
 
-
+/** The header of a computer. */
 export const navItems = [
-  { path: ROUTE.READER, icon: <Book size={22} />, label: 'Чтение' },
-  { path: ROUTE.SEARCH, icon: <Search size={22} />, label: 'Поиск' },
-  { path: ROUTE.PRAYER, icon: <Clock2 size={22} />, label: 'Время молитвы' },
-  { path: ROUTE.LISTEN, icon: <Headphones size={22} />, label: 'Слушать Коран' },
-  { path: ROUTE.NAMES, icon: <Sparkles size={22} />, label: 'Имена Аллаха' },
+  { path: ROUTE.READER, label: 'Чтение' },
+  { path: ROUTE.SEARCH, label: 'Поиск' },
+  { path: ROUTE.PRAYER, label: 'Время молитвы' },
+  { path: ROUTE.LISTEN, label: 'Слушать Коран' },
+  { path: ROUTE.NAMES, label: 'Имена Аллаха' },
 ]
 
+/** The bar at the bottom of a phone or a tablet. */
+export const tabItems = [
+  { path: ROUTE.READER, Icon: BookOpen, label: 'Чтение' },
+  { path: ROUTE.LISTEN, Icon: Headphones, label: 'Слушать' },
+  { path: ROUTE.PRAYER, Icon: Clock, label: 'Молитва' },
+  { path: ROUTE.MORE, Icon: Menu, label: 'Ещё' },
+]
+
+/** These pages are opened from "More", so its tab stays lit on them. */
+const MORE_PAGES: string[] = [ROUTE.SEARCH, ROUTE.NAMES, ROUTE.SETTINGS].map(path => `/${path}`)
+
+export const isReadingPath = (pathname: string) => /^\/\d+\/?$/.test(pathname)
+
+// The prayer times are the home page.
+export const hrefFor = (path: string) => path === ROUTE.PRAYER ? ROUTE.HOME : `/${path}`
+
+export const isSelected = (path: string, pathname: string) =>
+  pathname === hrefFor(path) || pathname === `/${path}` ||
+  (path === ROUTE.READER && (isReadingPath(pathname) || pathname === `/${ROUTE.BOOKMARK}`)) ||
+  (path === ROUTE.MORE && MORE_PAGES.includes(pathname))

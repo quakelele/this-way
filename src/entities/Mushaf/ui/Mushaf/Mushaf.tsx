@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { skipToken } from '@reduxjs/toolkit/query'
 import { useSpokenWord } from 'features/QuranPlayer/model/useSpokenWord'
 import { useGetVerseQuery } from 'features/QuranReader/api/quranApi'
@@ -29,10 +30,12 @@ interface MushafProps {
   onPlayWord: (word: MushafWord) => void
   onPageChange: (page: number) => void
   onPageLoaded: (page: number, verseKeys: string[]) => void
+  /** Opens the choice of the juz and the hizb. */
+  onPartsClick: () => void
 }
 
 export const Mushaf = ({
-  chapterId, page: selectedPage, targetVerse, recitedVerse, chapters, playingWord, onPlayWord, onPageChange, onPageLoaded,
+  chapterId, page: selectedPage, targetVerse, recitedVerse, chapters, playingWord, onPlayWord, onPageChange, onPageLoaded, onPartsClick,
 }: MushafProps) => {
   const { t } = useTranslation()
   const chapter = chapters?.find(surah => surah.id === chapterId)
@@ -73,7 +76,9 @@ export const Mushaf = ({
         <div className={styles.page}>
           {parts && (
             <div className={styles.parts}>
-              <span>{t('Джуз')} {parts.juz} · {t('Хизб')} {parts.hizb}</span>
+              <button type="button" aria-haspopup="dialog" title={t('Выбрать джуз или хизб')} onClick={onPartsClick}>
+                {t('Джуз')} {parts.juz} · {t('Хизб')} {parts.hizb} <ChevronDown size={14} aria-hidden="true" />
+              </button>
               {parts.start && (
                 <strong>
                   <span aria-hidden="true">{QUARTER_SIGN}</span>{' '}

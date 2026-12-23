@@ -404,7 +404,7 @@ export const surahOptions = [
   },
   {
     value: 89,
-    label: { arabic: 'الفجر', russian: 'Рассвет', azerbaijani: 'Fəcr' },
+    label: { arabic: 'الفجر', russian: 'Заря', azerbaijani: 'Fəcr' },
   },
   {
     value: 90,

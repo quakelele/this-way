@@ -3,16 +3,13 @@
   top: $header-h;
   z-index: 3;
   display: grid;
-  grid-template: 'back title modes settings' auto / auto minmax(0, 1fr) auto auto;
+  grid-template: 'title modes settings' auto / minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.6rem;
-  min-height: 64px;
-  padding: 0.4rem clamp(0.25rem, 2vw, 0.85rem);
-  margin-bottom: 0.625rem;
-  background: var(--reader-panel);
-  border: 1px solid var(--reader-border);
-  border-radius: 0 0 0.875rem 0.875rem;
-  box-shadow: 0 4px 15px #0005;
+  min-height: 72px;
+  padding: 0.4rem 0;
+  // The same as the page: the ayahs pass under it.
+  background: var(--reader-page);
   transition: transform 0.25s ease-out;
 
   // Leaves together with the header while the reader scrolls down.
@@ -28,7 +25,7 @@
     inset: auto 0 0;
     // Under the mini player and the site menu.
     z-index: 40;
-    grid-template: 'back title settings' auto 'modes modes modes' auto / auto minmax(0, 1fr) auto;
+    grid-template: 'back title title' auto 'modes modes settings' auto / auto minmax(0, 1fr) auto;
     gap: 0.1rem 0.25rem;
     margin: 0;
     padding: 0.3rem max(0.6rem, calc(50vw - 20rem)) calc(0.5rem + env(safe-area-inset-bottom));
@@ -42,24 +39,41 @@
   }
 }
 
-.settings { position: relative; grid-area: settings; }
+.settings {
+  position: relative;
+  grid-area: settings;
+
+  // The mushaf has no settings, but the view buttons must not move under the finger.
+  .placeholder { visibility: hidden; }
+  @media (min-width: 1024px) { .placeholder { display: none; } }
+
+  // The same size as the view buttons beside it, with the same larger area for the finger.
+  @media (max-width: 1023px) {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+
+    .action { position: relative; min-height: 34px; }
+    // Only the icon: the views beside it need the room.
+    .action span { display: none; }
+    .action::after { content: ''; position: absolute; inset: -0.4rem 0; }
+  }
+}
+
+// Between the surahs and the tafsir a small computer has little room for it.
+@media (min-width: 1024px) and (max-width: 1365px) {
+  :global([data-reading-page]:has([data-tafsir-side])) .toolbar {
+    gap: 0.35rem;
+
+    .title { font-size: 1.1rem; }
+    .viewModes > button { min-width: 0; padding: 0 0.6rem; font-size: 0.875rem; }
+    .settings .action span { display: none; }
+  }
+}
+
+.toolbar .back { @media (min-width: 1024px) { display: none; } }
 
 .navigation { grid-area: modes; display: flex; gap: 0.4rem; }
-
-.jumpButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0 0.6rem;
-  border: 1px solid var(--reader-border);
-  border-radius: 0.75rem;
-  color: var(--reader-accent);
-  font-weight: 600;
-
-  @media (max-width: 1023px) { font-size: 0.85rem; border: 0; border-radius: 0.5rem; }
-
-  &:hover { background: var(--reader-hover); }
-}
 
 .viewModes {
   display: flex;
@@ -70,6 +84,14 @@
   border-radius: 0.75rem;
 
   @media (max-width: 1023px) { padding: 0; border: 0; }
+
+  @media (min-width: 1024px) {
+    border: 0;
+    background: var(--reader-hover);
+    > button { min-width: 5.5rem; svg { display: none; } }
+    // Twice, to win over the shared rule of the pressed button below.
+    > button[aria-pressed='true'][aria-pressed] { background: var(--reader-surface); font-weight: 600; }
+  }
 
   button {
     display: inline-flex;
@@ -101,6 +123,7 @@
 }
 
 .title {
+  grid-area: title;
   text-align: center;
   font-size: clamp(0.85rem, 3.3vw, 1.25rem);
   font-weight: 700;
@@ -122,10 +145,49 @@
   // Keeps the arrow on the line of the last word.
   .titleEnd { white-space: nowrap; }
 
+  small { display: none; }
+
+  // A computer has the list of surahs beside the text, and there the Arabic names are.
+  @media (min-width: 1024px) {
+    margin: 0;
+    text-align: start;
+    font: 700 1.35rem/1.25 $russian-description;
+    button { width: auto; max-width: 100%; margin-inline-start: -0.35rem; text-align: start; }
+    strong { font-weight: 700; }
+    button span[lang] { display: none; }
+    small { display: block; color: var(--reader-muted); font-size: 0.8rem; font-weight: 400; }
+  }
+
   span[lang] {
     display: block;
     color: var(--reader-accent);
     font: 500 1.1em/1.35 $arabic-description;
+  }
+
+  // One line on phones and tablets: the number, the name and the Arabic name.
+  @media (max-width: 1023px) {
+    // antd gives headings a bottom margin, which lifts the title above the link beside it.
+    margin: 0;
+    font-size: clamp(0.9rem, 4vw, 1.1rem);
+
+    // Beside a long name the Arabic one does not fit: it wraps below the button and is cut off.
+    button {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.5rem 0.1rem;
+      height: 44px;
+      // Ends where the icon of the settings below ends.
+      padding: 0 0.78rem 0 0;
+      overflow: hidden;
+    }
+    // 42px and not 44px: the larger letters then stand on the same line as the link.
+    strong, span[lang] { line-height: 42px; white-space: nowrap; }
+    // The Arabic name is at the right edge, the other one in the middle of the rest.
+    strong { margin-inline: auto; }
+    strong[data-long] { font-size: 0.85em; }
   }
 }
 
@@ -182,7 +244,7 @@
     top: auto;
     bottom: calc(100% + 0.7rem);
 
-    &::before { inset: 100% 1.5rem auto auto; transform: scaleY(-1); }
+    &::before { inset: 100% 0.875rem auto auto; transform: scaleY(-1); }
   }
 
   p { width: 100%; }
@@ -221,6 +283,8 @@
   .field:first-child:not(:nth-last-child(2)) { grid-column: 1 / -1; }
 }
 
+.parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+
 .submit {
   min-height: 40px;
   padding: 0 1.4rem;
@@ -243,7 +307,4 @@
 
 @include light-theme {
   .submit { --reader-button: #b4560a; --reader-button-text: #fff; }
-  .toolbar {
-    @media (min-width: 1024px) { box-shadow: 0 4px 15px #7a4a1a1f; }
-  }
 }

@@ -48,7 +48,6 @@ $header-h: 64px;
   &:disabled { cursor: default; }
   &:disabled::-webkit-slider-thumb { visibility: hidden; }
 }
-$drawer-w: min(85vw, 300px);
 $transition: 0.4s;
 
 

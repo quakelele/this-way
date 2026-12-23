@@ -105,3 +105,32 @@ img {
     margin: -0.5rem -0.75rem -0.5rem 0.5rem;
   }
 }
+
+// Pages and what they load come in softly instead of popping up.
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; translate: 0 12px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  #root main > * { animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+  #root main > :nth-child(2) { animation-delay: 40ms; }
+  #root main > :nth-child(3) { animation-delay: 80ms; }
+  #root main > :nth-child(4) { animation-delay: 120ms; }
+  #root main > :nth-child(n + 5) { animation-delay: 160ms; }
+
+  // The reader scrolls to an ayah while it opens, so nothing may move there. The toolbar takes
+  // the place of the tabs: only what is on it fades in, not the bar itself.
+  #root main:has([data-reader-toolbar]) > * { animation: appear 220ms ease-out; }
+  #root main > [data-reader-toolbar] { animation: none; }
+  #root [data-reader-toolbar] > *,
+  #root [data-tab-bar] > *,
+  #root [data-reading-page] :is(article, ul) { animation: appear 220ms ease-out; }
+}
+
+// The listening page while the mouse stands still: everything but the ayah and the voice is away.
+// It comes back faster than it leaves.
+html:has([data-idle-area]) :is(div:has(> [data-site-header]), [data-tab-bar], [data-idle-hide]) { transition: opacity 180ms ease-out; }
+
+html[data-quiet] {
+  &, * { cursor: none !important; scrollbar-color: transparent transparent !important; }
+  :is(div:has(> [data-site-header]), [data-tab-bar], [data-idle-hide]) { opacity: 0; transition: opacity 700ms ease; }
+}

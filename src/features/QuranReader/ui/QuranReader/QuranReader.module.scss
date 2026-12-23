@@ -5,6 +5,23 @@
   color: var(--reader-text);
 
   @media (max-width: 1023px) { padding-top: 0.75rem; }
+  @media (min-width: 1024px) { width: min(100%, 48rem); }
+}
+
+// The surahs beside the text on a computer. Goes up to the edge of the screen when the header leaves.
+.side {
+  position: fixed;
+  z-index: 4;
+  top: $header-h;
+  bottom: 0;
+  left: 0;
+  width: 15rem;
+  border-inline-end: 1px solid var(--reader-border);
+  background: var(--reader-surface);
+  transition: top 0.25s ease-out;
+
+  :global(html[data-bars-hidden]) & { top: 0; }
+  @media (prefers-reduced-motion: reduce) { transition: none; }
 }
 
 .missing {

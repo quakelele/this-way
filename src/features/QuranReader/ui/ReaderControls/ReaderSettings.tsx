@@ -2,7 +2,10 @@ import { useId } from 'react'
 import type { ReactNode } from 'react'
 import { Select, Switch } from 'antd'
 import { Minus, Plus } from 'lucide-react'
+import { useDispatch, useSelector } from 'react-redux'
 import type { Language } from 'app/store/slice/languageSlice'
+import { toggleTheme } from 'app/store/slice/themeSlice'
+import type { RootState } from 'app/store/store'
 import { stripHtml } from 'entities/AyahCard/helpers/stripHtml'
 import { RenderTajweed } from 'entities/AyahCard/ui/RenderTajweed/RenderTajweed'
 import { useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
@@ -78,6 +81,8 @@ export const ReaderSettings = ({
   onShowTranslationChange, onShowTranscriptionChange,
 }: ReaderSettingsProps) => {
   const { t } = useTranslation()
+  const dispatch = useDispatch()
+  const isDark = useSelector((state: RootState) => state.theme.mode) === 'dark'
   const { highlightWords, setHighlightWords } = useQuranPlayer()
   const showTranslation = translationOnly || !!language.isVisibleTrans
   const transcriptionVisible = showTranscription && !translationOnly
@@ -100,6 +105,13 @@ export const ReaderSettings = ({
       </div>
 
       <div className={styles.groups}>
+        <div className={styles.group}>
+          <label className={styles.row}>
+            <span>{t('Тёмная тема')}</span>
+            <Switch checked={isDark} onChange={() => dispatch(toggleTheme())} />
+          </label>
+        </div>
+
         {!translationOnly && <Group title={t('Арабский текст')}>
           <SizeRow label={t('Размер')} value={textSize.arabic} range={ARABIC_SIZE} onChange={textSize.setArabic} />
           <label className={styles.row}>

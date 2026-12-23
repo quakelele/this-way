@@ -3,18 +3,12 @@
   gap: 0.5rem;
 }
 
-.chapterActions,
 .status {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
   color: var(--reader-muted);
-}
-
-.chapterActions { padding: 0 0 0.125rem; }
-
-.status {
   padding: 1rem 0.25rem;
   p { flex-basis: 100%; }
 }

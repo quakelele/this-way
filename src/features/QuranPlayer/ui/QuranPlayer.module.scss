@@ -8,50 +8,118 @@
   --player-raised: #24272d;
   --player-current: #35261b;
   --player-border: #3b3532;
+  --glass-edge: #ffffff1f;
   color: var(--player-text);
   font-family: $russian-description;
 }
 
+// A thin strip, to leave the screen to the page. On phones and tablets it stands on the tabs or on the
+// reader's toolbar, or on the edge of the screen while the toolbar is hidden. On a computer it is
+// between the columns.
 .bar {
-  // Above the reader's toolbar while that is at the bottom of the screen.
-  @media (max-width: 1023px) {
-    :global(html:not([data-bars-hidden])) & { --lift: var(--reader-toolbar-h, 0px); }
-  }
-
+  --lift: 0px;
+  // Its lower part is behind the bar below, so no gap opens between them while they move.
+  --under: 1rem;
   position: fixed;
-  z-index: 55;
-  left: 50%;
-  bottom: calc(0.7rem + env(safe-area-inset-bottom));
-  transform: translate(-50%, calc(100% + 1rem + env(safe-area-inset-bottom)));
+  z-index: 39;
+  left: var(--side-w, 0px);
+  right: var(--tafsir-w, 0px);
+  bottom: calc(-1 * var(--under));
+  display: flex;
+  align-items: center;
+  padding: 0 max(0.25rem, calc(50vw - 20rem)) var(--under) max(1rem, calc(50vw - 20rem));
+  border-top: 1px solid var(--player-border);
+  // Glass: the page shows through a little.
+  background: color-mix(in srgb, var(--site-header-bg) 70%, transparent);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: inset 0 1px var(--glass-edge);
+  transform: translateY(calc(100% + 1rem));
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease, visibility 0s linear 300ms;
-  width: min(calc(100% - 1.25rem), 40rem);
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.4rem 0.5rem 0.4rem 0.4rem;
-  overflow: hidden;
-  border: 1px solid var(--player-border);
-  border-radius: 1.15rem;
-  background: #1a1c21e8;
-  box-shadow: 0 10px 34px #0008;
-  backdrop-filter: blur(20px) saturate(170%);
+  transition: transform 250ms ease-out, opacity 200ms ease, visibility 0s linear 250ms;
+  animation: slim-in 220ms ease-out;
+
+  @media (max-width: 1023px) {
+    --lift: var(--tab-bar-h, 0px);
+    :global(html:not([data-bars-hidden])) & { --lift: calc(var(--reader-toolbar-h, 0px) + var(--tab-bar-h, 0px)); }
+    .desk { display: none; }
+  }
+
+  @media (min-width: 1024px) {
+    --column: calc((100vw - var(--side-w, 0px) - var(--tafsir-w, 0px) - 46rem) / 2);
+    gap: 0.35rem;
+    padding-inline: max(1.25rem, var(--column));
+    .touch { display: none; }
+  }
 
   &[data-visible='true'] {
-    transform: translate(-50%, calc(-1 * var(--lift, 0px)));
+    transform: translateY(calc(-1 * var(--lift)));
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
     transition-delay: 0s;
   }
 
-  .primary { width: 44px; height: 44px; }
+  .trackButton { flex: 1; min-height: 36px; border-radius: 0.4rem; }
 
-  @media (max-width: 520px) { .wide { display: none; } }
-  @media (prefers-reduced-motion: reduce) { transition: opacity 200ms ease; }
-  @media (prefers-reduced-transparency: reduce) { background: #1a1c21; backdrop-filter: none; }
+  // The buttons react to a finger a little above the strip too.
+  .icon, .primary {
+    position: relative;
+    height: 36px;
+    &, &:hover:not(:disabled) { background: none; filter: none; }
+    &::after { content: ''; position: absolute; inset: -8px 0 0; }
+    @media (hover: hover) { &:hover:not(:disabled) { color: var(--player-accent); } }
+    svg { width: 15px; height: 15px; }
+  }
+  .icon { opacity: 0.8; &:hover { opacity: 1; } &:disabled { opacity: 0.3; } }
+
+  // A drop of tinted glass, smaller than the place a finger can press.
+  .primary {
+    isolation: isolate;
+    color: var(--player-accent);
+    svg { width: 12px; height: 12px; }
+    &::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: 4px calc(50% - 14px);
+      border-radius: 50%;
+      background: linear-gradient(color-mix(in srgb, var(--player-accent) 9%, transparent), color-mix(in srgb, var(--player-accent) 24%, transparent));
+      box-shadow: inset 0 1px var(--glass-edge), inset 0 0 0 1px color-mix(in srgb, var(--player-accent) 20%, transparent), 0 2px 6px -2px color-mix(in srgb, var(--player-accent) 45%, transparent);
+      transition: filter 150ms ease;
+    }
+    &:hover::before { filter: saturate(1.4) brightness(1.04); }
+  }
+  .close { color: var(--player-muted); }
+
+  // The whole length of the ayah under the part that has been played.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 var(--under);
+    height: 2px;
+    background: var(--player-track);
+  }
+  > i { z-index: 1; left: 0; right: 0; bottom: var(--under); }
+
+  @media (prefers-reduced-motion: reduce) { transition: opacity 200ms ease; animation: none; }
+  @media (prefers-reduced-transparency: reduce) { background: var(--site-header-bg); backdrop-filter: none; }
+}
+
+@keyframes slim-in { from { opacity: 0; } }
+
+.slimHeading {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.35;
+
+  &[lang='ar'] { font: 500 1.15rem/1.4 $arabic-description; }
 }
 
 .trackButton, .trackInfo {
@@ -62,15 +130,6 @@
   text-align: start;
 
   img { flex: none; object-fit: cover; object-position: 86% 60%; }
-}
-
-.trackButton {
-  flex: 1;
-  gap: 0.7rem;
-  padding: 0.1rem;
-  border-radius: 0.85rem;
-
-  img { width: 46px; height: 46px; border-radius: 0.8rem; }
 }
 
 .heading {
@@ -222,7 +281,6 @@
   input {
     @include player-range;
     width: 5.5rem;
-    --player-accent: var(--player-muted);
 
     // The handle shows up only when it is needed.
     &::-webkit-slider-runnable-track { height: 4px; }
@@ -232,6 +290,9 @@
     &:hover::-webkit-slider-thumb, &:focus-visible::-webkit-slider-thumb { opacity: 1; }
     &:hover::-moz-range-thumb, &:focus-visible::-moz-range-thumb { opacity: 1; }
   }
+  &:not([data-accent]) input { --player-accent: var(--player-muted); }
+  &[data-accent] input::-webkit-slider-thumb { opacity: 1; }
+  &[data-accent] input::-moz-range-thumb { opacity: 1; }
   @media (hover: hover) and (pointer: fine) { display: flex; }
 }
 
@@ -360,12 +421,7 @@
     --player-raised: #f6ecdd;
     --player-current: #fde5c8;
     --player-border: #eadcc8;
-  }
-
-  .bar {
-    background: #fffdf9eb;
-    box-shadow: 0 10px 34px #7a4a1a38;
-    @media (prefers-reduced-transparency: reduce) { background: #fffdf9; }
+    --glass-edge: #ffffffd9;
   }
 
   .drawer :global(.ant-drawer-content) { background: #fffdf9; box-shadow: 0 -10px 50px #7a4a1a40; }

@@ -3,7 +3,7 @@ import styles from './ChangeLanguage.module.scss'
 import { useDispatch, useSelector } from 'react-redux'
 import { RootState } from 'app/store/store'
 import { useEffect, useId, useRef, useState } from 'react'
-import { Globe } from 'lucide-react'
+import { Check, Globe } from 'lucide-react'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
 export const ChangeLanguage = () => {
@@ -62,12 +62,12 @@ export const ChangeLanguage = () => {
       <ul id={listId} className={styles.langDropdown} hidden={!langOpen}>
         <li>
           <button lang="ru" aria-pressed={localLanguage === 'ru'} onClick={() => changeLanguage('ru')}>
-            Русский
+            Русский {localLanguage === 'ru' && <Check size={17} aria-hidden="true" />}
           </button>
         </li>
         <li>
           <button lang="az" aria-pressed={localLanguage === 'az'} onClick={() => changeLanguage('az')}>
-            Azərbaycan
+            Azərbaycan {localLanguage === 'az' && <Check size={17} aria-hidden="true" />}
           </button>
         </li>
       </ul>

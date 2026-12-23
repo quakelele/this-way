@@ -48,8 +48,12 @@ interface QuranPlayer {
   /** What was playing before a word or a name was tapped. */
   interrupted: { track: QuranTrack; repeat: boolean } | null
   chapterSequence: { chapterId: number; reciter: string } | null
+  /** The names of Allah are being played one after another. */
+  playingNames: boolean
   status: PlaybackStatus
   repeat: boolean
+  /** The surah starts again when it ends. */
+  repeatChapter: boolean
   speed: number
   volume: number
   /** Light up each word while the reciter says it. */
@@ -59,6 +63,7 @@ interface QuranPlayer {
   setMainPlayerElement: (element: HTMLElement | null) => void
   setExpanded: (open: boolean) => void
   setRepeat: (repeat: boolean) => void
+  setRepeatChapter: (repeat: boolean) => void
   setSpeed: (speed: number) => void
   setVolume: (volume: number) => void
   setHighlightWords: (highlight: boolean) => void
@@ -68,6 +73,9 @@ interface QuranPlayer {
   toggleTrack: (track: QuranTrack, loop?: boolean) => void
   playChapterFrom: (chapterId: number, reciter: string, verse?: number) => void
   playQueue: (tracks: QuranTrack[], repeat?: boolean) => void
+  playNames: (names: QuranTrack[]) => void
+  /** The name that sounds now is the last one. */
+  stopNames: () => void
   toggle: () => void
   step: (direction: -1 | 1) => void
 }
@@ -85,6 +93,16 @@ export function useWordAudio() {
       }
     },
   }
+}
+
+/** The surah in the player, however it was started, even while a single word is being played over it. */
+export function useSurahInPlayer() {
+  const { current, interrupted, chapterSequence, status } = useQuranPlayer()
+  const track = [current, interrupted?.track].find(item =>
+    item?.kind === 'surah' || (item?.kind === 'ayah' && chapterSequence !== null))
+  if (track?.kind !== 'surah' && track?.kind !== 'ayah') return undefined
+  const [chapterId, verse] = track.kind === 'ayah' ? track.verseKey.split(':').map(Number) : [track.chapterId]
+  return { track, chapterId, verse, status: track === current ? status : 'paused' as const }
 }
 
 export function useQuranPlayer() {

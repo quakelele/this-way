@@ -11,10 +11,7 @@
   transition: transform 0.25s ease-out, opacity 0.25s ease-out;
 
   @media (prefers-reduced-motion: reduce) { transition: none; }
-
-  &.withDrawer {
-    z-index: 60;
-  }
+  @media (max-width: 1023px) { display: none; }
 
   &.visible,
   &.hidden:has(:focus-visible) {

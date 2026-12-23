@@ -1,0 +1,39 @@
+.track {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.8rem;
+  min-width: 0;
+  color: var(--player-text);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+
+  strong { font-weight: 400; white-space: nowrap; }
+}
+
+.line {
+  flex: none;
+  display: flex;
+  // A long surah gets a longer line: it is harder to hit an ayah there.
+  width: clamp(7rem, calc(var(--count) * 0.2rem), 11rem);
+  max-width: 100%;
+  gap: 3px;
+  align-items: center;
+  // Thin to look at, but easy to press.
+  height: 32px;
+  border-radius: 0.35rem;
+  cursor: pointer;
+  touch-action: none;
+
+  > i {
+    flex: 1;
+    height: 3px;
+    overflow: hidden;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--player-accent) 20%, transparent);
+    transition: height 150ms ease;
+    > i { display: block; height: 100%; border-radius: 2px; background: var(--player-accent); }
+  }
+  > i[data-now] { height: 3px; background: color-mix(in srgb, var(--player-accent) 38%, transparent); }
+  @media (hover: hover) { &:hover > i { height: 6px; } }
+}

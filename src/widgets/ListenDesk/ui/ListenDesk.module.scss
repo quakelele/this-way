@@ -1,0 +1,409 @@
+.page {
+  --player-accent: #ffa54f;
+  --player-accent-text: #241203;
+  --player-text: var(--reader-text);
+  --player-muted: var(--reader-muted);
+  --player-hover: var(--reader-hover);
+  --player-track: #ffffff2b;
+  --stage-light: #2a211b;
+  // The mini player shows up here only with a sound from another page, and it needs a place then.
+  --mini-h: 0px;
+  --left: 15rem;
+  --right: 14rem;
+  display: grid;
+  grid-template-columns: var(--left) minmax(0, 1fr) var(--right);
+  height: calc(100dvh - #{$header-h} - var(--mini-h));
+  min-height: 27rem;
+  color: var(--reader-text);
+  font-family: $russian-description;
+
+  :global(body:has([data-quran-player][data-visible='true'])) & { --mini-h: 38px; }
+
+  @media (max-width: 1023px) {
+    --left: 14rem;
+    --right: 0rem;
+    grid-template-columns: var(--left) minmax(0, 1fr);
+    height: calc(100dvh - var(--tab-bar-h, 0px) - var(--mini-h));
+  }
+}
+
+.surahs, .queue { min-height: 0; background: var(--reader-surface); }
+// The ornament of the player goes on under them and is seen when they are away.
+.surahs, .queue { position: relative; z-index: 1; }
+
+.surahs {
+  display: flex;
+  flex-direction: column;
+  border-inline-end: 1px solid var(--reader-border);
+  > :last-child { flex: 1; }
+}
+
+.sides {
+  display: none;
+
+  button {
+    flex: 1;
+    min-height: 38px;
+    border-radius: 0.55rem;
+    color: var(--reader-muted);
+    font-size: 0.875rem;
+    &[aria-pressed='true'] { background: var(--reader-hover); color: var(--reader-accent); font-weight: 700; }
+  }
+}
+
+// Takes the place of the number of ayahs under a mouse. A finger has no hover, so there it is always seen.
+.add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 0.5rem;
+  color: var(--reader-accent);
+
+  &:disabled { opacity: 0.7; cursor: default; }
+
+  @media (hover: hover) {
+    position: absolute;
+    inset-inline-end: 0.2rem;
+    opacity: 0;
+    &:hover:not(:disabled) { background: var(--reader-hover); }
+    li:hover > &, &:focus-visible, &:disabled { opacity: 1; }
+  }
+}
+
+.surahs li {
+  position: relative;
+  @media (hover: hover) {
+    &:is(:hover, :has(button:disabled), :has(.add:focus-visible)):has(.add) > :first-child > :last-child { visibility: hidden; }
+  }
+}
+
+.player {
+  --inner: 51rem;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: 1.15rem clamp(1rem, 3.4vw, 2.4rem) 1.5rem;
+
+  // What is left while the mouse stands still moves to the middle of the screen.
+  > :not(.stage), .stage i:first-child { transition: opacity 180ms ease-out, translate 700ms ease; }
+  &[data-idle] {
+    > :not(.stage), .stage i:first-child { translate: calc((var(--right) - var(--left)) / 2); transition-duration: 700ms; }
+    > [role='slider'] { opacity: 0.5; }
+  }
+
+  > [role='slider'], > [data-idle-hide]:not(.head) { flex: none; width: 100%; max-width: var(--inner); margin-inline: auto; }
+}
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+.title {
+  flex: 1 1 11rem;
+  min-width: 0;
+
+  h1 { margin: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.25; }
+  p { margin: 0; color: var(--reader-muted); font-size: 0.82rem; }
+  p[role='alert'] { color: var(--reader-accent); font-weight: 600; }
+}
+
+.reciter {
+  // The name of the reciter speaks for itself.
+  label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :global(.ant-select) { height: 40px; }
+}
+
+.read {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  color: var(--reader-accent);
+  font-size: 0.875rem;
+  &:hover { color: var(--reader-accent); text-decoration: underline; }
+}
+
+.fullscreen {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-inline: -0.6rem;
+  border-radius: 0.6rem;
+  color: var(--reader-accent);
+  @media (hover: hover) { &:hover { background: var(--reader-hover); } }
+}
+
+.ayah {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  margin: 0.5rem 0;
+  overflow-y: auto;
+  // A long ayah fades at the edges instead of being cut.
+  mask-image: linear-gradient(transparent, #000 1.5rem calc(100% - 1.5rem), transparent);
+  scrollbar-width: thin;
+  scrollbar-color: var(--reader-border) transparent;
+}
+
+.text, .pending { margin: auto; padding: 1.25rem 0.5rem; text-align: center; }
+
+.text {
+  max-width: 53rem;
+  @media (prefers-reduced-motion: no-preference) { animation: show 260ms ease-out; }
+}
+@keyframes show { from { opacity: 0; } }
+
+.arabic {
+  --size: clamp(2.1rem, 4.1vw, 3.5rem);
+  color: var(--reader-ayah);
+  font: 400 calc(var(--size) * var(--arabic-scale, 1))/1.85 $arabic-description;
+  overflow-wrap: anywhere;
+  .text[data-length='medium'] & { --size: clamp(1.9rem, 3.3vw, 2.75rem); }
+  .text[data-length='long'] & { --size: clamp(1.6rem, 2.5vw, 2.1rem); }
+}
+
+.realText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.glyphs {
+  line-height: 2;
+  user-select: none;
+
+  > span {
+    display: inline-block;
+    margin-inline: 0.05em;
+    border-radius: 0.2em;
+    transition: color 260ms ease, opacity 260ms ease;
+
+    &[data-word] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    &[data-state='next'] { opacity: 0.5; }
+    &[data-end] { color: var(--player-accent); }
+    &[data-state='now'] { color: var(--player-accent); }
+    @media (hover: hover) { &[data-word]:hover { color: var(--player-accent); opacity: 1; } }
+  }
+}
+
+.translation {
+  max-width: 36rem;
+  margin: 0.9rem auto 0;
+  color: var(--reader-muted);
+  font-size: calc(clamp(1.05rem, 1.4vw, 1.2rem) * var(--translation-scale, 1));
+  line-height: 1.65;
+  text-wrap: balance;
+}
+
+// Behind the ayah: an ornament at the edges, and in the middle a light that grows with the voice.
+.stage {
+  --level: 0;
+  // The middle of the player, counted from the edge of the screen.
+  --middle: calc(var(--left) + (100% - var(--left) - var(--right)) / 2);
+  position: absolute;
+  // The whole screen: the columns, the header and the tabs cover the rest of it.
+  inset: calc(-1 * #{$header-h}) calc(-1 * var(--right)) calc(-1 * var(--tab-bar-h, 0px)) calc(-1 * var(--left));
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+
+  i { position: absolute; inset: 0; }
+  i:first-child {
+    // Longer on the right, or its edge would be seen when it moves to the middle of the screen.
+    --middle: calc(var(--left) + (100% - 2 * var(--left) - var(--right)) / 2);
+    right: calc(-1 * var(--left));
+    background: radial-gradient(ellipse 32rem 42% at var(--middle) 46%, var(--stage-light), transparent);
+    opacity: calc(0.75 + 0.25 * var(--level));
+    transform: scale(calc(1 + 0.12 * var(--level)));
+    transform-origin: var(--middle) 46%;
+  }
+  i:last-child {
+    background: var(--player-accent);
+    opacity: calc(0.17 + 0.1 * var(--level));
+    mask:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 112 112'%3E%3Cg fill='none' stroke='%23000'%3E%3Cpath d='M56 30L63.6 37.6H74.4V48.4L82 56L74.4 63.6V74.4H63.6L56 82L48.4 74.4H37.6V63.6L30 56L37.6 48.4V37.6H48.4ZM56 0V30M56 82V112M0 56H30M82 56H112'/%3E%3Cpath d='M0 -13L13 0L0 13L-13 0ZM112 -13L125 0L112 13L99 0ZM0 99L13 112L0 125L-13 112ZM112 99L125 112L112 125L99 112Z'/%3E%3C/g%3E%3C/svg%3E") var(--middle) 46% / 112px,
+      radial-gradient(ellipse 44rem 62% at var(--middle) 46%, transparent 45%, #000 100%);
+    mask-composite: intersect;
+  }
+}
+
+.pending { margin: auto; padding: 0.25rem 0.5rem; text-align: center; }
+
+.pending {
+  color: var(--reader-muted);
+  // Most ayahs come faster than this text could be read.
+  &:not([data-error]) { animation: show 300ms 500ms ease-out backwards; }
+  button { display: block; min-height: 44px; margin: 0 auto; color: var(--reader-accent); font-weight: 600; text-decoration: underline; }
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+
+  // Between two columns: the big buttons have a row of their own.
+  @container (max-width: 42rem) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    .transport { grid-row: 1; grid-column: 1 / -1; justify-content: center; }
+  }
+}
+
+.modes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  min-width: 0;
+
+  select {
+    flex: none;
+    width: 3rem;
+    height: 40px;
+    border-radius: 0.6rem;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font-size: 0.85rem;
+    text-align-last: center;
+    cursor: pointer;
+    @media (hover: hover) { &:hover { background: var(--reader-hover); } }
+  }
+  option { background: var(--reader-surface); color: var(--reader-text); }
+}
+
+.repeat {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 0.6rem;
+  color: var(--reader-muted);
+
+  &[data-on] { color: var(--reader-accent); }
+  &:disabled { opacity: 0.55; cursor: default; }
+  @media (hover: hover) { &:hover:not(:disabled) { background: var(--reader-hover); } }
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: transform 100ms ease-out;
+    &:active:not(:disabled) { transform: scale(0.94); }
+    &:disabled { opacity: 0.35; cursor: default; }
+    @media (hover: hover) { &:hover:not(:disabled, .play) { background: var(--reader-hover); } }
+  }
+
+  .play {
+    width: 68px;
+    height: 68px;
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--player-accent) 28%, transparent);
+    background: var(--player-accent);
+    color: var(--player-accent-text);
+    &:disabled { opacity: 0.75; }
+  }
+}
+
+.queue {
+  overflow-y: auto;
+  padding: 0.9rem 0.5rem 1rem;
+  border-inline-start: 1px solid var(--reader-border);
+  scrollbar-width: thin;
+  scrollbar-color: var(--reader-border) transparent;
+
+  strong { display: block; font-size: 0.875rem; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  small { display: block; color: var(--reader-muted); font-size: 0.75rem; line-height: 1.4; }
+
+  ul { margin: 0; }
+  li { display: flex; align-items: center; border-bottom: 1px solid var(--reader-border); }
+  li > :first-child {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0.35rem 0.6rem;
+    border-radius: 0.5rem;
+    text-align: start;
+    @media (hover: hover) { &:hover strong { color: var(--reader-accent); } }
+  }
+}
+
+.queueHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  margin-bottom: 0.6rem;
+  padding: 0 0.4rem;
+
+  h2 { margin: 0; font-size: 1rem; font-weight: 700; }
+  button { min-height: 32px; padding: 0 0.3rem; color: var(--reader-accent); font-size: 0.8rem; }
+  button:hover { text-decoration: underline; }
+}
+
+.now {
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--reader-active-border);
+  border-radius: 0.7rem;
+  background: var(--reader-hover);
+  small { color: var(--reader-accent); }
+  strong { font-weight: 700; }
+}
+
+.remove {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 44px;
+  border-radius: 0.5rem;
+  color: var(--reader-muted);
+  @media (hover: hover) { &:hover { color: var(--reader-accent); background: var(--reader-hover); } }
+}
+
+.empty {
+  margin: 0;
+  padding: 0.75rem 0.6rem;
+  color: var(--reader-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  svg { display: inline; vertical-align: -0.2em; color: var(--reader-accent); }
+}
+
+@media (max-width: 1023px) {
+  .sides { display: flex; gap: 0.25rem; margin: 0.6rem 0.6rem 0; }
+
+  .surahs input { text-overflow: ellipsis; }
+  .surahs, .queue { grid-column: 1; grid-row: 1; }
+  .player { grid-column: 2; grid-row: 1; }
+  // Under the two buttons, over the list of surahs.
+  .queue { margin-top: calc(0.6rem + 38px); border: 0; border-inline-end: 1px solid var(--reader-border); }
+  .queue[data-side='surahs'] { display: none; }
+  .queueHead h2 { visibility: hidden; }
+  .surahs[data-side='queue'] > :last-child { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spin { animation: spin 0.85s linear infinite; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@include light-theme {
+  .page { --player-accent: #a84c08; --player-accent-text: #fff; --player-track: #7a4a1a2b; --stage-light: #fffefa; }
+}

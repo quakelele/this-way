@@ -1,0 +1,64 @@
+.bar {
+  --search-page: #101215;
+  --search-surface: #181b20;
+  --search-border: #393332;
+  --search-text: #f4eeea;
+  --search-muted: #c6bdb5;
+  position: relative;
+  padding: 0.5rem 0;
+
+  @media (max-width: 1023px) {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+
+    // Hides what scrolls under the search, from edge to edge.
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: var(--search-page);
+      box-shadow: 0 0 0 100vmax var(--search-page);
+      clip-path: inset(0 -100vmax);
+    }
+
+    // At the top of the page there is nothing to hide yet, and the page has a gradient there.
+    @supports (animation-timeline: scroll()) {
+      &::before {
+        animation: cover linear both;
+        animation-timeline: scroll(root);
+        animation-range: 40px 160px;
+      }
+    }
+  }
+}
+
+@keyframes cover { from { opacity: 0; } }
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--search-border);
+  border-radius: 0.85rem;
+  background: var(--search-surface);
+  color: var(--search-muted);
+
+  svg { flex: none; }
+  input { min-width: 0; width: 100%; min-height: 46px; color: var(--search-text); font-size: 1rem; }
+  input::placeholder { color: var(--search-muted); opacity: 1; }
+  &:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  input:focus-visible { outline: none; }
+}
+
+@include light-theme {
+  .bar {
+    --search-page: #faf5ec;
+    --search-surface: #fffdf9;
+    --search-border: #eadcc8;
+    --search-text: #2b241d;
+    --search-muted: #65584b;
+  }
+}

@@ -1,0 +1,95 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  height: 100%;
+  color: var(--reader-text);
+  font-family: $russian-description;
+}
+
+.search {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.75rem 0.6rem 0.5rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--reader-border);
+  border-radius: 0.7rem;
+  background: var(--reader-surface);
+  color: var(--reader-muted);
+
+  svg { flex: none; }
+  input { min-width: 0; width: 100%; min-height: 38px; color: var(--reader-text); font-size: 0.875rem; }
+  input::placeholder { color: var(--reader-muted); opacity: 1; }
+  &:focus-within { outline: 2px solid var(--focus-ring); outline-offset: 1px; }
+  input:focus-visible { outline: none; }
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0 0.4rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--reader-border) transparent;
+
+  li {
+    display: flex;
+    align-items: center;
+    border-radius: 0.6rem;
+
+    @media (hover: hover) {
+      &:hover { background: color-mix(in srgb, var(--reader-hover) 45%, transparent); }
+    }
+
+    &[data-current] {
+      background: var(--reader-hover);
+      .row { color: var(--reader-accent); font-weight: 700; }
+      .number { color: inherit; }
+      .end { color: inherit; }
+    }
+  }
+}
+
+.row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 1.55rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 40px;
+  padding: 0.3rem 0.7rem 0.3rem 0.4rem;
+  border-radius: inherit;
+  color: var(--reader-text);
+  font-size: 0.875rem;
+  line-height: 1.25;
+  text-align: start;
+
+  &:hover { color: var(--reader-text); }
+  &:focus-visible { outline-offset: -2px; }
+}
+
+.number { color: var(--reader-muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; text-align: end; }
+.name { overflow-wrap: break-word; }
+.end {
+  color: var(--reader-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+
+  [lang='ar'] { color: var(--reader-text); font: 500 1.05rem/1.3 $arabic-description; }
+  li[data-current] & [lang='ar'] { color: inherit; }
+}
+
+.status {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  color: var(--reader-muted);
+
+  button { min-height: 44px; color: var(--reader-accent); font-weight: 600; text-decoration: underline; }
+}

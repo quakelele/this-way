@@ -5,8 +5,8 @@ import { useTranslation } from 'shared/hooks/useTranslation'
 import { useQuranPlayer } from '../model/playerContext'
 import styles from './QuranPlayer.module.scss'
 
-/** Small and grey on purpose: it is set once, and must not look like the timeline. */
-export const PlayerVolume = () => {
+/** Small and grey on purpose: it is set once, and must not look like the timeline. `accent`: there is no timeline beside it. */
+export const PlayerVolume = ({ accent = false }: { accent?: boolean }) => {
   const { t } = useTranslation()
   const { volume, setVolume } = useQuranPlayer()
   const beforeMute = useRef(1)
@@ -19,7 +19,7 @@ export const PlayerVolume = () => {
   }
 
   return (
-    <div className={styles.volume}>
+    <div className={styles.volume} data-accent={accent || undefined}>
       <button type="button" className={styles.icon} aria-label={label} title={label} onClick={toggleMute}>
         <Icon size={19} aria-hidden="true" />
       </button>

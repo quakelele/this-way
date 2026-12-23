@@ -5,8 +5,24 @@
   padding: $header-h 0.5rem calc(8rem + env(safe-area-inset-bottom));
 
   @media (max-width: 1023px) {
-    padding-bottom: calc(8rem + var(--reader-toolbar-h, 0px) + env(safe-area-inset-bottom));
+    padding-top: calc(0.5rem + env(safe-area-inset-top));
+    padding-bottom: calc(8rem + var(--reader-toolbar-h, 0px) + var(--tab-bar-h, 0px));
+
+    &:has([data-tab-bar]) { --tab-bar-h: calc(62px + env(safe-area-inset-bottom)); }
   }
+
+  // The column of surahs beside the text on a computer.
+  @media (min-width: 1024px) {
+    &:has([data-surah-side]) { --side-w: 15rem; padding-left: calc(15rem + 0.5rem); }
+    // And the tafsir on the other side of it.
+    &:has([data-tafsir-side]) { --tafsir-w: clamp(18rem, 26vw, 25rem); padding-right: calc(var(--tafsir-w) + 0.5rem); }
+  }
+  &:has([data-listen-page]) {
+    padding: $header-h 0 0;
+    @media (max-width: 1023px) { padding: env(safe-area-inset-top) 0 0; }
+  }
+
+  --tab-active-bg: #3a2a1f;
 
   // A line between the dark bars and the dark page. The light bars have enough of a shadow.
   --site-header-line: #ffffff1f;
@@ -14,6 +30,7 @@
   --names-text: #f5f1ec;
   --names-muted: #c6bdb5;
   --names-accent: #ffb167;
+  --names-badge-text: #241203;
   --names-arabic: #ffe7cd;
   --names-line: #aa96805f;
   --names-border: #3b3230;
@@ -24,7 +41,7 @@
   --names-glow: 0 0 26px #ff943340;
   --names-bookmark-hover: #ffb16726;
 
-  &:has([data-home-page], [data-search-page]) {
+  &:has([data-search-page]) {
     --site-header-bg: #1f2329;
     --site-header-text: #f3f1ee;
     --site-header-active-bg: #2c211b;
@@ -76,8 +93,13 @@
     --tajweed-blue: #78b8ff;
     --tajweed-purple: #cba0ff;
     --tajweed-brown: #eab191;
+    --reader-page: #101215;
     background: radial-gradient(ellipse at 50% 0, #261c18 0%, #101215 66%);
   }
+
+  @media (min-width: 768px) { &:has([data-listen-page]) { background: var(--reader-page); } }
+  &:has([data-flat-page]) { background: var(--reader-page); }
+  @media (min-width: 1024px) { &:has([data-surah-side]) { background: var(--reader-page); } }
 }
 
 .patternTopLeft {
@@ -109,8 +131,9 @@
 }
 
 @include light-theme {
-  .app, .app:has([data-home-page], [data-search-page], [data-prayer-page], [data-names-page], [data-reading-page]) {
+  .app, .app:has([data-search-page], [data-prayer-page], [data-names-page], [data-reading-page]) {
     --site-header-bg: #fffdf9;
+    --tab-active-bg: #fcebd6;
     --site-header-line: transparent;
     --site-header-text: #3a3027;
     --site-header-active-bg: #fcebd6;
@@ -120,6 +143,7 @@
     --names-text: #2b241d;
     --names-muted: #6b5d50;
     --names-accent: #a84c08;
+    --names-badge-text: #fff;
     --names-arabic: #7a3606;
     --names-line: #b98f6680;
     --names-border: #eadcc8;
@@ -133,6 +157,7 @@
   }
 
   .app:has([data-reading-page]) {
+    --reader-page: #faf5ec;
     --reader-surface: #fffdf9;
     --reader-panel: #fffaf1;
     --reader-raised: #fbeedc;
@@ -150,4 +175,8 @@
     --tajweed-purple: #7b1fa2;
     --tajweed-brown: #795548;
   }
+
+  @media (min-width: 768px) { .app:has([data-listen-page]) { background: var(--reader-page); } }
+  .app:has([data-flat-page]) { background: var(--reader-page); }
+  @media (min-width: 1024px) { .app:has([data-surah-side]) { background: var(--reader-page); } }
 }

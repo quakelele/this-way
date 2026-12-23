@@ -44,6 +44,18 @@
   }
 }
 
+.coffee .qr {
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  border: 0;
+  &:hover { background: none; }
+
+  // Always black on white: many cameras do not read a light code on a dark ground.
+  svg { width: min(12.5rem, 60vw, 32dvh); border-radius: 0.75rem; background: #fff; }
+  path { fill: #000; }
+}
+
 .card {
   display: grid;
   gap: 0.2rem;

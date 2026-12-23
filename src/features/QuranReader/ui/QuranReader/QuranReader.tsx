@@ -4,11 +4,13 @@ import { Pause, Play } from 'lucide-react'
 import { useDispatch, useSelector } from 'react-redux'
 import { setLanguage } from 'app/store/slice/languageSlice'
 import type { RootState } from 'app/store/store'
+import { useMediaQuery } from 'shared/hooks/useMediaQuery'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useStoredState } from 'shared/hooks/useStoredState'
 import { DEFAULT_RECITER, READER_RECITER_KEY, useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
 import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
+import { SurahPanel } from 'features/SurahList/ui/SurahPanel/SurahPanel'
 import { ROUTE } from 'shared/lib/constants'
 import { Mushaf } from 'entities/Mushaf/ui/Mushaf/Mushaf'
 import { useLazyGetVerseQuery } from '../../api/quranApi'
@@ -146,7 +148,7 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
           <Mushaf chapterId={chapterId} chapters={catalog?.chapters} playingWord={playingWord}
           page={mushafPage} onPageLoaded={onMushafPageLoaded}
           onPageChange={onPageChange} recitedVerse={recited}
-          targetVerse={targetVerse} onPlayWord={playWord} />
+          targetVerse={targetVerse} onPlayWord={playWord} onPartsClick={() => setPanel('jump')} />
         </>
       ) : (
         <ReaderContent
@@ -167,6 +169,9 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
 export const QuranReader = () => {
   const { id = '' } = useParams()
   const { hash } = useLocation()
+  const [params] = useSearchParams()
+  const showMushaf = params.get('view') === 'mushaf'
+  const isWide = useMediaQuery('(min-width: 1024px)')
   const { t } = useTranslation()
   const chapterId = /^\d+$/.test(id) ? Number(id) : NaN
   const valid = chapterId >= 1 && chapterId <= surahOptions.length
@@ -182,5 +187,16 @@ export const QuranReader = () => {
     )
   }
 
-  return <ChapterReader key={`${chapterId}:${targetVerse ?? ''}`} chapterId={chapterId} targetVerse={targetVerse} />
+  return (
+    <>
+      {isWide && (
+        <nav className={styles.side} aria-label={t('Все суры')} data-surah-side>
+          <SurahPanel searchLabel={t('Найти суру')} current={chapterId}
+            hrefFor={chapter => showMushaf ? mushafPath(chapter) : `/${chapter}`}
+            renderEnd={surah => <span lang="ar" dir="rtl">{surah.name_arabic}</span>} />
+        </nav>
+      )}
+      <ChapterReader key={`${chapterId}:${targetVerse ?? ''}`} chapterId={chapterId} targetVerse={targetVerse} />
+    </>
+  )
 }

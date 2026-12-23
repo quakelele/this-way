@@ -47,14 +47,10 @@ export const quranApi = createApi({
     getVerse: build.query<{ verse: Verses }, { verseKey: string; translation: number }>({
       query: ({ verseKey, translation }) => ({
         url: `verses/by_key/${verseKey}`,
-        params: { translations: translation, fields: 'text_uthmani', words: true, word_fields: WORD_FIELDS },
+        params: { translations: translation, fields: 'text_uthmani', words: true, word_fields: `${WORD_FIELDS},code_v2` },
       }),
       transformResponse: ({ verse }: { verse: Verses }) => ({ verse: prepareVerse(verse) }),
     }),
-    getChapterAudio: build.query<{ audio_file: { audio_url: string } }, { chapterId: number; reciterId: number }>({
-      query: ({ chapterId, reciterId }) => `chapter_recitations/${reciterId}/${chapterId}`,
-    }),
-    
     getAya: build.infiniteQuery<
       GetAyaResponse,
       {
@@ -124,7 +120,6 @@ export const {
   useLazyGetRecitationQuery,
   useGetVerseQuery,
   useLazyGetVerseQuery,
-  useLazyGetChapterAudioQuery,
   useGetAyaInfiniteQuery,
   useGetTafsirQuery,
   useGetTransliterationQuery,

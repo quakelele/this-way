@@ -87,7 +87,7 @@ export const surahs: Record<string, { arabic: string; russian: string; azerbaija
     86: { arabic: "الطارق", russian: "Ночной путник", azerbaijani: "Tariq" },
     87: { arabic: "الأعلى", russian: "Всевышний", azerbaijani: "A'la" },
     88: { arabic: "الغاشية", russian: "Обрушивающаяся", azerbaijani: "Ğaşiya" },
-    89: { arabic: "الفجر", russian: "Рассвет", azerbaijani: "Fəcr" },
+    89: { arabic: "الفجر", russian: "Заря", azerbaijani: "Fəcr" },
     90: { arabic: "البلد", russian: "Город", azerbaijani: "Bələd" },
     91: { arabic: "الشمس", russian: "Солнце", azerbaijani: "Şəms" },
     92: { arabic: "الليل", russian: "Ночь", azerbaijani: "Layl" },

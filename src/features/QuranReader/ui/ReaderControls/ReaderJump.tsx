@@ -6,7 +6,13 @@ import type { RootState } from 'app/store/store'
 import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { surahOptions } from '../../constants/surahs'
+import { HIZB_STARTS, JUZ_STARTS } from '../../lib/hizbStarts'
 import styles from './ReaderControls.module.scss'
+
+const PARTS = [
+  { label: 'Джуз', starts: JUZ_STARTS },
+  { label: 'Хизб', starts: HIZB_STARTS },
+]
 
 interface ReaderJumpProps {
   chapterId: number
@@ -25,16 +31,25 @@ export const ReaderJump = ({ chapterId, showMushaf, onJump, onPageJump }: Reader
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle')
   const verseCount = currentData?.chapters.find(item => item.id === chapter)?.verses_count ?? 286
 
-  const submitVerse = async (event: FormEvent) => {
-    event.preventDefault()
+  const jump = async (toChapter: number, toVerse: number) => {
     setStatus('loading')
+    setStatus(await onJump(toChapter, toVerse) ? 'idle' : 'error')
+  }
+
+  const submitVerse = (event: FormEvent) => {
+    event.preventDefault()
     // The input is clamped on blur, so Enter can still bring a larger number.
-    setStatus(await onJump(chapter, Math.min(verse ?? 1, verseCount)) ? 'idle' : 'error')
+    void jump(chapter, Math.min(verse ?? 1, verseCount))
+  }
+
+  const jumpToPart = (start: string) => {
+    const [toChapter, toVerse] = start.split(':').map(Number)
+    void jump(toChapter, toVerse)
   }
 
   return (
     <div className={styles.form}>
-      <form className={styles.jump} onSubmit={event => void submitVerse(event)}>
+      <form className={styles.jump} onSubmit={submitVerse}>
         <div className={styles.field}>
           <label htmlFor="jump-surah">{t('Сура')}</label>
           <Select id="jump-surah" size="large" value={chapter} showSearch optionFilterProp="label"
@@ -61,6 +76,22 @@ export const ReaderJump = ({ chapterId, showMushaf, onJump, onPageJump }: Reader
           </div>
           <button type="submit" className={styles.submit} disabled={!page}>{t('Перейти')}</button>
         </form>
+      )}
+      {showMushaf && (
+        <div className={styles.parts}>
+          {PARTS.map(({ label, starts }) => (
+            <div key={label} className={styles.field}>
+              <label htmlFor={`jump-${label}`}>{t(label)}</label>
+              {/* Opens at once: there is nothing else to fill in. */}
+              <Select id={`jump-${label}`} size="large" showSearch optionFilterProp="label" popupMatchSelectWidth={false}
+                value={null} placeholder={`1–${starts.length}`} disabled={status === 'loading'} onChange={jumpToPart}
+                options={starts.map((start, index) => ({
+                  value: start,
+                  label: `${index + 1}. ${t(surahOptions[Number(start.split(':')[0]) - 1].label.russian)}, ${start}`,
+                }))} />
+            </div>
+          ))}
+        </div>
       )}
     </div>
   )

@@ -7,6 +7,9 @@ const AYAH_COUNTS = [
   11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6,
 ]
 
+/** How many ayahs a surah has. */
+export const ayahCount = (chapterId: number) => AYAH_COUNTS[chapterId - 1]
+
 /** Number of an ayah in the whole Quran, from 1 to 6236. */
 export const ayahNumber = (verseKey: string) => {
   const [chapter, verse] = verseKey.split(':').map(Number)

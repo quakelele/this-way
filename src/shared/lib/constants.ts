@@ -9,5 +9,6 @@ export const ROUTE = {
     READER: 'reader',
     PRAYER:'prayer',
     NAMES: 'names',
+    MORE: 'more',
 
 } as const

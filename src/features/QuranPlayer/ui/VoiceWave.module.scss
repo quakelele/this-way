@@ -1,0 +1,19 @@
+.wave {
+  border-radius: 0.5rem;
+  cursor: pointer;
+  touch-action: none;
+  &[aria-disabled='true'] { cursor: default; }
+
+  // The canvas draws with its text colour.
+  canvas { display: block; width: 100%; height: clamp(2.75rem, 9dvh, 4rem); color: var(--player-accent); }
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  min-height: 1.2rem;
+  margin-top: 0.3rem;
+  color: var(--player-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}

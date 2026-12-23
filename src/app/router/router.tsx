@@ -2,7 +2,7 @@
 import App from "app/App";
 import { QuranReader } from "features";
 
-import {  BookmarkPage, HomePage, NamesPage, PrayerTimePage, SearchPage, SettingPage } from "pages";
+import {  BookmarkPage, ListenPage, MorePage, NamesPage, PrayerTimePage, SearchPage, SettingPage } from "pages";
 import { QuranReaderPage } from "pages/QuranReaderPage/QuranReaderPage";
 import { createBrowserRouter } from "react-router-dom";
 import { ROUTE } from "shared/lib/constants";
@@ -21,7 +21,7 @@ export const router = createBrowserRouter([
       },
       {
         path: ROUTE.LISTEN,
-        element: <HomePage />,
+        element: <ListenPage />,
       },
       {
         path: ROUTE.SEARCH,
@@ -50,6 +50,10 @@ export const router = createBrowserRouter([
       {
         path: ROUTE.NAMES,
         element: <NamesPage />,
+      },
+      {
+        path: ROUTE.MORE,
+        element: <MorePage />,
       },
 
     ],

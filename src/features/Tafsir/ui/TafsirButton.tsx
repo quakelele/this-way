@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BookOpen } from 'lucide-react'
+import { BookOpen, ChevronDown } from 'lucide-react'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { TafsirSheet } from './TafsirSheet'
 
@@ -20,6 +20,7 @@ export const TafsirButton = ({ className, ...tafsir }: TafsirButtonProps) => {
       <button type="button" className={className} aria-haspopup="dialog" aria-label={`${t('Тафсир')} · ${tafsir.verseKey}`}
         onClick={() => { setUsed(true); setOpen(true) }}>
         <BookOpen size={17} aria-hidden="true" /> {t('Тафсир')}
+        <ChevronDown size={15} aria-hidden="true" />
       </button>
       {used && <TafsirSheet {...tafsir} open={open} onClose={() => setOpen(false)} />}
     </>

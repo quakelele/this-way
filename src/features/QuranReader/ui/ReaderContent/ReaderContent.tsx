@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Check, ListPlus, Pause, Play } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import type { Language } from 'app/store/slice/languageSlice'
 import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useTranslation } from 'shared/hooks/useTranslation'
@@ -14,6 +14,8 @@ import { useIntersectionObserver } from '../../hooks/useIntersectionObserver'
 import { readingArea } from '../../lib/readingArea'
 import { optionsQuranReader } from '../../lib/optionsQuranReader'
 import { surahOptions } from '../../constants/surahs'
+import type { Verses } from '../../model/types'
+import { TranslationText } from '../TranslationText/TranslationText'
 import styles from './ReaderContent.module.scss'
 
 interface ReaderContentProps {
@@ -39,10 +41,7 @@ export const ReaderContent = ({
     player.current?.kind === 'ayah' && player.current.verseKey.startsWith(`${chapterId}:`)
     ? player.current.verseKey : undefined
   const sequenceMatchesReciter = player.chapterSequence?.reciter === reciter
-  const [readerStart] = useState(() => targetVerse ?? sequenceVerse)
-  const chapterTrack = { kind: 'surah', chapterId, reciter } as const
-  const chapterPlaying = Boolean(sequenceVerse && sequenceMatchesReciter && player.status === 'playing')
-  const chapterQueued = player.queue.some(track => trackId(track) === trackId(chapterTrack))
+  const [readerStart] = useState(() => targetVerse ?? (player.status === 'playing' ? sequenceVerse : undefined))
   const startPage = readerStart ? Math.max(1, Math.ceil(Number(readerStart.split(':')[1]) / AYAH_PAGE_SIZE)) : 1
   const translationLocale = optionsQuranReader.find(option => option.value === language.translationLanguage)?.localLanguage
   const {
@@ -70,17 +69,35 @@ export const ReaderContent = ({
   const lastVerseNumber = verses[verses.length - 1]?.verse_number
   const wentToTarget = useRef(false)
   const lastFollowed = useRef<string | undefined>(undefined)
+  const contentRef = useRef<HTMLElement>(null)
+  const stopKeeping = useRef<() => void>(undefined)
 
   useEffect(() => {
     if (!targetReady || wentToTarget.current) return
     wentToTarget.current = true
-    const timer = requestAnimationFrame(() => {
-      const ayah = document.getElementById(`ayah-${targetVerse}`)
-      ayah?.focus({ preventScroll: true })
+    const goToTarget = () => {
       holdBars()
-      ayah?.scrollIntoView({ block: 'start' })
+      document.getElementById(`ayah-${targetVerse}`)?.scrollIntoView({ block: 'start' })
+    }
+    // The transcription comes later and makes the ayahs above taller, so the ayah is kept
+    // in its place until the reader touches the page. Otherwise the place is lost.
+    const observer = new ResizeObserver(goToTarget)
+    const events = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    const stop = () => {
+      observer.disconnect()
+      events.forEach(name => window.removeEventListener(name, stop))
+    }
+    const timer = requestAnimationFrame(() => {
+      document.getElementById(`ayah-${targetVerse}`)?.focus({ preventScroll: true })
+      goToTarget()
+      if (contentRef.current) observer.observe(contentRef.current)
+      events.forEach(name => window.addEventListener(name, stop, { passive: true }))
     })
-    return () => cancelAnimationFrame(timer)
+    stopKeeping.current = stop
+    return () => {
+      cancelAnimationFrame(timer)
+      stop()
+    }
   }, [targetReady, targetVerse])
 
   useEffect(() => {
@@ -92,6 +109,7 @@ export const ReaderContent = ({
       const bounds = ayah?.getBoundingClientRect()
       const area = readingArea()
       if (bounds && (bounds.top < area.top || bounds.top > area.bottom - 65)) {
+        stopKeeping.current?.()
         holdBars()
         ayah?.scrollIntoView({ block: 'start' })
       }
@@ -125,21 +143,30 @@ export const ReaderContent = ({
     }
   }, [currentData, onAyahInView])
 
+  const onNeedMore = useCallback((number: number) => {
+    if (isFetching || isError) return
+    if (hasNextPage && lastVerseNumber && number > lastVerseNumber) void fetchNextPage()
+    if (hasPreviousPage && firstVerseNumber && number < firstVerseNumber) void fetchPreviousPage()
+  }, [isFetching, isError, hasNextPage, hasPreviousPage, firstVerseNumber, lastVerseNumber, fetchNextPage, fetchPreviousPage])
+
+  const toolsFor = (ayah: Verses) => {
+    const track: QuranTrack = { kind: 'ayah', verseKey: ayah.verse_key, reciter }
+    const selected = currentId === trackId(track)
+    return {
+      active: selected && player.status !== 'error',
+      playing: selected && player.status === 'playing',
+      loading: selected && player.status === 'loading',
+      bookmarked: favorites.includes(ayah.verse_key),
+      onPlay: () => {
+        if (selected && (player.status === 'playing' || sequenceMatchesReciter && sequenceVerse === ayah.verse_key)) player.toggle()
+        else player.playChapterFrom(chapterId, reciter, ayah.verse_number)
+      },
+      onBookmark: () => toggleFavorite(ayah.verse_key),
+    }
+  }
+
   return (
-    <section className={styles.content}>
-      <div className={styles.chapterActions}>
-        <button className={styles.link} onClick={() => {
-          if (sequenceVerse && sequenceMatchesReciter) player.toggle()
-          else player.playChapterFrom(chapterId, reciter)
-        }}>
-          {chapterPlaying ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-          {t(chapterPlaying ? 'Пауза' : 'Слушать суру целиком')}
-        </button>
-        <button className={styles.link} onClick={() => player.add(chapterTrack)} disabled={chapterQueued}>
-          {chapterQueued ? <Check size={16} aria-hidden="true" /> : <ListPlus size={16} aria-hidden="true" />}
-          {t(chapterQueued ? 'В очереди' : 'В очередь')}
-        </button>
-      </div>
+    <section className={styles.content} ref={contentRef}>
       {hasPreviousPage && (
         <div className={styles.status}>
           <button disabled={isFetching} className={styles.link} onClick={() => void fetchPreviousPage()}>
@@ -155,20 +182,20 @@ export const ReaderContent = ({
         </div>
       )}
 
-      {verses.map(ayah => {
-        const track: QuranTrack = { kind: 'ayah', verseKey: ayah.verse_key, reciter }
-        const selected = currentId === trackId(track)
+      {translationOnly && verses.length > 0 && (
+        <TranslationText chapterId={chapterId} verses={verses} locale={translationLocale}
+          activeVerse={verses.find(ayah => toolsFor(ayah).active)?.verse_key}
+          toolsFor={toolsFor} onNeedMore={onNeedMore} />
+      )}
+
+      {!translationOnly && verses.map(ayah => {
+        const { active, playing, loading, bookmarked, onPlay, onBookmark } = toolsFor(ayah)
         return (
           <AyahCardQuran key={ayah.id} {...ayah}
             translationLocale={translationLocale} playingWord={playingWord} onPlayWord={playWord}
-            showTranslation={showTranslation} showTranscription={showTranscription} translationOnly={translationOnly}
-            active={selected && player.status !== 'error'} playing={selected && player.status === 'playing'}
-            audioLoading={selected && player.status === 'loading'}
-            bookmarked={favorites.includes(ayah.verse_key)}
-            onPlay={() => {
-              if (selected && (player.status === 'playing' || sequenceMatchesReciter && sequenceVerse === ayah.verse_key)) player.toggle()
-              else player.playChapterFrom(chapterId, reciter, ayah.verse_number)
-            }} onBookmark={() => toggleFavorite(ayah.verse_key)} />
+            showTranslation={showTranslation} showTranscription={showTranscription}
+            active={active} playing={playing} audioLoading={loading}
+            bookmarked={bookmarked} onPlay={onPlay} onBookmark={onBookmark} />
         )
       })}
 

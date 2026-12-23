@@ -1,0 +1,91 @@
+.page {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  width: min(100%, 34rem);
+  margin: 0 auto;
+  padding: 0.75rem 0.25rem 1rem;
+  color: var(--reader-text);
+
+  h1 { margin: 0 0.25rem; font-size: 1.6rem; font-weight: 700; line-height: 1.3; }
+
+  @media (min-width: 1024px) { padding-top: 2rem; }
+}
+
+.group {
+  overflow: hidden;
+  border: 1px solid var(--reader-border);
+  border-radius: 1rem;
+  background: var(--reader-surface);
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.4rem 1rem;
+  color: var(--reader-text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: start;
+
+  // The colour is repeated because antd paints links blue on hover.
+  &:hover { background: var(--reader-hover); color: var(--reader-text); }
+  &:focus-visible { outline-offset: -3px; }
+
+  // Starts under the text, not under the icon.
+  & + &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 3.25rem;
+    height: 1px;
+    background: var(--reader-border);
+  }
+
+  svg, b { justify-self: center; color: var(--reader-accent); }
+  b { font-size: 0.95rem; font-weight: 700; }
+  small { color: var(--reader-muted); font-size: 0.9rem; font-weight: 400; }
+  .arrow { grid-column: 4; color: var(--reader-muted); }
+}
+
+.ayah {
+  margin-top: 0.75rem;
+  text-align: center;
+
+  blockquote { margin: 0; color: var(--reader-ayah); font: 400 1.6rem/1.7 $arabic-description; }
+  figcaption { color: var(--reader-muted); font-size: 0.85rem; }
+}
+
+.sheet {
+  :global(.ant-drawer-content-wrapper) { max-width: 34rem; margin-inline: auto; box-shadow: none; }
+  :global(.ant-drawer-content) { border-radius: 1.5rem 1.5rem 0 0; }
+}
+
+// The drawer is rendered outside the page, so it does not get the reader variables.
+.choices {
+  --choice-line: #ffffff17;
+  --choice-accent: #ffa54f;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 0.25rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+
+    & + button { border-top: 1px solid var(--choice-line); }
+    &[aria-pressed='true'] { color: var(--choice-accent); }
+  }
+}
+
+@include light-theme {
+  .choices { --choice-line: #7a4a1a21; --choice-accent: #a84c08; }
+}

@@ -48,6 +48,8 @@ export type VerseWord = {
   page_number: number
   char_type_name: string
   text_uthmani: string
+  /** The word as a glyph of the font of its mushaf page. Only a single ayah is asked for with it. */
+  code_v2?: string
 }
 export type Translations = {
   id: number

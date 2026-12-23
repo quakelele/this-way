@@ -26,6 +26,20 @@
   font-size: 0.8rem;
   line-height: 1.5;
 
+  align-items: center;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: 44px;
+    margin-inline-start: -0.5rem;
+    padding: 0 0.5rem;
+    border-radius: 0.5rem;
+    color: inherit;
+    &:hover { background: var(--reader-hover); color: var(--reader-accent); }
+  }
+
   strong { color: var(--reader-accent, #315b4b); font-weight: 600; }
 }
 

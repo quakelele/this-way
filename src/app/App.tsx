@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { ConfigProvider, Layout } from 'antd'
 import { Outlet, ScrollRestoration } from 'react-router-dom'
 import { Header } from 'widgets'
+import { Navigation } from 'features/Navigation/ui/Navigation/Navigation'
 import type { RootState } from './store/store'
 import { QuranPlayerProvider } from 'features/QuranPlayer/ui/QuranPlayerProvider'
 import { QuranPlayer } from 'features/QuranPlayer/ui/QuranPlayer'
@@ -28,6 +29,7 @@ const App = () => {
         <Layout className={styles.app}>
           <Header />
           <Outlet />
+          <Navigation />
           <QuranPlayer />
           <ScrollRestoration />
         </Layout>

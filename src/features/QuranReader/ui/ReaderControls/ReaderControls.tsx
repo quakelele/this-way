@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { ConfigProvider, Drawer } from 'antd'
-import { ArrowLeft, BookOpen, ChevronDown, Hash, Languages, List, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronDown, Languages, List, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
+import { surahMeta } from 'features/SurahList/lib/surahMeta'
 import { useStoredState } from 'shared/hooks/useStoredState'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
 import { useTranslation } from 'shared/hooks/useTranslation'
@@ -40,6 +42,9 @@ export const ReaderControls = ({
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20' })
   const [hintSeen, setHintSeen] = useStoredState('reader-hint-seen', false)
   const surah = surahOptions[chapterId - 1]?.label
+  const localLanguage = settings.language.localLanguage
+  const { currentData: catalog } = useGetSurahListByLanguageQuery({ localLanguage })
+  const info = catalog?.chapters[chapterId - 1]
   const titleWords = `${chapterId}. ${surah ? t(surah.russian) : ''}`.split(' ')
 
   const toolbar = useRef<HTMLDivElement>(null)
@@ -59,17 +64,18 @@ export const ReaderControls = ({
 
   return (
     <div className={styles.toolbar} ref={toolbar} data-reader-toolbar>
-      <Link className={styles.action} to={`/${ROUTE.READER}`} aria-label={t('Все суры')}>
+      <Link className={`${styles.action} ${styles.back}`} to={`/${ROUTE.READER}`} aria-label={t('Все суры')}>
         <ArrowLeft size={19} aria-hidden="true" />
         <span>{t('Все суры')}</span>
       </Link>
       <h1 className={styles.title}>
-        <button type="button" onClick={() => onPanelChange('jump')} aria-haspopup="dialog">
-          <strong>
+        <button type="button" onClick={() => onPanelChange('jump')} aria-haspopup="dialog" title={t('Перейти к аяту')}>
+          <strong data-long={titleWords.join(' ').length > 22 || undefined}>
             {titleWords.slice(0, -1).join(' ')}{' '}
             <span className={styles.titleEnd}>{titleWords[titleWords.length - 1]} <ChevronDown size={15} aria-hidden="true" /></span>
           </strong>
           {surah && <span lang="ar" dir="rtl">{surah.arabic}</span>}
+          {info && <small>{surahMeta(info, t)}</small>}
         </button>
       </h1>
       <div className={styles.navigation}>
@@ -80,13 +86,15 @@ export const ReaderControls = ({
             </button>
           ))}
         </div>
-        <button type="button" className={styles.jumpButton} aria-haspopup="dialog" aria-label={t('Перейти к аяту')}
-          title={t('Перейти к аяту')} onClick={() => onPanelChange('jump')}>
-          <Hash size={17} aria-hidden="true" /> {t('Аят')}
-        </button>
       </div>
       {/* The mushaf page has a fixed look, so none of the settings apply to it. */}
       <div className={styles.settings}>
+        {showMushaf && (
+          <div className={`${styles.action} ${styles.placeholder}`} aria-hidden="true">
+            <SlidersHorizontal size={19} />
+            <span>{t('Настройки')}</span>
+          </div>
+        )}
         {!showMushaf && (
           <button className={styles.action} data-hint={!hintSeen || undefined}
             onClick={() => { setHintSeen(true); onPanelChange('settings') }}

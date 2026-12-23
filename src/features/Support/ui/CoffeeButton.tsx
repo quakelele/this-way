@@ -1,15 +1,17 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { ConfigProvider, Drawer } from 'antd'
 import { Check, Coffee, Copy, Send } from 'lucide-react'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
 import { useCopy } from 'shared/hooks/useCopy'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import { CARD_QR_LINK, CARD_QR_PATH } from '../lib/cardQr'
 import styles from './CoffeeButton.module.scss'
 
 const CARD = '4169 7388 8780 8248'
 const TELEGRAM = 'https://t.me/Quakelele'
 
-export const CoffeeButton = ({ className }: { className?: string }) => {
+export const CoffeeButton = ({ className, children }: { className?: string; children?: ReactNode }) => {
   const { t } = useTranslation()
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20' })
   const [open, setOpen] = useState(false)
@@ -18,14 +20,19 @@ export const CoffeeButton = ({ className }: { className?: string }) => {
 
   return (
     <>
-      <button type="button" className={className} aria-label={title} title={title} aria-haspopup="dialog"
+      <button type="button" className={className} aria-label={children ? undefined : title} title={children ? undefined : title} aria-haspopup="dialog"
         onClick={() => setOpen(true)}>
-        <Coffee size={19} aria-hidden="true" />
+        {children ?? <Coffee size={19} aria-hidden="true" />}
       </button>
       <ConfigProvider theme={antdTheme}>
         <Drawer title={title} placement="bottom" height="auto" rootClassName={styles.sheet}
           open={open} onClose={() => setOpen(false)} destroyOnHidden>
           <div className={styles.coffee}>
+            {/* Nobody can scan the screen of the phone in their own hand, so the code is a link too. */}
+            <a className={styles.qr} href={CARD_QR_LINK} target="_blank" rel="noreferrer" aria-label={t('QR-код карты')}>
+              <svg viewBox="-3 -3 43 43" shapeRendering="crispEdges" aria-hidden="true"><path d={CARD_QR_PATH} /></svg>
+              <small>{t('QR-код карты')} · Birbank</small>
+            </a>
             <div className={styles.card}>
               <small>{t('Номер карты')}</small>
               <strong>{CARD}</strong>

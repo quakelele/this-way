@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import type { KeyboardEvent, MouseEvent } from 'react'
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react'
 import { useSpokenWord } from 'features/QuranPlayer/model/useSpokenWord'
 import { readingArea } from 'features/QuranReader/lib/readingArea'
 import type { VerseWord } from 'features/QuranReader/model/types'
@@ -15,9 +15,11 @@ interface AyahWordsProps {
   reciting: boolean
   playingWord: number | null
   onPlayWord: (word: VerseWord) => void
+  /** Comes after the last word. */
+  children?: ReactNode
 }
 
-export const AyahWords = ({ html, words, reciting, playingWord, onPlayWord }: AyahWordsProps) => {
+export const AyahWords = ({ html, words, reciting, playingWord, onPlayWord, children }: AyahWordsProps) => {
   const { t } = useTranslation()
   const spoken = useSpokenWord(reciting)
   const spokenElement = useRef<HTMLElement>(null)
@@ -72,6 +74,7 @@ export const AyahWords = ({ html, words, reciting, playingWord, onPlayWord }: Ay
         </span>
       ))}
       {end}
+      {children}
     </div>
   )
 }
