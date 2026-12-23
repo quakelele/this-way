@@ -17,7 +17,10 @@
   color: var(--reader-text);
   font-family: $russian-description;
 
-  :global(body:has([data-quran-player][data-visible='true'])) & { --mini-h: 38px; }
+  :global(body:has([data-quran-player][data-visible='true'])) & {
+    --mini-h: 38px;
+    @media (max-width: 1023px) { --mini-h: 50px; }
+  }
 
   @media (max-width: 1023px) {
     --left: 14rem;
@@ -118,9 +121,10 @@
 }
 
 .reciter {
+  min-width: 0;
   // The name of the reciter speaks for itself.
   label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  :global(.ant-select) { height: 40px; }
+  :global(.ant-select) { max-width: 100%; height: 40px; }
 }
 
 .read {

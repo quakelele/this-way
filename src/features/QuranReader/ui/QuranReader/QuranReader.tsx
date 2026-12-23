@@ -8,7 +8,8 @@ import { useMediaQuery } from 'shared/hooks/useMediaQuery'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useStoredState } from 'shared/hooks/useStoredState'
-import { DEFAULT_RECITER, READER_RECITER_KEY, useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
+import { spokenTranslation } from 'features/QuranReader/constants/reciters'
+import { useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
 import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
 import { SurahPanel } from 'features/SurahList/ui/SurahPanel/SurahPanel'
 import { ROUTE } from 'shared/lib/constants'
@@ -29,7 +30,6 @@ interface ChapterProps {
 }
 
 const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
-  const [reciter, setReciter] = useStoredState(READER_RECITER_KEY, DEFAULT_RECITER)
   const [showTranscription, setShowTranscription] = useStoredState('quran-show-transcription', false)
   const [translationOnly, setTranslationOnly] = useStoredState('quran-translation-only', false)
   const [params] = useSearchParams()
@@ -47,6 +47,14 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
   const recited = player.current?.kind === 'ayah' && player.status !== 'error' ? player.current.verseKey : undefined
   const recitingChapter = !!recited?.startsWith(`${chapterId}:`) && player.chapterSequence?.chapterId === chapterId
   const textSize = useTextSize()
+  // The translation is read aloud in the language of the site each time its view is opened.
+  // Another voice can be chosen there, but it is forgotten together with the view.
+  const { setViewReciter } = player
+  const spoken = translationOnly && !showMushaf ? spokenTranslation(language.localLanguage) : null
+  useEffect(() => {
+    setViewReciter(spoken)
+    return () => setViewReciter(null)
+  }, [spoken, setViewReciter])
   const [getVerse] = useLazyGetVerseQuery()
   const { currentData: catalog } = useGetSurahListByLanguageQuery({ localLanguage: language.localLanguage }, { skip: !showMushaf })
   const dispatch = useDispatch()
@@ -127,8 +135,8 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
         onJump={onJump}
         onPageJump={page => { setPanel(null); navigate(mushafPath(chapterId, page)) }}
         settings={{
-          textSize, language, showTranscription, translationOnly, reciter,
-          onReciterChange: setReciter,
+          textSize, language, showTranscription, translationOnly, reciter: player.voice,
+          onReciterChange: player.setReciter,
           onTranslationChange: value => dispatch(setLanguage({ translationLanguage: value })),
           onTajweedChange: value => dispatch(setLanguage({ isTajweedEnabled: value })),
           onShowTranslationChange: value => dispatch(setLanguage({ isVisibleTrans: value })),
@@ -139,7 +147,7 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
         <>
           <button type="button" className={styles.listen} disabled={player.status === 'loading'} onClick={() => {
             if (recitingChapter) player.toggle()
-            else player.playChapterFrom(chapterId, reciter, Number(position.current?.verseKey.split(':')[1] ?? 1))
+            else player.playChapterFrom(chapterId, Number(position.current?.verseKey.split(':')[1] ?? 1))
           }}>
             {recitingChapter && player.status === 'playing'
               ? <><Pause size={16} aria-hidden="true" /> {t('Пауза')}</>
@@ -153,7 +161,6 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
       ) : (
         <ReaderContent
           chapterId={chapterId}
-          reciter={reciter}
           targetVerse={targetVerse}
           showTranslation={!!language.isVisibleTrans}
           showTranscription={showTranscription}

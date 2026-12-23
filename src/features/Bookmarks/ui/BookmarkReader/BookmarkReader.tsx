@@ -9,7 +9,7 @@ import { allahNames } from 'entities/AllahNames/model/names'
 import { useNameBookmarks } from 'features/AllahNames/hooks/useNameBookmarks'
 import { NamesGrid } from 'features/AllahNames/ui/NamesGrid/NamesGrid'
 import { useFavorites } from 'features/Favorites/hooks/useFavorites'
-import { readReaderReciter, trackId, useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
+import { useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
 import type { QuranTrack } from 'features/QuranPlayer/model/playerContext'
 import { useGetVerseQuery } from 'features/QuranReader/api/quranApi'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
@@ -48,7 +48,7 @@ const BookmarkAyah = ({ track, study, translation, translationLocale, known, onK
   const [revealed, setRevealed] = useState(known)
   const [chapter] = verseKey.split(':')
   const surah = surahOptions[Number(chapter) - 1]
-  const active = player.current !== null && trackId(player.current) === trackId(track)
+  const active = player.current?.kind === 'ayah' && player.current.verseKey === verseKey
   const playing = active && player.status === 'playing'
   const loading = active && player.status === 'loading'
   const target = `/${chapter}#ayah-${verseKey}`
@@ -69,7 +69,7 @@ const BookmarkAyah = ({ track, study, translation, translationLocale, known, onK
       showTranslation showTranscription={false} translationLocale={translationLocale}
       playingWord={playingWord} onPlayWord={playWord}
       active={active} playing={playing} audioLoading={loading}
-      bookmarked onBookmark={onRemove} onPlay={() => player.toggleTrack(track)}
+      bookmarked onBookmark={onRemove} onPlay={() => playing ? player.toggle() : player.toggleTrack(track)}
       onReveal={study && !revealed ? () => setRevealed(true) : undefined}
       footer={study && revealed && (
         <div className={styles.check}>
@@ -152,7 +152,7 @@ export const BookmarkReader = () => {
   const isWide = useMediaQuery('(min-width: 1024px)')
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20', colorBgContainer: '#181b20', colorBorder: '#393332' })
   const [removed, setRemoved] = useState<Removed | null>(null)
-  const reciter = readReaderReciter()
+  const { reciter } = useQuranPlayer()
   const bookmarks = favorites.filter(key => /^\d+:\d+$/.test(key))
   const chapters = [...new Set(bookmarks.map(key => key.split(':')[0]))]
   const selectedChapter = chapters.includes(chapter) ? chapter : ''

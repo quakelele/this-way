@@ -152,7 +152,7 @@ export const ReaderSettings = ({
             <label htmlFor="reader-reciter">{t('Чтец')}</label>
             <Select id="reader-reciter" variant="borderless" size="large" popupMatchSelectWidth={false}
               placement="bottomRight" value={reciter} onChange={onReciterChange}
-              options={reciters.map(option => ({ ...option, label: t(option.label) }))} />
+              options={reciters.map(option => ({ value: option.value, label: t(option.label) }))} />
           </div>
           {!translationOnly && (
             <label className={styles.row}>

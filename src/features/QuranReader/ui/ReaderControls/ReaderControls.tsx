@@ -45,7 +45,7 @@ export const ReaderControls = ({
   const localLanguage = settings.language.localLanguage
   const { currentData: catalog } = useGetSurahListByLanguageQuery({ localLanguage })
   const info = catalog?.chapters[chapterId - 1]
-  const titleWords = `${chapterId}. ${surah ? t(surah.russian) : ''}`.split(' ')
+  const titleWords = (surah ? t(surah.russian) : '').split(' ')
 
   const toolbar = useRef<HTMLDivElement>(null)
 
@@ -70,8 +70,8 @@ export const ReaderControls = ({
       </Link>
       <h1 className={styles.title}>
         <button type="button" onClick={() => onPanelChange('jump')} aria-haspopup="dialog" title={t('Перейти к аяту')}>
-          <strong data-long={titleWords.join(' ').length > 22 || undefined}>
-            {titleWords.slice(0, -1).join(' ')}{' '}
+          <strong data-long={titleWords.join(' ').length > 18 || undefined}>
+            <span className={styles.number}>{chapterId}.</span> {titleWords.slice(0, -1).join(' ')}{' '}
             <span className={styles.titleEnd}>{titleWords[titleWords.length - 1]} <ChevronDown size={15} aria-hidden="true" /></span>
           </strong>
           {surah && <span lang="ar" dir="rtl">{surah.arabic}</span>}

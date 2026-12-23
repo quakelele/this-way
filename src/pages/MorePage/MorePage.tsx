@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { setLanguage, setLanguageFromHeader } from 'app/store/slice/languageSlice'
 import { toggleTheme } from 'app/store/slice/themeSlice'
 import type { RootState } from 'app/store/store'
-import { DEFAULT_RECITER, READER_RECITER_KEY } from 'features/QuranPlayer/model/playerContext'
+import { useQuranPlayer } from 'features/QuranPlayer/model/playerContext'
 import { useTextSize } from 'features/QuranReader/hooks/useTextSize'
 import { ReaderSettings } from 'features/QuranReader/ui/ReaderControls/ReaderSettings'
 import { CoffeeButton } from 'features/Support/ui/CoffeeButton'
@@ -26,7 +26,7 @@ export const MorePage = () => {
   const mode = useSelector((state: RootState) => state.theme.mode)
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20' })
   const [sheet, setSheet] = useState<'language' | 'theme' | 'settings' | null>(null)
-  const [reciter, setReciter] = useStoredState(READER_RECITER_KEY, DEFAULT_RECITER)
+  const { voice: reciter, setReciter } = useQuranPlayer()
   const [showTranscription, setShowTranscription] = useStoredState('quran-show-transcription', false)
   const textSize = useTextSize()
 

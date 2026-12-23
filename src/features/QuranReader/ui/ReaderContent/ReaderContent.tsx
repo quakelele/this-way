@@ -6,8 +6,7 @@ import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { ROUTE } from 'shared/lib/constants'
 import { useFavorites } from 'features/Favorites/hooks/useFavorites'
-import { trackId, useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
-import type { QuranTrack } from 'features/QuranPlayer/model/playerContext'
+import { useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
 import { AyahCardQuran } from 'entities/AyahCard/ui/AyahCardQuran/AyahCardQuran'
 import { AYAH_PAGE_SIZE, useGetAyaInfiniteQuery } from '../../api/quranApi'
 import { useIntersectionObserver } from '../../hooks/useIntersectionObserver'
@@ -20,7 +19,6 @@ import styles from './ReaderContent.module.scss'
 
 interface ReaderContentProps {
   chapterId: number
-  reciter: string
   targetVerse?: string
   showTranslation: boolean
   showTranscription: boolean
@@ -30,17 +28,16 @@ interface ReaderContentProps {
 }
 
 export const ReaderContent = ({
-  chapterId, reciter, targetVerse, showTranslation, showTranscription, translationOnly, language, onAyahInView,
+  chapterId, targetVerse, showTranslation, showTranscription, translationOnly, language, onAyahInView,
 }: ReaderContentProps) => {
   const { t } = useTranslation()
   const { favorites, toggleFavorite } = useFavorites()
   const player = useQuranPlayer()
   const { playingWord, playWord } = useWordAudio()
-  const currentId = player.current ? trackId(player.current) : null
+  const currentVerse = player.current?.kind === 'ayah' ? player.current.verseKey : null
   const sequenceVerse = player.chapterSequence?.chapterId === chapterId &&
     player.current?.kind === 'ayah' && player.current.verseKey.startsWith(`${chapterId}:`)
     ? player.current.verseKey : undefined
-  const sequenceMatchesReciter = player.chapterSequence?.reciter === reciter
   const [readerStart] = useState(() => targetVerse ?? (player.status === 'playing' ? sequenceVerse : undefined))
   const startPage = readerStart ? Math.max(1, Math.ceil(Number(readerStart.split(':')[1]) / AYAH_PAGE_SIZE)) : 1
   const translationLocale = optionsQuranReader.find(option => option.value === language.translationLanguage)?.localLanguage
@@ -150,16 +147,15 @@ export const ReaderContent = ({
   }, [isFetching, isError, hasNextPage, hasPreviousPage, firstVerseNumber, lastVerseNumber, fetchNextPage, fetchPreviousPage])
 
   const toolsFor = (ayah: Verses) => {
-    const track: QuranTrack = { kind: 'ayah', verseKey: ayah.verse_key, reciter }
-    const selected = currentId === trackId(track)
+    const selected = currentVerse === ayah.verse_key
     return {
       active: selected && player.status !== 'error',
       playing: selected && player.status === 'playing',
       loading: selected && player.status === 'loading',
       bookmarked: favorites.includes(ayah.verse_key),
       onPlay: () => {
-        if (selected && (player.status === 'playing' || sequenceMatchesReciter && sequenceVerse === ayah.verse_key)) player.toggle()
-        else player.playChapterFrom(chapterId, reciter, ayah.verse_number)
+        if (selected && (player.status === 'playing' || player.voice === player.reciter && sequenceVerse === ayah.verse_key)) player.toggle()
+        else player.playChapterFrom(chapterId, ayah.verse_number)
       },
       onBookmark: () => toggleFavorite(ayah.verse_key),
     }

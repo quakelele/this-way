@@ -14,6 +14,25 @@ export interface ListeningPosition {
 
 const STORAGE_KEY = 'quran-listening-position'
 
+const PLAYING_KEY = 'quran-was-playing'
+
+/** Kept for the tab only: a reload goes on with the sound, a new visit opens in silence. */
+export const saveWasPlaying = (playing: boolean) => {
+  try {
+    sessionStorage.setItem(PLAYING_KEY, String(playing))
+  } catch {
+    // The player then waits on a pause after a reload.
+  }
+}
+
+export const readWasPlaying = () => {
+  try {
+    return sessionStorage.getItem(PLAYING_KEY) === 'true'
+  } catch {
+    return false
+  }
+}
+
 /** The ayah that was playing last, to go on from it later. */
 export const saveListeningPosition = (position: ListeningPosition) => {
   try {

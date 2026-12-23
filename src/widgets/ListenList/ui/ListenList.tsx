@@ -75,7 +75,7 @@ export const ListenList = () => {
               <li key={surah.id}>
                 <button type="button" className={styles.row} data-current={current || undefined}
                   disabled={current && status === 'loading'}
-                  onClick={() => current ? toggle() : player.playChapterFrom(surah.id, reciter)}>
+                  onClick={() => current ? toggle() : player.playChapterFrom(surah.id)}>
                   <span className={styles.number}>{current && playing ? <PlayingBars /> : surah.id}</span>
                   <span className={styles.name}>
                     <strong>{t(surahOptions[surah.id - 1].label.russian)}</strong>

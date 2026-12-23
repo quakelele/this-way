@@ -39,6 +39,8 @@ export const loadVoice = (url: string) => {
 
 /** A likeness of the voice made of the time of the words, until the real one is known or instead of it. */
 export const voiceOfWords = (words: { start: number; end: number }[]): Voice => {
+  // Nothing is known about the voice: an even line.
+  if (!words.length) return new Float32Array(1)
   const end = Math.max(1000, ...words.map(word => word.end))
   const voice = new Float32Array(Math.ceil(end / 1000 * VOICE_RATE)).fill(0.08)
   words.forEach((word, number) => {

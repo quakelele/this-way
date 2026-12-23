@@ -22,6 +22,13 @@ const prepareVerse = (verse: Verses): Verses => ({
   ...withWordAudio(verse), page_number: verse.words[0]?.page_number ?? verse.page_number,
 })
 
+/** The mirror the API names for Al-Husary hangs, so the same recordings are taken elsewhere. */
+const recitationUrl = (url: string, verseKey: string) => {
+  if (url.includes('/Husary_64kbps/')) return `https://cdn.islamic.network/quran/audio/64/ar.husary/${ayahNumber(verseKey)}.mp3`
+  if (url.includes('/Husary_Muallim_128kbps/')) return `https://audio-cdn.tarteel.ai/quran/husaryMuallim/${url.split('/').pop()}`
+  return new URL(url, 'https://verses.quran.com/').href
+}
+
 export const quranApi = createApi({
   tagTypes: ['ay'],
   reducerPath: 'quranApi',
@@ -36,11 +43,9 @@ export const quranApi = createApi({
       transformResponse: ({ audio_files }: RecitationResponse) => Object.fromEntries(audio_files.map(file => [
         file.verse_key,
         {
-          // The mirror the API names for Al-Husary hangs, so the same recordings are taken elsewhere.
-          url: file.url.includes('/Husary_64kbps/')
-            ? `https://cdn.islamic.network/quran/audio/64/ar.husary/${ayahNumber(file.verse_key)}.mp3`
-            : new URL(file.url, 'https://verses.quran.com/').href,
-          words: (file.segments ?? []).map(([, position, start, end]) => ({ position, start, end })),
+          url: recitationUrl(file.url, file.verse_key),
+          // For some reciters the numbers come as strings.
+          words: (file.segments ?? []).map(segment => segment.map(Number)).map(([, position, start, end]) => ({ position, start, end })),
         },
       ])),
     }),

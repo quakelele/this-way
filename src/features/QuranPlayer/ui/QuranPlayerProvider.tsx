@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useLazyGetRecitationQuery } from 'features/QuranReader/api/quranApi'
-import { reciterId } from 'features/QuranReader/constants/reciters'
+import { reciterId, reciters, spokenAyahUrl } from 'features/QuranReader/constants/reciters'
 import { ayahCount } from 'features/QuranReader/lib/ayahNumber'
-import { isTransient, QuranPlayerContext, trackId } from '../model/playerContext'
+import {
+  DEFAULT_RECITER, isTransient, QuranPlayerContext, READER_RECITER_KEY, trackId, withReciter,
+} from '../model/playerContext'
 import type { PlaybackStatus, QuranTrack } from '../model/playerContext'
-import { closeListeningPosition, readListeningPosition, saveListeningPosition } from '../lib/listeningPosition'
+import {
+  closeListeningPosition, readListeningPosition, readWasPlaying, saveListeningPosition, saveWasPlaying,
+} from '../lib/listeningPosition'
 import { useStoredState } from 'shared/hooks/useStoredState'
 
 /** A surah is played ayah by ayah, so that the text can follow the sound. */
@@ -21,7 +25,7 @@ const readRestored = () => {
   const [chapterId, verse] = verseKey.split(':').map(Number)
   const tracks = chapterTracks(chapterId, reciter)
   return {
-    time, track: tracks[verse - 1], sequence: { chapterId, reciter },
+    time, playing: readWasPlaying(), track: tracks[verse - 1], sequence: { chapterId, reciter },
     queue: [...tracks, ...next.map((id): QuranTrack => ({ kind: 'surah', chapterId: id, reciter }))],
   }
 }
@@ -30,13 +34,16 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
   const audioRef = useRef<HTMLAudioElement>(null)
   const request = useRef({ version: 0 })
   const [restored] = useState(readRestored)
+  const [savedReciter, saveReciter] = useStoredState(READER_RECITER_KEY, DEFAULT_RECITER)
+  const [viewReciter, setViewReciter] = useState<string | null>(null)
+  const reciter = viewReciter ?? (reciters.some(item => item.value === savedReciter) ? savedReciter : DEFAULT_RECITER)
   const [queue, setQueue] = useState<QuranTrack[]>(restored?.queue ?? [])
   const [current, setCurrent] = useState<QuranTrack | null>(restored?.track ?? null)
   const [interrupted, setInterrupted] = useState<{ track: QuranTrack; repeat: boolean; time: number } | null>(null)
   const [chapterSequence, setChapterSequence] = useState<{ chapterId: number; reciter: string } | null>(restored?.sequence ?? null)
   const [names, setNames] = useState<QuranTrack[]>([])
   const stopNames = useCallback(() => setNames([]), [])
-  const [status, setStatus] = useState<PlaybackStatus>(restored ? 'paused' : 'idle')
+  const [status, setStatus] = useState<PlaybackStatus>(!restored ? 'idle' : restored.playing ? 'loading' : 'paused')
   const [repeat, setRepeat] = useState(false)
   const [repeatChapter, setRepeatChapter] = useState(false)
   const [speed, setSpeed] = useState(1)
@@ -94,6 +101,11 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     return () => audio.removeEventListener('timeupdate', save)
   }, [chapterSequence, current, status, queue])
 
+  const goesOn = !!chapterSequence && current?.kind === 'ayah' && (status === 'playing' || status === 'loading')
+  // The browser has forbidden the sound until the first tap.
+  const waitsForTap = useRef(false)
+  useEffect(() => saveWasPlaying(goesOn || waitsForTap.current), [goesOn])
+
   const resetSource = (audio: HTMLAudioElement) => {
     audio.pause()
     audio.removeAttribute('src')
@@ -105,24 +117,44 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     if (track.kind === 'word') return new URL(track.url, 'https://audio.qurancdn.com/').href
     if (track.audioUrl) return track.audioUrl
     const chapterId = Number(track.verseKey.split(':')[0])
-    const ayahs = await getRecitation({ chapterId, reciterId: reciterId(track.reciter) }, true).unwrap()
+    const recording = reciterId(track.reciter)
+    if (!recording) return spokenAyahUrl(track.reciter, track.verseKey)
+    const ayahs = await getRecitation({ chapterId, reciterId: recording }, true).unwrap()
     return ayahs[track.verseKey]?.url
   }
 
-  // After a reload the player waits on a pause at the same second of the same ayah.
+  // After a reload the player goes on from the same second, or waits there if it was on a pause.
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || restored?.track.kind !== 'ayah') return
     const pending = request.current
     const version = ++pending.version
     audio.currentTime = restored.time
-    resolveAudio(restored.track).then(url => {
-      if (!url || version !== pending.version) return
+    resolveAudio(restored.track).then(async url => {
+      if (version !== pending.version) return
+      if (!url) throw new Error('Missing audio URL')
       // Only the length of the ayah is needed now.
       audio.preload = 'metadata'
       audio.src = url
       audio.currentTime = restored.time
-    }).catch(() => { /* The sound is looked for again when it is played. */ })
+      if (!restored.playing) return
+      await audio.play()
+      if (version === pending.version) setStatus('playing')
+    }).catch((error: unknown) => {
+      if (version !== pending.version) return
+      waitsForTap.current = error instanceof DOMException && error.name === 'NotAllowedError'
+      setStatus('paused')
+    })
+    const onTap = () => {
+      if (!waitsForTap.current) return
+      waitsForTap.current = false
+      // The tap itself may start or close something in the player, and then that is what counts.
+      window.setTimeout(() => {
+        if (version === pending.version) void start(restored.track, true)
+      })
+    }
+    window.addEventListener('click', onTap, { capture: true })
+    return () => window.removeEventListener('click', onTap, { capture: true })
     // Only once, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -131,7 +163,7 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     const audio = audioRef.current
     if (!audio) return
     if (track.kind === 'surah') {
-      playChapterFrom(track.chapterId, track.reciter)
+      playChapter(track.chapterId, track.reciter)
       return
     }
     const from = keepSource ? audio.currentTime : 0
@@ -161,14 +193,53 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     }
   }
 
-  const playChapterFrom = (chapterId: number, reciter: string, verse = 1) => {
+  const playChapter = (chapterId: number, reciter: string, verse = 1) => {
     const tracks = chapterTracks(chapterId, reciter)
     if (!tracks[verse - 1]) return
     setChapterSequence({ chapterId, reciter })
     // The surahs queued by hand wait for their turn.
-    setQueue(items => [...tracks, ...items.filter(item => item.kind === 'surah' && item.chapterId !== chapterId)])
+    setQueue(items => [...tracks, ...items
+      .filter(item => item.kind === 'surah' && item.chapterId !== chapterId).map(item => withReciter(item, reciter))])
     void start(tracks[verse - 1])
   }
+
+  const playChapterFrom = (chapterId: number, verse?: number) => playChapter(chapterId, reciter, verse)
+
+  const inPlayer = [current, interrupted?.track].find(track => track?.kind === 'ayah')
+  const voice = inPlayer?.kind === 'ayah' ? inPlayer.reciter : reciter
+  const sounds = status === 'playing' || status === 'loading'
+
+  const changeVoice = (value: string) => {
+    setQueue(items => items.map(item => withReciter(item, value)))
+    setChapterSequence(sequence => sequence && { ...sequence, reciter: value })
+    setInterrupted(item => item && { ...item, track: withReciter(item.track, value), time: 0 })
+    if (current?.kind !== 'ayah' || current.reciter === value) return
+    const track = withReciter(current, value)
+    if (sounds) {
+      void start(track, false, repeat)
+      return
+    }
+    request.current.version++
+    if (audioRef.current) resetSource(audioRef.current)
+    setCurrent(track)
+  }
+
+  const setReciter = (value: string) => {
+    if (viewReciter === null) saveReciter(value)
+    else setViewReciter(value)
+    if (voice !== value) changeVoice(value)
+  }
+
+  // Opening or leaving the translation view does not break into a sound. On a pause the next press
+  // of the button already plays the new voice.
+  const lastReciter = useRef(reciter)
+  useEffect(() => {
+    if (lastReciter.current === reciter) return
+    lastReciter.current = reciter
+    if (!sounds && voice !== reciter) changeVoice(reciter)
+    // Only when the choice changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reciter])
 
   const add = (track: QuranTrack) => setQueue(items => (
     items.some(item => trackId(item) === trackId(track)) ? items : [...items, track]
@@ -265,7 +336,7 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
     setNames([])
     const next = currentIndex >= 0 ? queue[currentIndex + 1] : undefined
     if (repeatChapter && chapterSequence && current?.kind === 'ayah' && next?.kind !== 'ayah') {
-      playChapterFrom(chapterSequence.chapterId, chapterSequence.reciter)
+      playChapter(chapterSequence.chapterId, chapterSequence.reciter)
     } else if (next) void start(next)
     else if (current && isTransient(current)) {
       if (!interrupted) {
@@ -289,7 +360,7 @@ export const QuranPlayerProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <QuranPlayerContext.Provider value={{
-      audioRef, queue, current, interrupted, chapterSequence, playingNames: names.length > 0, status, repeat, repeatChapter, speed, volume, highlightWords, expanded,
+      reciter, voice, setReciter, setViewReciter, audioRef, queue, current, interrupted, chapterSequence, playingNames: names.length > 0, status, repeat, repeatChapter, speed, volume, highlightWords, expanded,
       mainPlayerInView, setMainPlayerElement,
       setExpanded, setRepeat, setRepeatChapter, setSpeed, setVolume, setHighlightWords,
       add, remove, clear, toggle, toggleTrack, playQueue, playChapterFrom, playNames, stopNames, step,

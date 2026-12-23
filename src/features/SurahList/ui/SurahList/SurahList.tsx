@@ -9,7 +9,7 @@ import { useTranslation } from 'shared/hooks/useTranslation'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
 import { ayahPath, mushafPath, readReadingPosition } from 'features/QuranReader/lib/readingPosition'
 import { ROUTE } from 'shared/lib/constants'
-import { readReaderReciter, trackId, useQuranPlayer, useSurahInPlayer } from 'features/QuranPlayer/model/playerContext'
+import { trackId, useQuranPlayer, useSurahInPlayer } from 'features/QuranPlayer/model/playerContext'
 import { PlayingBars } from 'shared/ui/PlayingBars/PlayingBars'
 import { filterSurahs } from '../../lib/filterSurahs'
 import styles from './SurahList.module.scss'
@@ -18,7 +18,6 @@ export const SurahsList = () => {
   const localLanguage = useSelector((state: RootState) => state.language.lang.localLanguage)
   const { t } = useTranslation()
   const player = useQuranPlayer()
-  const reciter = readReaderReciter()
   const queuedTracks = new Set(player.queue.map(trackId))
   const surahInPlayer = useSurahInPlayer()
   const { currentData, isError, refetch } = useGetSurahListByLanguageQuery({ localLanguage })
@@ -62,7 +61,7 @@ export const SurahsList = () => {
       {chapters?.length ? (
         <ul className={styles.grid}>
           {chapters.map(surah => {
-            const track = { kind: 'surah', chapterId: surah.id, reciter } as const
+            const track = { kind: 'surah', chapterId: surah.id, reciter: player.reciter } as const
             const live = surahInPlayer?.chapterId === surah.id ? surahInPlayer : undefined
             const playing = live?.status === 'playing'
             const loading = live?.status === 'loading'
@@ -77,7 +76,7 @@ export const SurahsList = () => {
               : live?.verse ? ayahPath(`${surah.id}:${live.verse}`) : undefined
             const play = () => {
               if (live) player.toggleTrack(live.track)
-              else player.playChapterFrom(surah.id, reciter)
+              else player.playChapterFrom(surah.id)
             }
             const queued = queuedTracks.has(trackId(track))
             return (

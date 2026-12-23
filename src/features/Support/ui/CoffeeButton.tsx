@@ -15,13 +15,14 @@ export const CoffeeButton = ({ className, children }: { className?: string; chil
   const { t } = useTranslation()
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20' })
   const [open, setOpen] = useState(false)
+  const [shown, setShown] = useState(false)
   const { copy, copied, label } = useCopy()
-  const title = t('Купить кофе разработчику')
+  const title = t('На латте разрабу))')
 
   return (
     <>
       <button type="button" className={className} aria-label={children ? undefined : title} title={children ? undefined : title} aria-haspopup="dialog"
-        onClick={() => setOpen(true)}>
+        onClick={() => { setShown(false); setOpen(true) }}>
         {children ?? <Coffee size={19} aria-hidden="true" />}
       </button>
       <ConfigProvider theme={antdTheme}>
@@ -34,8 +35,12 @@ export const CoffeeButton = ({ className, children }: { className?: string; chil
               <small>{t('QR-код карты')} · Birbank</small>
             </a>
             <div className={styles.card}>
-              <small>{t('Номер карты')}</small>
-              <strong>{CARD}</strong>
+              <small>{t(shown ? 'Номер карты' : 'Нажмите, чтобы показать номер')}</small>
+              {shown ? <strong>{CARD}</strong> : (
+                <button type="button" className={styles.spoiler} aria-label={t('Показать номер карты')} onClick={() => setShown(true)}>
+                  <strong aria-hidden="true">{CARD.replace(/\d/g, '0')}</strong>
+                </button>
+              )}
             </div>
             {/* Banking apps take the number without spaces. */}
             <button type="button" onClick={() => void copy(CARD.replace(/ /g, ''))}>

@@ -58,7 +58,8 @@ export const ListenDesk = () => {
   const sounds = !!live && player.current === live
 
   // While the reciter reads and nobody moves the mouse, only the ayah and the voice are left.
-  const idle = useIdle(playing && sounds, IDLE_AFTER)
+  // The next ayah takes a moment to load, and that is not a reason to wake up.
+  const idle = useIdle((playing || loading) && sounds, IDLE_AFTER)
   const fullscreen = useFullscreen()
   const fullscreenLabel = t(fullscreen.active ? 'Выйти из полного экрана' : 'На весь экран')
   // The header and the tabs of the site are outside this page, and they go away too.
@@ -77,7 +78,7 @@ export const ListenDesk = () => {
           </button>
         </div>
         <SurahPanel searchLabel={t('Какую суру включить?')} current={started ? chapterId : undefined}
-          onSelect={id => { if (started && id === chapterId) toggle(); else player.playChapterFrom(id, reciter) }}
+          onSelect={id => { if (started && id === chapterId) toggle(); else player.playChapterFrom(id) }}
           renderEnd={item => item.verses_count}
           renderAction={item => {
             if (item.id === chapterId && started) return null
@@ -127,7 +128,7 @@ export const ListenDesk = () => {
         <VoiceWave verseKey={verseKey} reciter={live?.reciter ?? reciter} live={sounds} playing={playing} levelRef={stage} />
         <div className={styles.controls} data-idle-hide>
           <AyahTrack verse={verse} count={count} live={sounds}
-            onPick={picked => player.playChapterFrom(chapterId, reciter, picked)} />
+            onPick={picked => player.playChapterFrom(chapterId, picked)} />
           <div className={styles.transport}>
             <button type="button" aria-label={t('Предыдущая запись')} disabled={index <= 0} onClick={() => player.step(-1)}>
               <PreviousIcon size={20} />

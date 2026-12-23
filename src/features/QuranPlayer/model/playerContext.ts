@@ -33,6 +33,12 @@ export function trackId(track: QuranTrack) {
   return `word:${track.wordId}`
 }
 
+export function withReciter(track: QuranTrack, reciter: string): QuranTrack {
+  if (track.kind === 'surah') return { ...track, reciter }
+  if (track.kind === 'ayah') return { kind: 'ayah', verseKey: track.verseKey, reciter }
+  return track
+}
+
 export function trackTitle(track: QuranTrack, t: (key: string) => string) {
   if (track.kind === 'word' || track.kind === 'name') return track.text
   const chapter = track.kind === 'surah' ? track.chapterId : Number(track.verseKey.split(':')[0])
@@ -42,6 +48,14 @@ export function trackTitle(track: QuranTrack, t: (key: string) => string) {
 }
 
 interface QuranPlayer {
+  /** Who reads what is started next: one choice for the whole site. */
+  reciter: string
+  /** Who reads what is in the player now. It can be another one while a sound started elsewhere goes on. */
+  voice: string
+  /** The translation view has a choice of its own while it is open. */
+  setViewReciter: (reciter: string | null) => void
+  /** What is in the player goes on with the new voice. */
+  setReciter: (reciter: string) => void
   audioRef: RefObject<HTMLAudioElement | null>
   queue: QuranTrack[]
   current: QuranTrack | null
@@ -71,7 +85,7 @@ interface QuranPlayer {
   remove: (track: QuranTrack) => void
   clear: () => void
   toggleTrack: (track: QuranTrack, loop?: boolean) => void
-  playChapterFrom: (chapterId: number, reciter: string, verse?: number) => void
+  playChapterFrom: (chapterId: number, verse?: number) => void
   playQueue: (tracks: QuranTrack[], repeat?: boolean) => void
   playNames: (names: QuranTrack[]) => void
   /** The name that sounds now is the last one. */

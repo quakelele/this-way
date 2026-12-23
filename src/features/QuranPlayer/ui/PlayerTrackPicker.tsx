@@ -8,7 +8,7 @@ import { reciters } from 'features/QuranReader/constants/reciters'
 import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
 import { useStoredState } from 'shared/hooks/useStoredState'
 import { useTranslation } from 'shared/hooks/useTranslation'
-import { readReaderReciter, trackTitle, useQuranPlayer } from '../model/playerContext'
+import { trackTitle, useQuranPlayer } from '../model/playerContext'
 import type { QuranTrack } from '../model/playerContext'
 import styles from './QuranPlayer.module.scss'
 
@@ -21,7 +21,7 @@ export const PlayerTrackPicker = ({ onPlay }: { onPlay: () => void }) => {
   const [chapterId, setChapterId] = useState(() => current?.kind === 'surah' ? current.chapterId :
     current?.kind === 'ayah' ? Number(current.verseKey.split(':')[0]) : 2)
   const [verse, setVerse] = useState(() => current?.kind === 'ayah' ? Number(current.verseKey.split(':')[1]) : 1)
-  const [reciter, setReciter] = useState(() => current && 'reciter' in current ? current.reciter : readReaderReciter())
+  const { voice: reciter, setReciter } = player
   const [favorites, setFavorites] = useStoredState<SurahTrack[]>('quran-favorite-surahs', [])
   const saved = Array.isArray(favorites) ? favorites : []
   const lang = useSelector((state: RootState) => state.language.lang.localLanguage)
@@ -59,7 +59,7 @@ export const PlayerTrackPicker = ({ onPlay }: { onPlay: () => void }) => {
         </div>
         {isError && <button type="button" className={styles.pill} onClick={() => void refetch()}>{t('Повторить')}</button>}
         <button type="button" className={styles.start}
-          onClick={() => { player.playChapterFrom(chapterId, reciter, verse); onPlay() }}>
+          onClick={() => { setReciter(reciter); player.playChapterFrom(chapterId, verse); onPlay() }}>
           <Play size={17} fill="currentColor" aria-hidden="true" /> {t('Играть с аята')} {verse}
         </button>
         <div className={styles.pickerActions}>
@@ -80,11 +80,11 @@ export const PlayerTrackPicker = ({ onPlay }: { onPlay: () => void }) => {
             {saved.map(item => (
               <li key={item.chapterId}>
                 <button type="button" className={styles.row}
-                  onClick={() => { player.playChapterFrom(item.chapterId, item.reciter); onPlay() }}>
+                  onClick={() => { player.playChapterFrom(item.chapterId); onPlay() }}>
                   <Play size={16} aria-hidden="true" /> <span>{trackTitle(item, t)}</span>
                 </button>
                 <button type="button" className={styles.icon} aria-label={`${t('В очередь')} · ${trackTitle(item, t)}`}
-                  onClick={() => player.add(item)}><ListPlus size={17} aria-hidden="true" /></button>
+                  onClick={() => player.add({ ...item, reciter })}><ListPlus size={17} aria-hidden="true" /></button>
                 <button type="button" className={styles.icon} aria-label={`${t('Удалить из избранного')} · ${trackTitle(item, t)}`}
                   onClick={() => setFavorites(saved.filter(favorite => favorite.chapterId !== item.chapterId))}>
                   <Heart size={17} fill="currentColor" aria-hidden="true" />

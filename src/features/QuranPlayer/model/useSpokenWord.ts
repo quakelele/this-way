@@ -8,10 +8,11 @@ import { useQuranPlayer } from './playerContext'
 export const useSpokenWord = (enabled: boolean) => {
   const { audioRef, current, status, highlightWords } = useQuranPlayer()
   const ayah = enabled && highlightWords && current?.kind === 'ayah' ? current : null
-  const { currentData } = useGetRecitationQuery(ayah
-    ? { chapterId: Number(ayah.verseKey.split(':')[0]), reciterId: reciterId(ayah.reciter) }
+  const recording = ayah && reciterId(ayah.reciter)
+  const { currentData } = useGetRecitationQuery(recording
+    ? { chapterId: Number(ayah.verseKey.split(':')[0]), reciterId: recording }
     : skipToken)
-  const words = ayah ? currentData?.[ayah.verseKey]?.words : undefined
+  const words = ayah && recording ? currentData?.[ayah.verseKey]?.words : undefined
   const [position, setPosition] = useState<number | null>(null)
 
   useEffect(() => {

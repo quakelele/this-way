@@ -297,6 +297,10 @@
 
   "Аль-Афаси": "Al-Afasi",
   "Аш-Шатри": "Al-Shatri",
+  "Аль-Хусари, учебное чтение": "Al-Husari, öyrədici qiraət",
+  "Абдуль-Басит, обычное чтение": "Əbdülbasit, adi qiraət",
+  "Абдуль-Басит, протяжное чтение": "Əbdülbasit, uzadılmış qiraət",
+  "Русский перевод, Кулиев": "Rus dilində tərcümə, Quliyev",
   "Аль-Хусари": "Al-Husari",
 
   "Все аяты прочитаны": "Bütün ayələr oxundu",
@@ -334,7 +338,9 @@
   "В закладки": "Əlfəcinlərə",
   "В закладках": "Əlfəcinlərdədir",
   "Откройте толкование аята и нажмите «В закладки», оно появится здесь": "Ayənin təfsirini açın və «Əlfəcinlərə» düyməsini basın, o burada görünəcək",
-  "Купить кофе разработчику": "Tərtibatçıya qəhvə al",
+  "На латте разрабу))": "Proqramçıya latte üçün))",
+  "Нажмите, чтобы показать номер": "Nömrəni görmək üçün toxunun",
+  "Показать номер карты": "Kart nömrəsini göstər",
   "Номер карты": "Kart nömrəsi",
   "Слушать": "Dinlə",
   "Тафсир": "Təfsir",

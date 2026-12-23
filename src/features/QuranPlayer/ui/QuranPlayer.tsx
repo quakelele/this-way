@@ -12,7 +12,7 @@ import { isTransient, trackId, trackTitle, useQuranPlayer } from '../model/playe
 import type { QuranTrack } from '../model/playerContext'
 import { useSheetDrag } from '../lib/useSheetDrag'
 import { PlayerLine, PlayerProgress } from './PlayerProgress'
-import { MainIcon, NextIcon, PreviousIcon } from './PlayerIcons'
+import { CloseIcon, MainIcon, NextIcon, PreviousIcon, QueueIcon } from './PlayerIcons'
 import { PlayerVolume } from './PlayerVolume'
 import { PlayerTrackPicker } from './PlayerTrackPicker'
 import styles from './QuranPlayer.module.scss'
@@ -119,20 +119,27 @@ export const QuranPlayer = () => {
         <aside className={styles.bar} aria-label={t('Аудиоплеер')} data-quran-player
           data-visible={miniVisible} inert={!miniVisible} aria-hidden={!miniVisible}>
           <button type="button" className={styles.trackButton} aria-haspopup="dialog" onClick={() => player.setExpanded(true)}>
-            <strong className={styles.slimHeading} lang={isArabicTitle ? 'ar' : undefined}
+            <img className={styles.touch} src={cover} alt="" />
+            <span className={styles.touch}>{heading}</span>
+            <strong className={`${styles.slimHeading} ${styles.desk}`} lang={isArabicTitle ? 'ar' : undefined}
               role={status === 'error' ? 'alert' : undefined}>{slimTitle}</strong>
           </button>
+          {previous}
+          {main(20)}
+          {next}
           {/* Under a finger it can be closed only on a pause, so that a tap beside the pause does not end the listening. */}
-          {status !== 'playing' && status !== 'loading' && (
+          {status === 'playing' || status === 'loading' ? (
+            <button type="button" className={`${styles.icon} ${styles.touch}`} aria-label={t('Очередь')} aria-haspopup="dialog"
+              onClick={() => { setTab('queue'); player.setExpanded(true) }}>
+              <QueueIcon size={22} />
+            </button>
+          ) : (
             <button type="button" className={`${styles.icon} ${styles.close} ${styles.touch}`} aria-label={t('Закрыть плеер')} onClick={player.clear}>
-              <X size={18} aria-hidden="true" />
+              <CloseIcon size={22} />
             </button>
           )}
-          <span className={styles.desk}>{previous}</span>
-          {main(20)}
-          <span className={styles.desk}>{next}</span>
           <button type="button" className={`${styles.icon} ${styles.close} ${styles.desk}`} aria-label={t('Закрыть плеер')} onClick={player.clear}>
-            <X size={18} aria-hidden="true" />
+            <CloseIcon size={18} />
           </button>
           {!aside && <PlayerLine />}
         </aside>

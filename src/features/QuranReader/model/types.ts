@@ -84,7 +84,7 @@ export type RecitationResponse = {
     verse_key: string
     url: string
     /** [index, position, start, end], the times are in milliseconds. */
-    segments?: [number, number, number, number][]
+    segments?: (number | string)[][]
   }[]
 }
 

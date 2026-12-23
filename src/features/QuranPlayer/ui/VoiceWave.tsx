@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { KeyboardEvent, PointerEvent, RefObject } from 'react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
+import { skipToken } from '@reduxjs/toolkit/query'
 import { useGetRecitationQuery } from 'features/QuranReader/api/quranApi'
-import { reciterId } from 'features/QuranReader/constants/reciters'
+import { reciterId, spokenAyahUrl } from 'features/QuranReader/constants/reciters'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { loadVoice, VOICE_RATE, voiceOfWords } from '../lib/voice'
 import type { Voice } from '../lib/voice'
@@ -40,9 +41,11 @@ export const VoiceWave = ({ verseKey, reciter, live, playing, levelRef }: VoiceW
   const level = useRef(0)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [draft, setDraft] = useState<number | null>(null)
-  const { currentData } = useGetRecitationQuery({ chapterId: Number(verseKey.split(':')[0]), reciterId: reciterId(reciter) })
-  const ayah = currentData?.[verseKey]
-  const url = ayah?.url
+  const recording = reciterId(reciter)
+  const { currentData } = useGetRecitationQuery(recording
+    ? { chapterId: Number(verseKey.split(':')[0]), reciterId: recording } : skipToken)
+  const ayah = recording ? currentData?.[verseKey] : undefined
+  const url = spokenAyahUrl(reciter, verseKey) ?? ayah?.url
   const [heard, setHeard] = useState<{ url: string; voice: Voice } | null>(null)
 
   useEffect(() => {
