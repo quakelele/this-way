@@ -148,12 +148,11 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
   overflow-wrap: anywhere;
   cursor: pointer;
 
-  // On a phone an ayah is a paragraph of a book: the first line is indented and has the number,
-  // the others go from edge to edge. The bookmark takes room only from the first line.
+  // On a phone an ayah is a paragraph: the number is at the edge, at the beginning of the first line,
+  // and the others go from edge to edge. The bookmark takes room only from the first line.
   @container pages (max-width: 639.98px) {
     display: block;
     padding-right: 0.25rem;
-    text-indent: 1.1em;
     .number { margin-right: 0.6em; line-height: 1; }
     > :last-child::before { content: ''; float: right; width: 34px; height: 1.7em; }
   }
