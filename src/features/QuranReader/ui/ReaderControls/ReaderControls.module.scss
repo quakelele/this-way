@@ -6,10 +6,6 @@
   grid-template: 'title modes settings' auto / minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 0.6rem;
-  min-height: 72px;
-  padding: 0.4rem 0;
-  // The same as the page: the ayahs pass under it.
-  background: var(--reader-page);
   transition: transform 0.25s ease-out;
 
   // Leaves together with the header while the reader scrolls down.
@@ -18,6 +14,24 @@
   }
 
   @media (prefers-reduced-motion: reduce) { transition: none; }
+
+  // Glass from the list of surahs to the edge of the screen: the ayahs show through as they pass under it.
+  @media (min-width: 1024px) {
+    min-height: 64px;
+    margin-bottom: 0.5rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      // Wider than the column. The rest is cut off by the app and lies under the side panels.
+      inset: 0 -50vw;
+      z-index: -1;
+      border-bottom: 1px solid var(--reader-border);
+      background: color-mix(in srgb, var(--site-header-bg) 45%, transparent);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      backdrop-filter: blur(9px);
+    }
+  }
 
   // On phones and tablets it is at the bottom, where the thumb is.
   @media (max-width: 1023px) {
