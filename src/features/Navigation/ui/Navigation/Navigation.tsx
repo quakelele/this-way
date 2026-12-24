@@ -1,5 +1,7 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import { SectionLink } from 'shared/ui/SectionLink/SectionLink'
+import { ROUTE } from 'shared/lib/constants'
 import { hrefFor, isReadingPath, isSelected, tabItems } from '../../lib/navConfig'
 import styles from './Navigation.module.scss'
 
@@ -12,12 +14,13 @@ export const Navigation = () => {
   if (isReadingPath(pathname)) return null
 
   return (
-    <nav className={styles.tabs} aria-label={t('Меню')} data-tab-bar>
+    <nav className={styles.tabs} aria-label={t('Меню')} data-tab-bar
+      data-glass={isSelected(ROUTE.PRAYER, pathname) || undefined}>
       {tabItems.map(({ path, Icon, label }) => (
-        <Link key={path} to={hrefFor(path)} aria-current={isSelected(path, pathname) ? 'page' : undefined}>
+        <SectionLink key={path} to={hrefFor(path)} aria-current={isSelected(path, pathname) ? 'page' : undefined}>
           <span><Icon size={20} aria-hidden="true" /></span>
           {t(label)}
-        </Link>
+        </SectionLink>
       ))}
     </nav>
   )

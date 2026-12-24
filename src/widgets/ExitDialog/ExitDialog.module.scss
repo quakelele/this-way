@@ -1,0 +1,46 @@
+.mask {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: #0009;
+}
+
+// It is shown over any page, so it has its own colours: those of the reader exist only on its pages.
+.dialog {
+  --surface: #1d1f24;
+  --text: #f4eeea;
+  --muted: #c6bdb5;
+  --line: #ffffff24;
+  --button: #ffa54f;
+  --button-text: #20130b;
+
+  width: min(100%, 21rem);
+  padding: 1.35rem 1.25rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  color: var(--text);
+  text-align: center;
+  box-shadow: 0 16px 40px #0007;
+
+  h2 { color: inherit; font-size: 1.25rem; font-weight: 700; line-height: 1.3; }
+  p { margin: 0.5rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.4; }
+  .actions { display: flex; gap: 0.6rem; margin-top: 1.2rem; }
+  button {
+    flex: 1;
+    min-height: 50px;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .stay { border-color: transparent; background: var(--button); color: var(--button-text); }
+}
+
+@include light-theme {
+  .dialog { --surface: #fffdf9; --text: #2b241d; --muted: #65584b; --line: #eadcc8; --button: #a84c08; --button-text: #fff; }
+}

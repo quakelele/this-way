@@ -1,0 +1,6 @@
+// The words stay in the page for the layout and for screen readers; what is seen is drawn on the canvas.
+.flag {
+  position: relative;
+  > :not(canvas) { opacity: 0; }
+  > canvas { position: absolute; pointer-events: none; }
+}

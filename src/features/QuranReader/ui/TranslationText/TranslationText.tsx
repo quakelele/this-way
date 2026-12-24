@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { KeyboardEvent } from 'react'
-import { Bookmark, BookOpen } from 'lucide-react'
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { CSSProperties } from 'react'
+import { BookOpen } from 'lucide-react'
 import { stripHtml } from 'entities/AyahCard/helpers/stripHtml'
 import type { AyahTools } from 'features/Tafsir/model/types'
 import { TafsirSheet } from 'features/Tafsir/ui/TafsirSheet'
@@ -10,8 +10,14 @@ import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { ayahCount } from '../../lib/ayahNumber'
 import { readingArea } from '../../lib/readingArea'
+import { withoutHyphens } from '../../lib/hyphenate'
 import type { PageStyle } from '../../lib/pageStyles'
+import { lookAttributes } from '../../lib/textLook'
+import type { TextLook } from '../../lib/textLook'
+import { useHyphenation } from '../../hooks/useHyphenation'
 import type { Verses } from '../../model/types'
+import { AyahRow } from '../AyahFlow/AyahRow'
+import flow from '../AyahFlow/AyahFlow.module.scss'
 import { Medallion } from './Medallion'
 import styles from './TranslationText.module.scss'
 
@@ -22,6 +28,7 @@ interface TranslationTextProps {
   /** The ayah in the player. */
   activeVerse?: string
   pageStyle: PageStyle
+  textLook: TextLook
   /** The page of the mushaf being read: its edges are brighter. */
   pageInView?: number
   toolsFor: (verse: Verses) => AyahTools
@@ -55,10 +62,11 @@ const juzsOf = (verses: Verses[]) => {
 
 /** The translation as in a book: no cards, a tap on an ayah opens its explanation. */
 export const TranslationText = ({
-  chapterId, verses, locale, activeVerse, pageStyle, pageInView, toolsFor, onNeedMore,
+  chapterId, verses, locale, activeVerse, pageStyle, textLook, pageInView, toolsFor, onNeedMore,
 }: TranslationTextProps) => {
   const { t } = useTranslation()
   const isWide = useMediaQuery('(min-width: 1024px)')
+  const hyphenate = useHyphenation(locale)
   const [selected, setSelected] = useState<string | null>(null)
   // Stays while the sheet slides away, so that it does not become empty.
   const [shown, setShown] = useState<string | null>(null)
@@ -109,6 +117,19 @@ export const TranslationText = ({
     element.scrollIntoView({ block: 'start' })
   }, [selected, verses, onNeedMore])
 
+  // The places where the words may be broken are not a part of the text.
+  useEffect(() => {
+    const onCopy = (event: ClipboardEvent) => {
+      const copied = window.getSelection()?.toString() ?? ''
+      const text = withoutHyphens(copied)
+      if (text === copied) return
+      event.clipboardData?.setData('text/plain', text)
+      event.preventDefault()
+    }
+    document.addEventListener('copy', onCopy)
+    return () => document.removeEventListener('copy', onCopy)
+  }, [])
+
   const juzs = juzsOf(verses)
   const verse = verses.find(item => item.verse_key === shown)
   const number = Number(shown?.split(':')[1])
@@ -117,29 +138,15 @@ export const TranslationText = ({
   } : null
 
   const renderAyah = (item: Verses) => {
-    const { verse_key, verse_number } = item
+    const { verse_key } = item
     const { bookmarked, onBookmark } = toolsFor(item)
-    const bookmarkLabel = t(bookmarked ? 'Удалить закладку' : 'Добавить закладку')
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Enter' && event.key !== ' ') return
-      event.preventDefault()
-      select(verse_key)
-    }
     return (
-      <article key={item.id} className={styles.ayah} id={`ayah-${verse_key}`} tabIndex={-1} aria-label={verse_key}
-        data-playing={activeVerse === verse_key || undefined} data-selected={selected === verse_key || undefined}>
-        <div className={styles.button} role="button" tabIndex={0} aria-haspopup={isWide ? undefined : 'dialog'}
-          onKeyDown={onKeyDown}
-          // The end of selecting the text to copy it is not a tap.
-          onClick={() => { if (window.getSelection()?.isCollapsed ?? true) select(verse_key) }}>
-          <span className={styles.number}>{verse_number}</span>
-          <span lang={locale}>{translationOf(item)}</span>
-        </div>
-        <button type="button" className={styles.mark} onClick={onBookmark} aria-pressed={bookmarked}
-          aria-label={`${bookmarkLabel} · ${verse_key}`} title={bookmarkLabel}>
-          <Bookmark size={18} fill={bookmarked ? 'currentColor' : 'none'} aria-hidden="true" />
-        </button>
-      </article>
+      // The space keeps the ayahs of the book apart.
+      <Fragment key={item.id}>
+        <AyahRow verseKey={verse_key} text={hyphenate(translationOf(item) ?? '')} locale={locale}
+          bookmarked={bookmarked} playing={activeVerse === verse_key} selected={selected === verse_key}
+          opensDialog={!isWide} onOpen={() => select(verse_key)} onBookmark={onBookmark} />{' '}
+      </Fragment>
     )
   }
 
@@ -149,7 +156,8 @@ export const TranslationText = ({
         <BookOpen size={16} aria-hidden="true" />
         {t(explained ? 'Нажмите на аят, чтобы открыть тафсир' : 'Нажмите на аят, чтобы послушать его или сохранить')}
       </p>
-      <div className={styles.text} data-plain-text data-pages={pageStyle}>
+      <div className={`${styles.text} ${flow.flow}`} data-plain-text data-pages={pageStyle} {...lookAttributes(textLook)}
+        style={{ '--num-col': ayahCount(chapterId) > 99 ? '28px' : '20px' } as CSSProperties}>
         {juzs.map(({ juz, pages }) => (
           <div key={juz} className={styles.juz} data-reading={pages.some(({ page }) => page === pageInView) || undefined}>
             <div className={styles.pages}>
@@ -159,7 +167,7 @@ export const TranslationText = ({
                   {pageStyle === 'medallions'
                     ? <Medallion number={page} label={t('Страница')} aside={`${t('Джуз')} ${juz}`} />
                     : <p className={styles.title} aria-hidden="true">{t('Страница')} {page}</p>}
-                  <div className={styles.ayahs}>{ayahs.map(renderAyah)}</div>
+                  <div className={`${styles.ayahs} ${flow.rows}`}>{ayahs.map(renderAyah)}</div>
                 </section>
               ))}
             </div>

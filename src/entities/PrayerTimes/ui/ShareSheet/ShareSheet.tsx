@@ -3,6 +3,7 @@ import { Button, Drawer, Spin } from 'antd'
 import { Check, Copy, Download, Share2 } from 'lucide-react'
 import { canCopy, canSend, copyPicture, drawTimetable, pictureFile, savePicture, sendPicture } from 'entities/PrayerTimes/utils/timetable'
 import type { Timetable } from 'entities/PrayerTimes/utils/timetable'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import styles from './ShareSheet.module.scss'
 
@@ -18,6 +19,7 @@ export const ShareSheet = ({ item, onClose }: ShareSheetProps) => {
   const [picture, setPicture] = useState<{ file: File; url: string } | null>(null)
   const [failed, setFailed] = useState(false)
   const [copied, setCopied] = useState(false)
+  useBackToClose(!!item, onClose)
 
   useEffect(() => {
     if (!item) return

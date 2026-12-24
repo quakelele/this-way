@@ -20,10 +20,10 @@ export const PrayerTimePage = () => {
   return (
     <ConfigProvider theme={useAntdTheme(darkTokens)}>
       <main className={isDesk ? undefined : `${styles.container} ${palette.palette}`} data-prayer-page data-prayer-scene={isDesk || undefined}>
-        <LocationSetting bare={isDesk}>
+        <LocationSetting bare>
           {(onEditLocation, status) => isDesk
             ? <PrayerDesk onEditLocation={onEditLocation} status={status} />
-            : <PrayerTimes onEditLocation={onEditLocation} />}
+            : <PrayerTimes onEditLocation={onEditLocation} status={status} />}
         </LocationSetting>
       </main>
     </ConfigProvider>

@@ -10,6 +10,8 @@ export interface SceneState {
   weather: 'clear' | 'clouds' | 'rain' | 'snow'
   /** Metres per second, 0 to 20. */
   wind: number
+  /** How strong the rain or the snow is, 0 to 1. */
+  amount: number
   /** 0 is the sky in the colours of the site, 1 as in life. */
   blue: number
   /** How full the square is, 0 to 1. */
@@ -37,11 +39,18 @@ export interface MosqueScene {
   /** The next frame shows the new state at once, without a smooth change. */
   snap: () => void
   frame: (dt: number) => void
+  /** The room for the mosque on a phone has changed. */
+  fit: () => void
+  /** Called right after every frame: only then the picture can be copied from the canvas. */
+  onFrame: (shown: (() => void) | null) => void
   dispose: () => void
 }
 
-/** On a phone there are 30 frames a second, and the mosque stands lower. */
-export function createScene(canvas: HTMLCanvasElement, phone?: boolean): MosqueScene
+/**
+ * On a phone there are 15 frames a second, 30 under a finger, and the mosque stands on the right, as on the photographs,
+ * above the list: phone gives where it begins, in pixels of the canvas.
+ */
+export function createScene(canvas: HTMLCanvasElement, phone?: () => number): MosqueScene
 export function skyFromTimes(
   now: number, times: SceneTimes, date?: Date, place?: { lat: number; lng: number } | null,
 ): Pick<SceneState, 'phi' | 'crowd' | 'phase' | 'moonAlt' | 'moonX'>

@@ -12,3 +12,6 @@ export const ROUTE = {
     MORE: 'more',
 
 } as const
+
+/** Phones and tablets: the tabs are at the bottom. */
+export const PHONE = '(max-width: 1023px)'

@@ -18,9 +18,9 @@ export const navItems = [
 
 /** The bar at the bottom of a phone or a tablet. */
 export const tabItems = [
-  { path: ROUTE.READER, Icon: BookOpen, label: 'Чтение' },
   { path: ROUTE.LISTEN, Icon: Headphones, label: 'Слушать' },
   { path: ROUTE.PRAYER, Icon: Clock, label: 'Молитва' },
+  { path: ROUTE.READER, Icon: BookOpen, label: 'Чтение' },
   { path: ROUTE.MORE, Icon: Menu, label: 'Ещё' },
 ]
 

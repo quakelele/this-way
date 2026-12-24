@@ -8,7 +8,7 @@ import { PrayerItem } from '../PrayerItem/PrayerItem'
 
 interface PrayerListProps {
   prayers: ScheduledPrayer[]
-  /** With the days around, to know how much of the current prayer has passed. */
+  /** With the days around, to know the prayer after Isha. */
   schedule: ScheduledPrayer[]
   now: number
   currentPrayer: string | null
@@ -21,9 +21,7 @@ export const PrayerList = ({ prayers, schedule, now, currentPrayer, nextPrayer, 
   if (isLoading) return <Spin size="small" />
   if (!prayers.length) return <p>{t('Нет данных о молитвах')}</p>
 
-  const after = schedule.findIndex(({ timestamp }) => timestamp > now)
-  const [from, to] = [schedule[after - 1], schedule[after]]
-  const passed = from && to ? (now - from.timestamp) / (to.timestamp - from.timestamp) : 0
+  const to = schedule.find(({ timestamp }) => timestamp > now)
   // After Isha the list is still of today, and the next one is not in it.
   const isTomorrow = !!to && to.timestamp > prayers[prayers.length - 1].timestamp
   const left = nextPrayer ? shortDuration(nextPrayer.diff, t) : ''
@@ -38,7 +36,7 @@ export const PrayerList = ({ prayers, schedule, now, currentPrayer, nextPrayer, 
             key={prayer.key}
             prayer={prayer}
             isPassed={!isCurrent && !isNext && prayer.timestamp <= now}
-            passed={isCurrent ? passed : undefined}
+            isCurrent={isCurrent}
             soon={!isNext ? undefined : isTomorrow ? t('завтра') : left ? t('через {{time}}').replace('{{time}}', left) : t('сейчас')}
           />
         )

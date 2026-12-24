@@ -2,80 +2,85 @@
 .sky {
   --side: clamp(0.75rem, 4vw, 1.1875rem);
 
+  --out: calc(50% - 50vw);
+
   position: relative;
   isolation: isolate;
 
-  // The sky from the top of the card to the ground, where it goes over into the card.
-  &::before {
-    content: '';
-    position: absolute;
-    z-index: -3;
-    inset: 0 calc(-1 * var(--side));
-    border-radius: 1.5rem 1.5rem 0 0;
-    background: linear-gradient(var(--pt-zenith), var(--pt-sky) 64%, var(--pt-horizon) calc(100% - 4rem), transparent calc(100% - 1.25rem));
-    filter: brightness(var(--pt-bright)) var(--pt-weather);
-    transition: filter 1.6s ease;
-  }
-}
-
-// With the live scene the writing is the same at any time: cream on a light shade, as on a computer.
-.sky[data-live] {
+  // The writing is the same at any time and in both themes: cream on a light shade, over the picture and the live scene.
   --pt-time: #fffdf9;
   --pt-on-sky: #fffdf9;
   --pt-glow: #2b241dcc;
-  --pt-pill: #57453899;
-  --pt-pill-low: #1d1510b3;
-  --pt-chip: #74665a;
-  --pt-chip-low: #463a30;
-  --pt-chip-ink: #fff3e0;
-  --glass: blur(14px) saturate(1.4) brightness(0.8);
-  --glass-edge: #ffffff6b;
-  --glass-light: #ffffff30;
-  --glass-shade: #0000008c;
-  --glass-fall: #0009;
   --prayer-accent: #ffcb85;
-  // Down to the square, where the people are.
-  min-height: 32.5rem;
+  --pt-soon: #ffcb85;
+  // The way of the sun is golden.
+  --pt-dawn: #ffc983;
+  --pt-noon: #ffe0a8;
+  --pt-dusk: #ffbd72;
+  --pt-light: #ffc56b;
+  --pt-core: #fffaf0;
+  --pt-dim: #ffe9c8;
+  --pt-page: #4a3322;
+  --pt-drops: #f3e4d4;
 
   &::before {
+    content: '';
+    position: absolute;
     z-index: -1;
-    background: linear-gradient(#2b241d8c, #2b241d59 14rem, transparent 20rem);
-    filter: none;
+    inset: calc(-1 * env(safe-area-inset-top)) var(--out) 0;
+    // The mosque under it is turned with a finger.
+    pointer-events: none;
+    background: linear-gradient(#2b241d8c, #2b241d59 14rem, transparent 20rem), linear-gradient(transparent 72%, #17120e80);
+  }
+  // The hills are for the picture without a ground of its own.
+  :global([data-hills]) { display: none; }
+}
+// The shade is only where the writing is: the top line, the clock on the left, the times of Fajr and Isha below.
+.sky:not([data-live])::before {
+  background:
+    linear-gradient(#17120e80, #17120e47 3.5rem, transparent 7rem),
+    radial-gradient(15rem 11rem at 5rem 6.5rem, #17120e8c, #17120e59 50%, transparent),
+    linear-gradient(transparent 72%, #17120e80);
+}
+.sky[data-sky='night']:not([data-live])::before { background: linear-gradient(#17120e4d, transparent 9rem), linear-gradient(transparent 76%, #17120e80); }
+
+// Photographs of one mosque from one place: only the sky and the light differ. They fill the whole screen, the square
+// goes on under the cards. This is put into the list, so the ground of the mosque is always right above it.
+.picture {
+  --sky: 100lvh;
+  position: absolute;
+  z-index: -1;
+  inset: calc(-1 * var(--sky)) calc(50% - 50vw) calc(-1 * (var(--tab-bar-h, 0px) + var(--mini-player-h, 0px)));
+  overflow: hidden;
+  background: #17120e;
+  pointer-events: none;
+
+  img {
+    position: absolute;
+    top: var(--sky);
+    left: 0;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    // This part of the picture is above the list, the rest is under it.
+    transform: translateY(-50.77%);
+    transition: filter 1.6s ease;
+  }
+  // The cards are easier to read on a darker ground, the snow most of all.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: var(--sky) 0 0;
+    background: linear-gradient(#17120e80, #17120e66 30%, #17120e99);
   }
 }
-
-// The mosque stands on the horizon, behind the way of the sun. On the other sides the picture melts
-// into the sky, so it has no edges. The pictures of the day and of the night are one over the other.
-.day, .night {
-  position: absolute;
-  z-index: -2;
-  // Down to the ground of SunPath.
-  inset: auto calc(-1 * var(--side)) 2.2rem;
-  height: 15rem;
-  // The mosque stands at 0.87 of the height of both pictures; what is lower does not fit in.
-  background:
-    linear-gradient(var(--pt-tint), var(--pt-tint-low) 75%),
-    url('../../../../assets/prayer-morning.webp') 100% 0 / auto 115% no-repeat;
-  background-blend-mode: multiply, normal;
-  filter: brightness(var(--pt-bright)) var(--pt-weather);
-  mask-image: linear-gradient(transparent, #000 45%), linear-gradient(90deg, transparent 12%, #000 72%);
-  mask-composite: intersect;
-  transition: opacity 1.6s ease, filter 1.6s ease;
-  opacity: calc(1 - var(--pt-night));
-  pointer-events: none;
-}
-.night {
-  background: url('../../../../assets/prayer-twilight.webp') 100% 0 / auto 115% no-repeat;
-  // This one has a moon of its own beside the mosque, and the moon is on the way already.
-  mask-image: linear-gradient(transparent, #000 26%), linear-gradient(90deg, transparent 48%, #000 62%);
-  opacity: var(--pt-night);
-}
+.picture[data-weather='rain'] img { filter: brightness(0.82) saturate(0.8); }
+:global(html[data-theme='dark']) .picture:not([data-night]) img { filter: brightness(0.8); }
 
 .air {
   position: absolute;
   z-index: -1;
-  inset: 0 calc(-1 * var(--side)) 1.75rem;
-  border-radius: 1.5rem 1.5rem 0 0;
+  inset: 0 var(--out) 1.75rem;
   overflow: hidden;
   pointer-events: none;
 
@@ -89,37 +94,5 @@
   height: 100%;
   color: var(--pt-drops);
   mask-image: linear-gradient(#000 88%, transparent);
+  .sky[data-weather='snow'] & { color: #fff; }
 }
-
-.stars {
-  position: absolute;
-  inset: 0 0 45%;
-  background:
-    radial-gradient(circle at 8% 62%, #ffe9c8 0 1px, transparent 1.6px),
-    radial-gradient(circle at 21% 20%, #ffe9c8b3 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 37% 11%, #ffe9c8 0 1px, transparent 1.6px),
-    radial-gradient(circle at 46% 34%, #ffe9c899 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 55% 9%, #ffe9c8b3 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 61% 52%, #ffe9c8 0 1px, transparent 1.6px),
-    radial-gradient(circle at 72% 27%, #ffe9c8b3 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 79% 13%, #ffe9c8 0 1.1px, transparent 1.7px),
-    radial-gradient(circle at 88% 38%, #ffe9c899 0 0.8px, transparent 1.4px),
-    radial-gradient(circle at 95% 60%, #ffe9c8b3 0 0.9px, transparent 1.5px);
-}
-
-.cloud {
-  position: absolute;
-  top: -6%;
-  left: 34%;
-  width: 62%;
-  height: 24%;
-  border-radius: 50%;
-  background: var(--pt-cloud);
-  filter: blur(16px);
-  animation: come 1.6s ease backwards, drift 38s ease-in-out infinite alternate;
-
-  &:nth-of-type(2) { top: 14%; left: 58%; width: 50%; height: 16%; animation-duration: 1.6s, 51s; animation-direction: normal, alternate-reverse; }
-  &:nth-of-type(3) { top: 4%; left: -14%; width: 56%; height: 18%; animation-duration: 1.6s, 63s; }
-  @media (prefers-reduced-motion: reduce) { animation: none; }
-}
-@keyframes drift { from { transform: translateX(-14%); } to { transform: translateX(18%); } }

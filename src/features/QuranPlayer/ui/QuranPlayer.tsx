@@ -4,6 +4,7 @@ import { ChevronDown, Pause, Play, Repeat1, X } from 'lucide-react'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { reciters } from 'features/QuranReader/constants/reciters'
 import eveningCover from 'assets/prayer-twilight.webp'
@@ -63,6 +64,7 @@ export const QuranPlayer = () => {
   const player = useQuranPlayer()
   const { current, queue, interrupted } = player
   const [tab, setTab] = useState<'queue' | 'pick'>('queue')
+  useBackToClose(player.expanded, () => player.setExpanded(false))
   const drag = useSheetDrag(() => player.setExpanded(false))
 
   // A word or a name lasts a second and is highlighted on the page. Meanwhile the player

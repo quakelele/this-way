@@ -42,3 +42,17 @@
     }
   }
 }
+
+// Over the sunset of the prayer page, the same in both themes.
+.tabs[data-glass] {
+  background: rgba(30, 21, 15, 0.9);
+  box-shadow: none;
+
+  a {
+    &, &:hover { color: #f6ede2; }
+    &[aria-current='page'] {
+      color: #ffab57;
+      span { background: rgba(255, 171, 87, 0.16); }
+    }
+  }
+}

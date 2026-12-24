@@ -1,13 +1,27 @@
+// The sky takes the height that is left, so the panel always ends at the tabs.
 .container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+
+  > [data-sky] {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    // The way of the sun ends right at the panel.
+    > :last-child { margin-bottom: 0; }
+  }
 }
 
 .header {
   position: relative;
+  // The mosque behind is turned with a finger.
+  pointer-events: none;
+  button { pointer-events: auto; }
   // Above the flash of the sun.
   z-index: 1;
-  min-height: 12rem;
-  padding: 0.375rem 0 1.125rem;
 }
 
 .locationBar {
@@ -15,7 +29,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-  margin-bottom: 0.55rem;
+  color: var(--pt-on-sky);
+  // The whole of it is in the window of the city.
+  small {
+    flex: 1;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
 }
 
 .city,
@@ -24,28 +48,18 @@
   align-items: center;
   gap: 0.4rem;
   min-height: 44px;
-  border-radius: 0.5rem;
   color: var(--pt-on-sky);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
 
-  &:hover {
-    color: var(--prayer-accent);
-  }
+  &:hover { color: var(--prayer-accent); }
 }
 
 .city {
   min-width: 0;
   text-align: start;
-
-  span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  svg {
-    flex: none;
-  }
+  span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  svg { flex: none; }
 }
 
 .settings {
@@ -55,116 +69,152 @@
   margin-right: -0.625rem;
 }
 
-.pin {
-  color: var(--prayer-accent);
-  flex: none;
-}
+.pin { color: var(--prayer-accent); flex: none; }
+
+// The date and the next prayer are as wide as the clock.
+.column { width: fit-content; }
 
 .time {
-  font-size: clamp(4.5rem, 21vw, 6.25rem);
+  margin-top: 0.75rem;
+  width: fit-content;
+  color: var(--pt-time);
+  font-size: 4.25rem;
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.045em;
-  // A little volume: the light is on the top of the digits, and a soft shadow is under them.
-  background: linear-gradient(#ffffff4d, #fff0 55%, #0000004d) var(--pt-time);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 -1px 0 #ffffff59) drop-shadow(0 4px 5px #3d1c0647);
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
+// useFitWidth makes it as wide as the clock.
 .date {
-  margin: 0.5rem 0 1rem 0.15rem;
-  color: var(--pt-on-sky);
-  font-size: clamp(1.15rem, 5vw, 1.4rem);
-  font-weight: 600;
-  line-height: 1.25;
-  text-shadow: 0 0 10px var(--pt-glow);
-  p { padding-top: 0.2rem; font-size: 0.9375rem; font-weight: 500; }
-}
-
-// A small widget of the same glass as the panel of the prayers.
-.nextPrayer {
-  display: inline-flex;
-  align-items: center;
-  max-width: 100%;
-  gap: 0.7rem;
-  padding: 0.45rem 1rem 0.45rem 0.45rem;
-  border-radius: 0.875rem;
-  background: linear-gradient(var(--pt-pill), var(--pt-pill-low));
-  backdrop-filter: var(--glass);
-  box-shadow:
-    inset 0 1px var(--glass-edge), inset 0 0 0 1px var(--glass-light),
-    inset 0 -1rem 1rem -1rem var(--glass-shade), 0 0.6rem 1.25rem -0.6rem var(--glass-fall);
-  color: var(--pt-on-sky);
-
-  i {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: 0.6rem;
-    background: linear-gradient(var(--pt-chip), var(--pt-chip-low));
-    box-shadow: inset 0 1px #ffffff40, 0 2px 6px -2px #2b1a0c4d;
-    color: var(--pt-chip-ink);
-  }
-  > span { min-width: 0; font-size: 0.9375rem; font-weight: 500; line-height: 1.3; }
-  small { display: block; font-size: 0.8125rem; line-height: 1.3; }
-  strong { color: var(--prayer-accent); font-weight: 700; }
-}
-
-.notice { margin-bottom: 0.6rem; }
-
-// One panel, as on the pictures of the user: past prayers are pale, the current one stands out of the panel.
-.prayerList {
-  // Above the scene, which goes on under it.
-  position: relative;
+  width: fit-content;
   margin: 0;
-  padding: 0.5rem;
-  list-style: none;
-  border-radius: 1.75rem;
-  background: linear-gradient(var(--pt-row), var(--pt-row-low));
-  backdrop-filter: var(--glass);
-  box-shadow:
-    inset 0 1px var(--glass-edge), inset 0 0 0 1px var(--glass-light), inset 0 2.5rem 2.5rem -2.25rem var(--glass-light),
-    inset 0 -2.5rem 2.5rem -2rem var(--glass-shade), 0 1.25rem 2.25rem -1rem var(--glass-fall);
-  color: var(--pt-ink);
+  color: var(--pt-on-sky);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-shadow: 0 0 10px var(--pt-glow);
 }
+
+.next {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.7rem;
+  align-items: center;
+  color: #fff6e6;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+
+  > i { grid-row: 1 / 3; display: grid; color: #ffe2b0; }
+  > b { justify-self: start; font-size: 1.125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+}
+
+// Two flags without a pole, they wave in the air.
+.flags { margin-top: 0.8rem; }
+
+.weather {
+  width: fit-content;
+  margin-top: 0.6rem;
+  padding: 0.15rem 0.6rem 0.15rem 0.7rem;
+  color: #fff6e6;
+  white-space: nowrap;
+  --pt-soon: #ffcb85;
+
+  p { font-size: 0.8125rem; font-weight: 500; line-height: 1.3; }
+}
+
+// The sign of the prayer that comes next slowly glows.
+.glow {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+
+  svg { position: relative; animation: glow 3.6s ease-in-out infinite alternate; }
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -0.55rem;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, color-mix(in srgb, currentColor 55%, transparent), transparent);
+    animation: halo 3.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes glow { from { opacity: 0.7; } to { opacity: 1; } }
+@keyframes halo { from { opacity: 0.1; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .glow svg, .glow::before { animation: none; } }
+
+// Under the cards the photograph goes on (SkyPicture), and the live scene as its own reflection (MosqueView).
+.below {
+  position: relative;
+  margin-inline: calc(-1 * clamp(0.75rem, 4vw, 1.1875rem));
+  padding: 0.25rem 10px 5px;
+
+  // The same shade as at the bottom of the sky.
+  &[data-live]::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 calc(50% - 50vw) calc(-1 * (var(--tab-bar-h, 0px) + var(--mini-player-h, 0px)));
+    background: linear-gradient(#17120e80, #17120e73 30%, #17120ea6);
+  }
+}
+
+.floor {
+  position: absolute;
+  z-index: -2;
+  // FLOOR_OVERLAP in MosqueView.
+  top: -28px;
+  left: calc(50% - 50vw);
+  width: 100vw;
+  // The blur would show the background at the sides.
+  transform: scaleX(1.05);
+  height: calc(100% + 28px + var(--tab-bar-h, 0px) + var(--mini-player-h, 0px));
+  background: #3a2a1e;
+  filter: blur(5px);
+}
+
+.notice { margin-bottom: 0.5rem; }
+
+// Every prayer is a card of dark glass, the same in both themes.
+.panel {
+  --gap: 5px;
+  --card: linear-gradient(105deg, rgba(74, 56, 46, 0.62), rgba(26, 19, 16, 0.6) 45%, rgba(38, 25, 18, 0.55));
+  --edge: rgba(255, 196, 140, 0.3);
+  --blur: none;
+  position: relative;
+  color: #fff9f0;
+}
+
+// Real glass: under it is a still photograph, so the blur is counted once.
+.below:not([data-live]) .panel {
+  --card: linear-gradient(105deg, rgba(58, 43, 35, 0.6), rgba(26, 19, 16, 0.62) 45%, rgba(38, 25, 18, 0.6));
+  --edge: rgba(255, 214, 170, 0.34);
+  --blur: blur(9px) saturate(140%);
+}
+
+.prayerList { display: grid; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
 
 .prayerItem {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.875rem;
-  min-height: 3.8rem;
-  padding: 0.5rem 0.875rem 0.5rem 0.5rem;
+  gap: 1rem;
+  min-height: 48px;
+  padding: 0 0.875rem;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--card);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
 
-  // The lines begin at the names, and there are none around the current prayer.
-  & + &:not([aria-current])::before {
-    content: '';
-    position: absolute;
-    inset: 0 0.875rem auto 4.1rem;
-    height: 1px;
-    background: var(--pt-line);
-  }
-  &[aria-current] + &::before { display: none; }
-
-  > time { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  > time { font-size: 1.1875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 }
 
-.icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.8rem;
-  background: linear-gradient(var(--pt-chip), var(--pt-chip-low));
-  box-shadow: inset 0 1px #ffffff40, 0 3px 8px -2px #2b1a0c4d;
-  color: var(--pt-chip-ink);
-}
+.icon { flex: none; display: grid; place-items: center; width: 24px; color: #ffb978; }
 
 .names {
   flex: 1;
@@ -174,48 +224,102 @@
   align-items: flex-start;
 
   b { font-size: 1.0625rem; font-weight: 600; line-height: 1.4rem; }
-  b small { margin-left: 0.5rem; font-size: 0.8125rem; font-weight: 600; }
-  span { color: var(--pt-muted); font-family: 'Amiri', serif; font-size: 1.05rem; line-height: 1.35rem; }
-  em { color: var(--pt-soon); font-size: 0.8125rem; font-style: normal; font-weight: 600; line-height: 1.2rem; }
+  b small { margin-left: 0.6rem; color: #ffc65c; font-size: 0.8125rem; font-weight: 600; }
+  > span { color: #e4d3bf; font-family: 'Amiri', serif; font-size: 1rem; line-height: 1.15rem; }
+  em { color: #e4d3bf; font-size: 0.8125rem; font-style: normal; font-weight: 500; line-height: 1.15rem; }
 }
 
-.prayerItem[data-passed] {
-  .names b, > time { color: var(--pt-muted); font-weight: 500; }
+.prayerItem[data-passed] .icon { color: #dcc0a8; }
+
+// The next one is in the gold of the way of the sun, and slowly glows. Only the opacity moves: it is cheap for a phone.
+.prayerItem[data-soon] {
+  border-color: rgba(255, 213, 143, 0.62);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    box-shadow: inset 0 0 16px #ffc56b66, 0 0 12px #ffc56b73;
+    pointer-events: none;
+    animation: breathe 2.6s ease-in-out infinite alternate;
+  }
+  .names, > time { animation: shine 2.6s ease-in-out infinite alternate; }
+  .icon svg, .icon::before { animation-duration: 2.6s; }
+  .icon { color: #ffd58f; }
+  .names b, .names em, > time { color: #ffe6b8; text-shadow: 0 0 10px #ffc56b99; }
+  .names b, > time { font-weight: 700; }
+}
+@keyframes shine { from { opacity: 0.8; } to { opacity: 1; } }
+@keyframes breathe { from { opacity: 0.25; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .prayerItem[data-soon] { &::after, .names, > time { animation: none; } }
 }
 
-// It is the same in any weather.
+// The current one burns: a bright edge on the left and the light around it.
 .prayerItem[aria-current] {
-  min-height: 4.6rem;
-  margin: 0.125rem -0.25rem;
-  padding: 0.5rem 1.125rem 0.75rem 0.5rem;
-  border-radius: 1.25rem;
-  background: linear-gradient(#d07a38f2, #b3581cf2 45%, #984510f2);
-  box-shadow: inset 0 1px #ffe0bcd9, inset 0 0 0 1px #ffc48a40, inset 0 1.5rem 1.5rem -1.25rem #ffd9ae66, 0 0.6rem 1.25rem -0.5rem #7a350a80;
-  color: #fffdf9;
+  min-height: 58px;
+  border-color: #f08a2c;
+  background: linear-gradient(100deg, #a84c0c, #7a3509 45%, #8f420d);
+  box-shadow: inset 3px 0 0 #ffb52e, inset 0 0 14px #ff8a1f59, 0 0 12px #e8741466;
 
-  .icon { width: 3.1rem; height: 3.1rem; border-radius: 0.9rem; background: linear-gradient(#ffeccb, #f2b46e); color: #5a2a08; }
+  .icon { color: #ffc65c; }
   .names b { font-size: 1.25rem; font-weight: 700; line-height: 1.6rem; }
-  .names span { color: #ffe3c4; }
+  .names > span { color: #ffe9d0; }
   > time { font-size: 1.5rem; font-weight: 700; }
 }
 
-.passed {
-  position: absolute;
-  inset: auto 1.375rem 0.4rem;
-  height: 3px;
-  border-radius: 2px;
-  background: #ffffff40;
-  i { display: block; height: 100%; min-width: 3px; border-radius: inherit; background: #ffe3b8; transition: width 1s ease; }
+// Tall screens.
+@media (min-height: 860px) {
+  .panel { --gap: 6px; }
+  .prayerItem { min-height: 51px; }
+  .prayerItem[aria-current] { min-height: 61px; }
+}
+
+// Low screens: the words go down beside the way of the sun, where it is still low, and the rows are closer.
+@media (max-height: 835px) {
+  .below { padding-top: 0; padding-bottom: 4px; }
+  .locationBar { min-height: 40px; }
+  .city, .settings { min-height: 40px; }
+  .time { margin-top: 0.2rem; font-size: 3.75rem; }
+  .flags { margin-top: 0.45rem; }
+  .weather { margin-top: 0.5rem; padding-block: 0; }
+  .next { padding-block: 0.2rem; line-height: 1.2; > b { font-size: 1.0625rem; } }
+  .container > [data-sky]:not([data-live]) > :last-child { margin-top: -2.4rem; }
+  .panel { --gap: 4px; }
+  .prayerItem { min-height: 45px; }
+  .prayerItem[aria-current] { min-height: 52px; }
+}
+@media (max-height: 689px) {
+  .time { font-size: 3.5rem; }
+  .panel { --gap: 4px; }
+  .prayerItem { min-height: 44px; }
+  .prayerItem[aria-current] { min-height: 50px; }
+}
+
+// The lowest ones: the plate is in one line, over the way of the sun.
+@media (max-height: 669px) {
+  .time { margin-top: 0; font-size: 3rem; }
+  .flags { margin-top: 0.2rem; }
+  [data-sky]:not([data-live]) .column {
+    width: auto;
+    .next { display: flex; width: fit-content; min-height: 1.75rem; }
+    // There is no room below: beside the clock, only the sign and the degrees.
+    .weather { position: absolute; bottom: calc(100% + 1.9rem); left: 7.75rem; margin: 0; span { display: none; } }
+  }
+  .prayerItem { min-height: 43px; }
+}
+
+// On a tablet the hills are narrower than the screen, so they melt into it.
+@media (min-width: 600px) {
+  .container > [data-sky]:not([data-live]) > :last-child { mask: linear-gradient(90deg, transparent, #000 3.4% 96.6%, transparent) no-clip; }
 }
 
 // The smallest phones.
 @media (max-width: 359px) {
-  .prayerItem, .prayerItem[aria-current] { gap: 0.6rem; }
+  .prayerItem { gap: 0.7rem; }
   .prayerItem[aria-current] {
-    padding-right: 0.8rem;
-    .names b { font-size: 1.0625rem; }
-    .names b small { margin-left: 0.3rem; font-size: 0.75rem; }
+    .names b { font-size: 1.125rem; }
     > time { font-size: 1.25rem; }
   }
-  .names em { font-size: 0.75rem; white-space: nowrap; }
 }

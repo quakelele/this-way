@@ -21,6 +21,7 @@ import { TafsirSheet } from 'features/Tafsir/ui/TafsirSheet'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
 import { useMediaQuery } from 'shared/hooks/useMediaQuery'
 import { ROUTE } from 'shared/lib/constants'
+import { SectionLink } from 'shared/ui/SectionLink/SectionLink'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import styles from './BookmarkReader.module.scss'
 
@@ -219,9 +220,9 @@ export const BookmarkReader = () => {
   return (
     <main className={styles.page} style={style} data-reading-page data-flat-page>
       <header className={styles.head}>
-        <Link className={styles.back} to={`/${ROUTE.READER}`} aria-label={t('Все суры')}>
+        <SectionLink className={styles.back} to={`/${ROUTE.READER}`} aria-label={t('Все суры')}>
           <ArrowLeft size={20} aria-hidden="true" />
-        </Link>
+        </SectionLink>
         <h1>{t('Закладки')}</h1>
         {showAyahs && tracks.length > 0 && (
           <button type="button" className={styles.listen} onClick={() => playQueue(tracks)} title={t('Слушать закладки')}>

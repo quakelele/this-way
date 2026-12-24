@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { PrayerLocation } from 'app/store/slice/locationForm'
 import type { Weather } from '../utils/weather'
+import { previewWeather } from 'shared/lib/previewTime'
 
 const CACHE_KEY = 'weather-now'
 const FRESH_FOR = 30 * 60 * 1000
@@ -77,5 +78,6 @@ export function useWeather(location: PrayerLocation | null): Weather | null {
     }
   }, [place])
 
+  if (previewWeather) return previewWeather
   return saved && saved.place === place ? saved.weather : null
 }

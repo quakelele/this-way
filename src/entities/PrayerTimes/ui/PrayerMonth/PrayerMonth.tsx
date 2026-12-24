@@ -12,6 +12,7 @@ import type { TodayPrayerTime } from 'entities/PrayerTimes/model/types'
 import { parsePrayers } from 'entities/PrayerTimes/utils/schedule'
 import type { Timetable } from 'entities/PrayerTimes/utils/timetable'
 import { useLocalizedDate } from 'shared/hooks/useLocalizedDate'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { ShareSheet } from '../ShareSheet/ShareSheet'
 import styles from './PrayerMonth.module.scss'
@@ -27,12 +28,13 @@ const COLUMNS = [
 ] as const
 const HEAD = COLUMNS.map(([, label]) => label)
 
-/** Two cards under the list: the timetable of the month, and a picture of today to send. */
+/** Two buttons under the list, in the same panel: the timetable of the month, and a picture of today to send. */
 export const PrayerMonth = ({ location, today, prayers }: PrayerMonthProps) => {
   const { t } = useTranslation()
   const lang = useSelector((state: RootState) => state.language.lang.localLanguage) || 'ru'
   const localizedDate = useLocalizedDate(today)
   const [open, setOpen] = useState(false)
+  useBackToClose(open, () => setOpen(false))
   // Only this month and the next: those are kept for the time without the internet.
   const [isNext, setIsNext] = useState(false)
   const [shared, setShared] = useState<{ table: Timetable; name: string } | null>(null)
@@ -74,14 +76,10 @@ export const PrayerMonth = ({ location, today, prayers }: PrayerMonthProps) => {
     <>
       <div className={styles.cards}>
         <button type="button" onClick={() => { setIsNext(false); setOpen(true) }}>
-          <i><CalendarDays size={20} aria-hidden="true" /></i>
-          <b>{t('Расписание')}</b>
-          <span>{t('на весь месяц')}</span>
+          <CalendarDays size={20} aria-hidden="true" /> {t('На месяц')}
         </button>
         <button type="button" onClick={shareDay}>
-          <i><Share2 size={20} aria-hidden="true" /></i>
-          <b>{t('Поделиться')}</b>
-          <span>{t('время на сегодня')}</span>
+          <Share2 size={20} aria-hidden="true" /> {t('Поделиться')}
         </button>
       </div>
 

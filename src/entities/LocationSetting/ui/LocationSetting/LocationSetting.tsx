@@ -5,9 +5,10 @@ import type { ReactNode } from 'react'
 import { Navigation } from 'lucide-react'
 import styles from './LocationSetting.module.scss'
 import { SettingItem } from 'features/Settings/ui/SettingItem/SettingItem'
-import { useLocationWithSearch } from 'entities/LocationSetting/hooks/useLocationWithSearch'
+import { usePlace } from 'entities/LocationSetting/hooks/usePlace'
 import { methods, recommendedMethod } from 'entities/LocationSetting/lib/methods'
 import { UNKNOWN_CITY } from 'entities/LocationSetting/lib/places'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 
 interface LocationSettingProps {
@@ -19,9 +20,10 @@ interface LocationSettingProps {
 export const LocationSetting = ({ children, bare }: LocationSettingProps) => {
   const {
     location, loading, busy, error, places, searchCity, autoDetect, selectPlace, changeCalculation, clearSearch,
-  } = useLocationWithSearch()
+  } = usePlace()
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
+  useBackToClose(open, () => setOpen(false))
   const [city, setCity] = useState('')
   // Only a method picked in this window; until then the current one is shown.
   const [picked, setPicked] = useState<number>()

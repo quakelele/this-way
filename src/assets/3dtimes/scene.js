@@ -379,19 +379,19 @@ function makeSky() {
 
 /* ---------- осадки, листья, птицы ---------- */
 function weatherFx(scene) {
-  const quad = (n, extra) => { const b = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = b.index; g.setAttribute('position', b.attributes.position); const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = rnd(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = 0; g.userData.n = n; return g; };
+  const quad = (n) => { const b = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(); g.index = b.index; g.setAttribute('position', b.attributes.position); const a = new Float32Array(n * 4); for (let i = 0; i < a.length; i++) a[i] = rnd(); g.setAttribute('aS', new THREE.InstancedBufferAttribute(a, 4)); g.instanceCount = 0; g.userData.n = n; return g; };
   const add = (g, u, vs, fs, o = {}) => { const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, side: THREE.DoubleSide, ...o })); m.frustumCulled = false; m.layers.set(1); scene.add(m); return m; };
   const col = { value: C('#fff') };
-  const rain = add(quad(15000), { off: { value: new V3() }, vel: { value: new V3() }, cam: { value: new V3() }, col }, `attribute vec4 aS;uniform vec3 off,vel,cam;varying float vA;varying vec2 vP;
+  const rain = add(quad(15000), { off: { value: new V3() }, vel: { value: new V3() }, cam: { value: new V3() }, col, big: { value: 1 } }, `attribute vec4 aS;uniform vec3 off,vel,cam;uniform float big;varying float vA;varying vec2 vP;
     void main(){vec3 B=vec3(70.,34.,70.);vec3 c=cam+vec3(0.,8.,0.)-vec3(0.,0.,32.);vec3 p=mod(aS.xyz*B+off*(.85+.3*aS.w)-c+B*.5,B)-B*.5+c;vec3 dir=normalize(vel);vec3 vd=normalize(p-cam);vec3 sd=normalize(cross(dir,vd));float D=length(p-cam);
-     vec3 w=p+dir*position.y*(.55+.5*aS.w)+sd*position.x*(.009+D*.0009);vP=position.xy;vA=smoothstep(1.5,5.,D)*smoothstep(62.,25.,D)*(.35+.65*aS.w)*step(0.,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+     vec3 w=p+dir*position.y*(.55+.5*aS.w)*big+sd*position.x*(.009+D*.0009)*big;vP=position.xy;vA=smoothstep(1.5,5.,D)*smoothstep(62.,25.,D)*(.35+.65*aS.w)*step(0.,p.y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     `uniform vec3 col;varying float vA;varying vec2 vP;void main(){gl_FragColor=vec4(col*1.25,vA*.50*(1.-abs(vP.x)*2.)*smoothstep(-.5,.1,vP.y));}`);
   const splash = add(quad(2600), { t: U.uT, col }, `attribute vec4 aS;uniform float t;varying vec2 vP;varying float vL;void main(){float k=t*2.4+aS.w*9.;float id=floor(k);vL=fract(k);vec2 r=fract(aS.xy+vec2(id*.618,id*.381)*(1.+aS.z));vec3 p=vec3((r.x-.5)*70.,.05,62.+r.y*80.);vP=position.xy*2.;vec3 w=p+vec3(position.x,0.,position.y)*(.06+.42*vL);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
     `uniform vec3 col;varying vec2 vP;varying float vL;void main(){float r=length(vP);float a=smoothstep(.62,.86,r)*smoothstep(1.,.88,r)*(1.-vL);gl_FragColor=vec4(col*1.3,a*.55);}`);
-  const snow = add(quad(16000), { off: { value: new V3() }, cam: { value: new V3() }, col, t: U.uT }, `attribute vec4 aS;uniform vec3 off,cam;uniform float t;varying float vA;varying vec2 vP;
+  const snow = add(quad(16000), { off: { value: new V3() }, cam: { value: new V3() }, col, t: U.uT, big: { value: 1 } }, `attribute vec4 aS;uniform vec3 off,cam;uniform float t,big;varying float vA;varying vec2 vP;
     void main(){vec3 B=vec3(76.,36.,76.);vec3 c=cam+vec3(0.,9.,0.)-vec3(0.,0.,30.);vec3 s=vec3(sin(t*.9+aS.w*40.),0.,cos(t*.7+aS.x*50.))*(.25+.5*aS.z);vec3 p=mod(aS.xyz*B+off*(.65+.7*aS.w)+s-c+B*.5,B)-B*.5+c;vec4 v=viewMatrix*vec4(p,1.);float D=-v.z;
-     v.xy+=position.xy*(.05+.09*aS.w*aS.w+D*.0011);vP=position.xy*2.;vA=smoothstep(1.2,4.,D)*smoothstep(68.,30.,D)*step(0.,p.y)*(.55+.45*aS.x);gl_Position=projectionMatrix*v;}`,
-    `uniform vec3 col;varying float vA;varying vec2 vP;void main(){float r=length(vP);gl_FragColor=vec4(col*1.55,vA*smoothstep(1.,.25,r)*.92);}`);
+     v.xy+=position.xy*(.03+.085*aS.w*aS.w*aS.w+D*.0009)*big;vP=position.xy*2.;vA=smoothstep(1.2,4.,D)*smoothstep(68.,30.,D)*step(0.,p.y)*(.55+.45*aS.x);gl_Position=projectionMatrix*v;}`,
+    `uniform vec3 col;varying float vA;varying vec2 vP;void main(){float r=length(vP);gl_FragColor=vec4(mix(col,vec3(max(col.r,max(col.g,col.b))),.85)*1.7,vA*smoothstep(1.,.25,r)*.95);}`);
   const leaves = add(quad(170), { off: { value: new V3() }, t: U.uT, col }, `attribute vec4 aS;uniform vec3 off;uniform float t;varying vec2 vP;varying float vS;void main(){vec3 B=vec3(80.,9.,60.);vec3 p=mod(aS.xyz*B+off*(.5+.6*aS.w),B)+vec3(-40.,.1,36.);p.y=p.y*p.y/9.+sin(t*2.+aS.w*30.)*.25+.15;float a=t*(2.+4.*aS.w)+aS.x*20.;vec3 X=vec3(cos(a),sin(a*.7),sin(a)),Y=vec3(-sin(a)*.4,cos(a*.7),cos(a)*.7);vP=position.xy*2.;vS=aS.z;gl_Position=projectionMatrix*viewMatrix*vec4(p+(X*position.x+Y*position.y*.55)*.26,1.);}`,
     `uniform vec3 col;varying vec2 vP;varying float vS;void main(){if(abs(vP.y)>1.-vP.x*vP.x)discard;gl_FragColor=vec4(mix(vec3(.42,.12,.015),vec3(.62,.30,.06),vS)*(.35+col),1.);}`, { depthWrite: true, transparent: false });
   // птицы
@@ -425,15 +425,15 @@ export function weatherFromCode(code) {
 }
 
 /* ---------- сборка ---------- */
-export function createScene(canvas, phone = false) {
+export function createScene(canvas, phone) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1;
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2('#fff', 0.002);
-  const camera = new THREE.PerspectiveCamera(37, 1.6, 0.3, 2000); camera.layers.enable(1); camera.position.set(-9, 10.5, 148); /* как в loop, иначе первый кадр прыгает */
-  const ctl = new OrbitControls(camera, canvas); ctl.target.set(0, 18.5, 0); ctl.enableDamping = true; ctl.dampingFactor = 0.05; ctl.enableZoom = ctl.enablePan = false; ctl.rotateSpeed = 0.25; ctl.minAzimuthAngle = -0.55; ctl.maxAzimuthAngle = 0.55; ctl.minPolarAngle = 1.5; ctl.maxPolarAngle = 1.672; canvas.style.touchAction = 'pan-y'; ctl.update();
+  const camera = new THREE.PerspectiveCamera(37, 1.6, 0.3, 2000); camera.layers.enable(1); camera.position.set(...(phone ? [25.1, 10.5, 146] : [-9, 10.5, 148])); /* как в loop, иначе первый кадр прыгает */
+  const ctl = new OrbitControls(camera, canvas); ctl.target.set(0, 18.5, 0); ctl.enableDamping = true; ctl.dampingFactor = 0.05; ctl.enableZoom = ctl.enablePan = false; ctl.rotateSpeed = 0.25; ctl.minAzimuthAngle = -0.55; ctl.maxAzimuthAngle = 0.55; ctl.minPolarAngle = 1.5; ctl.maxPolarAngle = 1.672; canvas.style.touchAction = phone ? 'none' : 'pan-y'; if (phone) { ctl.minAzimuthAngle = -0.17; ctl.maxAzimuthAngle = 0.17; /* дальше мечеть закрывают деревья */ } ctl.update();
 
   const sky = makeSky(); scene.add(sky.mesh);
-  const sun = new THREE.DirectionalLight('#fff', 1); sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 80, bottom: -80, near: 10, far: 520 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12; sun.shadow.radius = 2.2; scene.add(sun, sun.target); sun.target.position.set(0, 4, 26);
+  const sun = new THREE.DirectionalLight('#fff', 1); sun.castShadow = true; sun.shadow.mapSize.setScalar(phone ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -95, right: 95, top: 80, bottom: -80, near: 10, far: 520 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.12; sun.shadow.radius = 2.2; scene.add(sun, sun.target); sun.target.position.set(0, 4, 26);
   const hemi = new THREE.HemisphereLight('#fff', '#a08060', 1), fill = new THREE.DirectionalLight('#fff', 0.5); fill.position.set(-30, 40, 90); scene.add(hemi, fill);
   const lit = build(scene); trees(scene); const bulb = cloth(scene); const fx = weatherFx(scene); const mist = haze(scene); const folk = people(scene);
 
@@ -444,7 +444,7 @@ export function createScene(canvas, phone = false) {
   const hills = [[-420, 34, 0.7], [-640, 78, 0.35]].map(([z, h, k], n) => { const g = new THREE.PlaneGeometry(1700, h, 220, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); const y = p.getY(i) > 0 ? h * (0.35 + 0.28 * sin(x * 0.006 + n * 2) + 0.16 * sin(x * 0.017 + 1) + 0.06 * sin(x * 0.05 + n) + 0.02 * sin(x * 0.19)) : -4; p.setY(i, y); } const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ fog: false })); m.position.z = z; scene.add(m); return [m.material, k]; });
 
   // мокрая площадь: отражения
-  const mirror = new Reflector(new THREE.PlaneGeometry(200, 134), { textureWidth: 1024, textureHeight: 640, clipBias: 0.002, multisample: 0, shader: { name: 'wet', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, ...U }, vertexShader: `uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 vW;void main(){vUv=textureMatrix*vec4(position,1.);vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `
+  const mirror = new Reflector(new THREE.PlaneGeometry(200, 134), { textureWidth: phone ? 512 : 1024, textureHeight: phone ? 320 : 640, clipBias: 0.002, multisample: 0, shader: { name: 'wet', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, ...U }, vertexShader: `uniform mat4 textureMatrix;varying vec4 vUv;varying vec3 vW;void main(){vUv=textureMatrix*vec4(position,1.);vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `
       uniform sampler2D tDiffuse;varying vec4 vUv;varying vec3 vW;uniform float uT,uW,uWet,uSnow,uRain;${NOISE}
       vec2 ring(vec2 p,float s){vec2 i=floor(p),f=fract(p)-.5;float r=h12(i+s);float k=uT*1.5+r*7.;vec2 o=(vec2(h12(i+floor(k)+s),h12(i+floor(k)*1.7+3.+s))-.5)*.5;f-=o;float l=fract(k),d=length(f);return normalize(f+1e-4)*sin((d-l*.45)*46.)*smoothstep(.09,.0,abs(d-l*.45))*(1.-l);}
       void main(){vec3 V=normalize(cameraPosition-vW);float D=length(cameraPosition-vW);vec2 p=vW.xz;vec2 n=(vec2(vn(p*1.3+uT*.6*uW),vn(p*1.3+9.-uT*.5*uW))-.5)*(.006+.03*uW*uWet);n+=(vec2(vn(p*.35),vn(p*.35+7.))-.5)*.012;
@@ -465,12 +465,12 @@ export function createScene(canvas, phone = false) {
   const pm = new THREE.PMREMGenerator(renderer), envScene = new THREE.Scene(), envSky = new THREE.Mesh(sky.mesh.geometry, sky.mesh.material); envScene.add(envSky); let env = null, envKey = '', envAt = -9;
 
   /* состояние: к цели идём плавно */
-  const S = { phi: 0.5, moonX: 0, moonAlt: 0.6, phase: 0.45, weather: 'clear', wind: 5, blue: 0, crowd: 0, people: true, rush: false };
+  const S = { phi: 0.5, moonX: 0, moonAlt: 0.6, phase: 0.45, weather: 'clear', amount: 0.62, wind: 5, blue: 0, crowd: 0, people: true, rush: false };
   const W = { ...WEATHER.clear, wind: 5, snowCover: 0, wet: 0.12, blue: 0 };
   let clock = 0, first = true, crowd = 0;
   function update(dt) {
-    const T = WEATHER[S.weather], k = first ? 1 : 1 - exp(-dt * 0.9); for (const q of ['cover', 'rain', 'snow', 'sun', 'fog', 'grey']) W[q] = lerp(W[q], T[q], k);
-    W.wind = lerp(W.wind, S.wind, first ? 1 : 1 - exp(-dt * 1.4)); W.blue = lerp(W.blue, S.blue, k); W.snowCover = first ? T.snow : clamp(W.snowCover + dt * (T.snow ? 0.09 : -0.14)); W.wet = first ? max(0.12, T.rain) : lerp(W.wet, T.rain ? 1 : T.snow ? 0.3 : 0.12, 1 - exp(-dt * (T.rain ? 0.5 : 0.18)));
+    const T0 = WEATHER[S.weather], wetSky = T0.rain || T0.snow, T = { ...T0, rain: T0.rain * S.amount, snow: T0.snow * S.amount, fog: T0.fog * (wetSky ? 0.7 + 0.6 * S.amount : 1) } /* сила дождя и снега из погоды */, lies = T.snow ? 0.35 + 0.65 * S.amount : 0, k = first ? 1 : 1 - exp(-dt * 0.9); for (const q of ['cover', 'rain', 'snow', 'sun', 'fog', 'grey']) W[q] = lerp(W[q], T[q], k);
+    W.wind = lerp(W.wind, S.wind, first ? 1 : 1 - exp(-dt * 1.4)); W.blue = lerp(W.blue, S.blue, k); W.snowCover = first ? lies : W.snowCover < lies ? min(lies, W.snowCover + dt * 0.09) : max(lies, W.snowCover - dt * 0.14); W.wet = first ? max(0.12, T.rain) : lerp(W.wet, T.rain ? 1 : T.snow ? 0.3 : 0.12, 1 - exp(-dt * (T.rain ? 0.5 : 0.18)));
     clock += dt; const w = W.wind / 20; U.uT.value = clock; U.uWT.value += dt * (0.55 + w * 2.6); U.uW.value = w; U.uSnow.value = W.snowCover; U.uWet.value = W.wet; U.uRain.value = W.rain;
     let a = sample(WARM, S.phi); if (W.blue > 0.001) { const b = sample(BLUE, S.phi); a = a.map((x, i) => (i > 0 && i < 6 ? x.lerp(b[i], W.blue) : x)); }
     const [, zen, mid, hor, glo, sc, si, amb, night] = a, day = clamp(1 - night), lum = lerp(0.045, 1, day ** 1.6), gr = W.grey;
@@ -482,11 +482,11 @@ export function createScene(canvas, phone = false) {
     scene.fog.color.copy(hor).lerp(mid, 0.3); scene.fog.density = W.fog; far.material.color.set('#8d7455').lerp(C('#e6ddd0'), W.snowCover * 0.9); for (const [m, q] of hills) m.color.copy(hor).lerp(mid, 0.4).lerp(zen, q * 0.55); for (const [m, q] of mist.city) m.color.copy(hor).lerp(mid, 0.35).lerp(zen, q * 0.62); mist.u.col.value.copy(hor).lerp(glo, 0.25).multiplyScalar(lerp(1, 0.75, night)); mist.u.off.value -= dt * (0.004 + w * 0.05); mist.u.amt.value = 1 - 0.35 * w;
     const on = clamp(max(night, gr * 0.42)); U.uNight.value = clamp(max(night ** 0.8, gr * 0.22 * (S.weather === 'clouds' ? 0 : 1))); lit.glass.emissiveIntensity = on * 2.7; lit.glow.emissiveIntensity = on * 5; lit.door.emissiveIntensity = on * 0.95; lit.strip.emissiveIntensity = on * 2.4; bulb.emissiveIntensity = on * 7;
     // осадки
-    const cp = camera.position, cnt = (m, q) => { m.geometry.instanceCount = Math.floor(m.geometry.userData.n * q); m.visible = q > 0.01; }; cnt(fx.rain, W.rain * S.q); cnt(fx.splash, W.rain); cnt(fx.snow, W.snow * S.q); cnt(fx.leaves, clamp((w - 0.22) * 1.6) * (1 - W.snowCover)); fx.birds.visible = day > 0.4 && W.rain + W.snow < 0.35 && w < 0.75;
-    fx.col.value.copy(hor).lerp(C('#fff'), 0.12).addScalar(0.05 + 0.12 * U.uNight.value); const rv = fx.rain.material.uniforms; rv.vel.value.set(W.wind * 0.75, -19, W.wind * 0.15); rv.off.value.addScaledVector(rv.vel.value, dt); rv.cam.value.copy(cp);
-    const sv = fx.snow.material.uniforms; sv.off.value.add(new V3(W.wind * 0.55 * dt, -1.7 * dt, W.wind * 0.12 * dt)); sv.cam.value.copy(cp); fx.leaves.material.uniforms.off.value.add(new V3(W.wind * 0.6 * dt, -0.3 * dt, 0));
+    const cp = camera.position, cnt = (m, q) => { m.geometry.instanceCount = Math.floor(m.geometry.userData.n * q); m.visible = q > 0.01; }; cnt(fx.rain, W.rain * S.q); cnt(fx.splash, W.rain); cnt(fx.snow, W.snow * S.q); cnt(fx.leaves, clamp((w - 0.22) * 1.6) * (1 - W.snowCover)); fx.birds.visible = day > 0.4 && W.rain + W.snow < 0.15 && w < 0.75;
+    fx.col.value.copy(hor).lerp(C('#fff'), 0.12).addScalar(0.05 + 0.12 * U.uNight.value); const rv = fx.rain.material.uniforms; const blow = min(W.wind, 4 + W.wind * 0.2); /* в сильный ветер дождь и снег не мельтешат */ rv.vel.value.set(blow * 0.75, -19, blow * 0.15); rv.off.value.addScaledVector(rv.vel.value, dt); rv.cam.value.copy(cp); /* сильные капли и хлопья крупнее; на телефоне сцена мелкая, там они ещё крупнее */ rv.big.value = phone ? 1.4 + 0.35 * S.amount : 0.9 + 0.16 * S.amount; fx.snow.material.uniforms.big.value = phone ? 1.45 + 0.35 * S.amount : 0.9 + 0.16 * S.amount;
+    const sv = fx.snow.material.uniforms; sv.off.value.add(new V3(blow * 0.55 * dt, -1.7 * dt, blow * 0.12 * dt)); sv.cam.value.copy(cp); fx.leaves.material.uniforms.off.value.add(new V3(W.wind * 0.6 * dt, -0.3 * dt, 0));
     // люди: в дождь и снег все внутри
-    const want = S.people && !T.rain && !T.snow ? S.crowd : 0, rate = dt * (S.rush ? 0.9 : 0.055); crowd = first ? want : crowd + clamp((want - crowd) * min(1, dt * 2), -rate, rate); folk.mesh.count = Math.floor(folk.total * S.q); folk.tick(dt, crowd); folk.rug.visible = S.people && W.rain + W.snow < 0.25;
+    const want = S.people && !T.rain && !T.snow ? S.crowd : 0, rate = dt * (S.rush ? 0.9 : 0.055); crowd = first ? want : crowd + clamp((want - crowd) * min(1, dt * 2), -rate, rate); folk.mesh.count = Math.floor(folk.total * S.q); folk.tick(dt, crowd); folk.rug.visible = S.people && W.rain + W.snow < 0.15;
     // лучи
     const sp = sd.clone().multiplyScalar(800).add(cp).project(camera); rays.uniforms.s.value.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); rays.uniforms.tint.value.copy(sc); rays.uniforms.k.value = sp.z < 1 ? 0.36 * clamp(si / 2) * W.sun * clamp(2.2 - max(abs(sp.x), abs(sp.y))) : 0; rays.uniforms.asp.value = camera.aspect; bloom.strength = 0.22 + 0.30 * night;
     const key = [S.phi.toFixed(2), W.grey.toFixed(1), W.blue.toFixed(1)].join(); if (key !== envKey && (first || clock - envAt > 0.5)) { envKey = key; envAt = clock; const si0 = su.sunI.value; su.sunI.value = min(si0, 0.35); const old = env; env = pm.fromScene(envScene, 0.02, 1, 1000); su.sunI.value = si0; scene.environment = env.texture; scene.environmentIntensity = 0.55; old?.dispose(); }
@@ -494,13 +494,13 @@ export function createScene(canvas, phone = false) {
   }
   S.q = 1;
   let ratio = min(devicePixelRatio || 1, 1.5), drift = 0;
-  function size() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); comp.setPixelRatio(ratio); comp.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 1.25 ? 54 : 40; if (phone) camera.setViewOffset(w, h, 0, -h * 0.05, w, h); /* мечеть ниже: сверху часы */ camera.updateProjectionMatrix(); }
-  const watch = new ResizeObserver(() => { size(); if (!running) frame(0); }); watch.observe(canvas); size();
-  let running = false, last = 0, slow = 0, n = 0, touched = false; ctl.addEventListener('start', () => { touched = true; canvas.style.cursor = 'grabbing'; }); ctl.addEventListener('end', () => { canvas.style.cursor = 'grab'; }); ctl.addEventListener('change', () => { if (!running) requestAnimationFrame(() => frame(0)); }); canvas.style.cursor = 'grab';
-  let busy = false, waiting = false, tickN = 0; function frame(dt) { if (busy || waiting) return; busy = true; if (running) ctl.update(); update(dt); if (!running || ++tickN % 2) renderer.shadowMap.needsUpdate = true; comp.render(); busy = false; }
-  function loop(t) { if (!running) return; requestAnimationFrame(loop); if (t - last < (phone ? 30 : 13)) return; /* не чаще 60-75 кадров: на быстрых экранах видеокарта зря греется */ const raw = (t - last) / 1000; last = t; if (document.hidden) return; const dt = min(raw, 0.05); if (!touched) { drift += dt; camera.position.x = -9 + sin(drift * 0.09) * 7; }
+  function size() { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); comp.setPixelRatio(ratio); comp.setSize(w, h); camera.aspect = w / h; camera.fov = w / h < 1.25 ? 54 : 40; if (phone) { /* как на фото: мечеть справа, 57 % ширины; от оси взгляда при фокусе 659 минареты на 185 px выше, ковёр на 130 ниже */ const bottom = phone(), k = max(0.3, min(w / 592, (bottom - 48) / 315)); camera.fov = 2 * Math.atan(h / 2 / (659 * k)) * 180 / PI; camera.setViewOffset(w, h, -115 * k, h / 2 - (bottom - 130 * k), w, h); } camera.updateProjectionMatrix(); }
+  const fit = () => { if (!canvas.clientWidth) return; /* снята со страницы и ждёт */ size(); if (!running) frame(0); }, watch = new ResizeObserver(fit); watch.observe(canvas); size();
+  let running = false, last = 0, slow = 0, n = 0, touched = false, moved = -1e4; canvas.addEventListener('pointermove', () => { moved = performance.now(); }); ctl.addEventListener('start', () => { touched = true; canvas.style.cursor = 'grabbing'; }); ctl.addEventListener('end', () => { canvas.style.cursor = 'grab'; }); ctl.addEventListener('change', () => { if (!running) requestAnimationFrame(() => frame(0)); }); canvas.style.cursor = 'grab';
+  let busy = false, waiting = false, tickN = 0, shown = null; function frame(dt) { if (busy || waiting) return; busy = true; if (running) ctl.update(); update(dt); if (!running || ++tickN % (phone ? 4 : 2) === (phone ? 0 : 1)) renderer.shadowMap.needsUpdate = true; comp.render(); shown?.(); busy = false; }
+  function loop(t) { if (!running) return; requestAnimationFrame(loop); if (t - last < (!phone ? 13 : t - moved < 1500 ? 30 : 63)) return; /* телефон: 15 кадров, под пальцем 30, иначе греется */ /* не чаще 60-75 кадров: на быстрых экранах видеокарта зря греется */ const raw = (t - last) / 1000; last = t; if (document.hidden) return; const dt = min(raw, phone ? 0.1 : 0.05); if (!touched) { drift += dt; camera.position.x = phone ? 22.6 + Math.cos(drift * 0.09) * 2.5 : -9 + sin(drift * 0.09) * 7; }
     // если компьютер слабый, качество снижается само
-    if (raw < 0.5) { slow += raw; if (++n === 50) { const f = slow / n; if (f > (phone ? 0.045 : 0.030) && ratio > 0.7) { ratio = max(0.7, ratio * 0.82); S.q = max(0.5, S.q * 0.85); size(); } slow = n = 0; } } frame(dt); }
+    if (raw < 0.5) { slow += raw; if (++n === 50) { const f = slow / n; if (f > (phone ? 0.09 : 0.030) && ratio > 0.7) { ratio = max(0.7, ratio * 0.82); S.q = max(0.5, S.q * 0.85); size(); } slow = n = 0; } } frame(dt); }
   // шейдеры собираются в фоне, до первого кадра: иначе страница замирает на несколько секунд
   async function prepare() {
     waiting = true; try { await compileAll(); } finally { waiting = false; }
@@ -511,6 +511,6 @@ export function createScene(canvas, phone = false) {
     await rest(); await compile(envScene); if (busy) return;
     update(0); first = true; await rest(); if (busy) return; await compile(scene);
   }
-  return { prepare, set: (o) => { Object.assign(S, o); }, start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }, stop() { running = false; }, snap() { first = true; }, frame,
+  return { prepare, fit, onFrame(f) { shown = f; } /* отражение под списком: картинку можно взять только сразу после кадра */, set: (o) => { Object.assign(S, o); }, start() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }, stop() { running = false; }, snap() { first = true; }, frame,
     dispose() { running = false; busy = true; watch.disconnect(); ctl.dispose(); scene.traverse((o) => { o.geometry?.dispose(); for (const m of [o.material].flat()) if (m) { m.map?.dispose(); m.dispose(); } }); mirror.dispose(); env?.dispose(); pm.dispose(); comp.dispose(); renderer.dispose(); renderer.forceContextLoss(); }, S, folk, camera, ctl, get ratio() { return ratio; } };
 }

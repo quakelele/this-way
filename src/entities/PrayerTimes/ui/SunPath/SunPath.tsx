@@ -83,8 +83,8 @@ export const SunPath = ({ schedule, now }: SunPathProps) => {
             <stop offset="1" className={styles.glow} stopOpacity="0" />
           </radialGradient>
         </defs>
-        <path className={styles.land} d={FAR} fill="url(#sun-far)" />
-        <path className={styles.land} d={NEAR} fill="url(#sun-near)" />
+        <path data-hills className={styles.land} d={FAR} fill="url(#sun-far)" />
+        <path data-hills className={styles.land} d={NEAR} fill="url(#sun-near)" />
         <g className={styles.ahead}>
           <path d={beam(passed, 1, 4.4)} fill="url(#sun-way)" />
           <path className={styles.core} d={beam(passed, 1, 1.7)} />

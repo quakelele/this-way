@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Bookmark, BookOpen, Check, ListPlus, LoaderCircle, Pause, Play, Search } from 'lucide-react'
+import { Bookmark, BookOpen, Check, ListPlus, LoaderCircle, Pause, Play, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import type { RootState } from 'app/store/store'
@@ -7,11 +7,12 @@ import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahList
 import { SurahCard } from 'entities/Surah/ui/SurahCard/SurahCard'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { surahOptions } from 'features/QuranReader/constants/surahs'
-import { ayahPath, mushafPath, readReadingPosition } from 'features/QuranReader/lib/readingPosition'
+import { ayahPath, placePath, useReadingPlaces } from 'features/QuranReader/lib/readingPosition'
 import { ROUTE } from 'shared/lib/constants'
 import { trackId, useQuranPlayer, useSurahInPlayer } from 'features/QuranPlayer/model/playerContext'
 import { PlayingBars } from 'shared/ui/PlayingBars/PlayingBars'
 import { filterSurahs } from '../../lib/filterSurahs'
+import { ReadingPlaces } from '../ReadingPlaces/ReadingPlaces'
 import styles from './SurahList.module.scss'
 
 export const SurahsList = () => {
@@ -22,11 +23,9 @@ export const SurahsList = () => {
   const surahInPlayer = useSurahInPlayer()
   const { currentData, isError, refetch } = useGetSurahListByLanguageQuery({ localLanguage })
   const [search, setSearch] = useState('')
-  const [position] = useState(readReadingPosition)
+  const [position] = useReadingPlaces()
   const [lastChapter, lastVerse] = position?.verseKey.split(':') ?? []
-  const lastSurah = surahOptions[Number(lastChapter) - 1]?.label
-  const resumePath = position && (position.page
-    ? mushafPath(lastChapter, position.page, position.verseKey) : ayahPath(position.verseKey))
+  const resumePath = position && placePath(position)
   const chapters = filterSurahs(currentData?.chapters, search)
 
   return (
@@ -39,18 +38,7 @@ export const SurahsList = () => {
         </Link>
       </header>
 
-      {position && resumePath && lastSurah && (
-        <Link className={styles.resume} to={resumePath}>
-          <BookOpen size={24} aria-hidden="true" />
-          <span>
-            <strong>{t('Продолжить чтение')}</strong>
-            {lastChapter}. {t(lastSurah.russian)}, {position.page
-              ? `${t('Мусхаф')}, ${t('Страница').toLowerCase()} ${position.page}`
-              : `${t('Аят').toLowerCase()} ${lastVerse}`}
-          </span>
-          <ArrowRight size={20} aria-hidden="true" />
-        </Link>
-      )}
+      <ReadingPlaces />
 
       <label className={styles.search}>
         <Search size={18} aria-hidden="true" />

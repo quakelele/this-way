@@ -1,0 +1,9 @@
+// Keeps its height whatever the text is, so the buttons under it stay under the finger.
+.sample {
+  flex: none;
+  height: min(196px, 26dvh);
+  overflow: hidden;
+  mask: linear-gradient(#000 82%, transparent);
+}
+
+.text { max-width: 680px; margin: 0 auto; padding: 16px var(--flow-end) 0 var(--flow-start); }

@@ -7,7 +7,12 @@ export interface Language {
   translationLanguage: number
   isTajweedEnabled: boolean
   isVisibleTrans?: boolean
+  /** The translation of the Quran last read with each language of the site. */
+  translations?: Record<string, number>
 }
+
+/** Kuliev and Musayev. */
+const TRANSLATIONS: Record<string, number> = { ru: 45, az: 75 }
 
 interface LanguageState {
   lang: Language
@@ -37,7 +42,16 @@ const languageSlice = createSlice({
       localStorage.setItem('language', JSON.stringify(state.lang))
     },
     setLanguageFromHeader: (state, action: PayloadAction<string>) => {
-      state.lang = { ...state.lang, localLanguage: action.payload }
+      const { localLanguage, translationLanguage } = state.lang
+      if (action.payload === localLanguage) return
+      // The translation of the Quran changes too, and the one chosen by hand comes back with its language.
+      const translations = { ...state.lang.translations, [localLanguage]: translationLanguage }
+      state.lang = {
+        ...state.lang,
+        localLanguage: action.payload,
+        translationLanguage: translations[action.payload] ?? TRANSLATIONS[action.payload] ?? translationLanguage,
+        translations,
+      }
       localStorage.setItem('language', JSON.stringify(state.lang))
     },
   },

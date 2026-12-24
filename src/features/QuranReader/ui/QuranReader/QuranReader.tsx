@@ -15,12 +15,15 @@ import { SurahPanel } from 'features/SurahList/ui/SurahPanel/SurahPanel'
 import { ROUTE } from 'shared/lib/constants'
 import { Mushaf } from 'entities/Mushaf/ui/Mushaf/Mushaf'
 import { useLazyGetVerseQuery } from '../../api/quranApi'
+import { useReadingPlace } from '../../hooks/useReadingPlace'
+import { useTextLook } from '../../hooks/useTextLook'
 import { useTextSize } from '../../hooks/useTextSize'
 import { ReaderControls } from '../ReaderControls/ReaderControls'
 import type { ReaderPanel, ReaderView } from '../ReaderControls/ReaderControls'
 import { ReaderContent } from '../ReaderContent/ReaderContent'
 import { surahOptions } from '../../constants/surahs'
-import { ayahPath, isMushafPage, mushafPath, saveReadingPosition } from '../../lib/readingPosition'
+import { ayahPath, isMushafPage, mushafPath } from '../../lib/readingPosition'
+import { readingArea } from '../../lib/readingArea'
 import { pageStyleOf } from '../../lib/pageStyles'
 import type { ReadingPosition } from '../../lib/readingPosition'
 import styles from './QuranReader.module.scss'
@@ -35,12 +38,14 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
   const [translationOnly, setTranslationOnly] = useStoredState('quran-translation-only', false)
   const [storedPageStyle, setPageStyle] = useStoredState<string>('quran-page-style', '')
   const pageStyle = pageStyleOf(storedPageStyle)
+  const [textLook, changeTextLook] = useTextLook()
   const [params] = useSearchParams()
   const showMushaf = params.get('view') === 'mushaf'
   const pageParam = Number(params.get('page'))
   const mushafPage = isMushafPage(pageParam) ? pageParam : undefined
   // The verse on screen, with its mushaf page, so that switching the view keeps the place.
   const position = useRef<ReadingPosition | null>(targetVerse ? { verseKey: targetVerse } : null)
+  const trackPlace = useReadingPlace()
   const addressTimer = useRef<number | undefined>(undefined)
   const [panel, setPanel] = useState<ReaderPanel>(null)
   const [cleanMushaf, setCleanMushaf] = useState(false)
@@ -67,15 +72,14 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
 
   const onAyahInView = useCallback((verseKey: string, page: number) => {
     position.current = { verseKey, page }
-    // A surah that was only opened must not replace the saved place.
-    if (window.scrollY > 40) saveReadingPosition({ verseKey })
+    trackPlace({ verseKey })
     // The address follows the reading, so that a reload opens this verse and not the last
     // one jumped to. The router is not told: for it a new address is a new jump.
     window.clearTimeout(addressTimer.current)
     addressTimer.current = window.setTimeout(() => {
       window.history.replaceState(window.history.state, '', ayahPath(verseKey))
     }, 250)
-  }, [])
+  }, [trackPlace])
 
   // The view that replaces the ayahs has an address of its own.
   useEffect(() => () => window.clearTimeout(addressTimer.current), [showMushaf])
@@ -88,10 +92,10 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
       verseKeys.find(key => key.startsWith(`${chapterId}:`)) ?? verseKeys[0]
     if (!verseKey) return
     position.current = { verseKey, page }
-    if (mushafPage) saveReadingPosition({ verseKey, page })
+    trackPlace({ verseKey, page })
     const chapter = verseKey.split(':')[0]
     if (Number(chapter) !== chapterId) navigate(mushafPath(chapter, page), { replace: true })
-  }, [chapterId, mushafPage, navigate, targetVerse])
+  }, [chapterId, navigate, targetVerse, trackPlace])
 
   const onPageChange = useCallback((page: number) => {
     navigate(mushafPath(chapterId, page), { replace: true })
@@ -108,25 +112,42 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
   }
 
   // The text changes its height with its look, so the ayah being read is put back.
-  const look = `${translationOnly} ${pageStyle}`
+  const look = [translationOnly, pageStyle, textSize.translation, ...Object.values(textLook)].join(' ')
   const shownLook = useRef(look)
+  // How much of the ayah is above the top of the screen: the same part of it is there after the change.
+  const passed = useRef<{ verseKey: string; line: number; part: number } | null>(null)
+  const keepingPlace = <T,>(change: (value: T) => void) => (value: T) => {
+    const verseKey = position.current?.verseKey
+    const bounds = document.getElementById(`ayah-${verseKey}`)?.getBoundingClientRect()
+    if (verseKey && bounds?.height) {
+      const line = Math.max(readingArea().top, bounds.top)
+      passed.current = { verseKey, line, part: (line - bounds.top) / bounds.height }
+    }
+    change(value)
+  }
   useLayoutEffect(() => {
     if (shownLook.current === look) return
     shownLook.current = look
+    const kept = passed.current
+    passed.current = null
     if (window.scrollY > 40 && position.current) {
       holdBars()
-      document.getElementById(`ayah-${position.current.verseKey}`)?.scrollIntoView({ block: 'start' })
+      const bounds = kept && document.getElementById(`ayah-${kept.verseKey}`)?.getBoundingClientRect()
+      if (kept && bounds) window.scrollBy({ top: bounds.top + kept.part * bounds.height - kept.line, behavior: 'instant' })
+      else document.getElementById(`ayah-${position.current.verseKey}`)?.scrollIntoView({ block: 'start' })
     }
   }, [look])
 
+  // On a phone the "back" leads out of the reading, not through every jump.
+  const jumpOptions = { replace: !isWide }
   const onJump = async (chapter: number, verse: number) => {
     const verseKey = `${chapter}:${verse}`
     if (showMushaf) {
       const { data } = await getVerse({ verseKey, translation: language.translationLanguage }, true)
       if (!data?.verse) return false
-      navigate(mushafPath(chapter, data.verse.page_number, verseKey))
+      navigate(mushafPath(chapter, data.verse.page_number, verseKey), jumpOptions)
     } else {
-      navigate(ayahPath(verseKey))
+      navigate(ayahPath(verseKey), jumpOptions)
     }
     setPanel(null)
     return true
@@ -141,10 +162,12 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
         view={view}
         onViewChange={onViewChange}
         onJump={onJump}
-        onPageJump={page => { setPanel(null); navigate(mushafPath(chapterId, page)) }}
+        onPageJump={page => { setPanel(null); navigate(mushafPath(chapterId, page), jumpOptions) }}
         settings={{
-          textSize, language, showTranscription, translationOnly, reciter: player.voice,
-          pageStyle, onPageStyleChange: setPageStyle,
+          textSize: { ...textSize, setTranslation: keepingPlace(textSize.setTranslation) },
+          textLook, onTextLookChange: keepingPlace(changeTextLook),
+          language, showTranscription, translationOnly, reciter: player.voice,
+          pageStyle, onPageStyleChange: keepingPlace(setPageStyle),
           onReciterChange: player.setReciter,
           onTranslationChange: value => dispatch(setLanguage({ translationLanguage: value })),
           onTajweedChange: value => dispatch(setLanguage({ isTajweedEnabled: value })),
@@ -176,6 +199,7 @@ const ChapterReader = ({ chapterId, targetVerse }: ChapterProps) => {
           showTranscription={showTranscription}
           translationOnly={translationOnly}
           pageStyle={pageStyle}
+          textLook={textLook}
           language={language}
           onAyahInView={onAyahInView}
         />

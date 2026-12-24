@@ -8,23 +8,21 @@ interface PrayerSkyProps {
   time: TimeOfSky
   weather: SceneState['weather']
   wind: number
+  /** How strong the rain or the snow is, 0 to 1. */
+  amount: number
   /** The live mosque in place of the drawn one. */
   scene?: ReactNode
   children: ReactNode
 }
 
-/** The top of the card on a phone: a drawn sky of this moment with the weather outside. */
-export const PrayerSky = ({ time, weather, wind, scene, children }: PrayerSkyProps) => (
+/** The top of the page on a phone: the live mosque or the weather over SkyPicture, and the words. */
+export const PrayerSky = ({ time, weather, wind, amount, scene, children }: PrayerSkyProps) => (
   <div className={styles.sky} data-sky={time} data-weather={weather} data-live={!!scene || undefined}>
-    {scene || <>
-    <div className={styles.day} aria-hidden="true" />
-    <div className={styles.night} aria-hidden="true" />
+    {scene || (
     <div className={styles.air} aria-hidden="true">
-      {time === 'night' && weather === 'clear' && <i className={styles.stars} />}
-      {weather !== 'clear' && <><i className={styles.cloud} /><i className={styles.cloud} /><i className={styles.cloud} /></>}
-      {(weather === 'rain' || weather === 'snow') && <Precipitation kind={weather} wind={wind} />}
+      {(weather === 'rain' || weather === 'snow') && <Precipitation kind={weather} wind={wind} amount={amount} />}
     </div>
-    </>}
+    )}
     {children}
   </div>
 )

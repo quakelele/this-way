@@ -68,6 +68,8 @@
 .light { fill: var(--pt-light); }
 
 .labels {
+  // Clear of the pole of the flags.
+  padding-left: 0.3rem;
   position: relative;
   display: flex;
   justify-content: space-between;

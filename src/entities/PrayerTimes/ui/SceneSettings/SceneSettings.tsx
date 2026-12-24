@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { Popover, Switch } from 'antd'
-import { Play, Settings, Square } from 'lucide-react'
+import { Play, Settings, Settings2, Square } from 'lucide-react'
 import type { useSceneChoice } from 'entities/PrayerTimes/hooks/useSceneChoice'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import styles from './SceneSettings.module.scss'
 
@@ -15,6 +16,7 @@ export const SceneSettings = ({ choice, className }: SceneSettingsProps) => {
   const { t } = useTranslation()
   const { live, setLive, people, setPeople, show, toggleShow, isPhone } = choice
   const [open, setOpen] = useState(false)
+  useBackToClose(open, () => setOpen(false))
   const showName = t(show === null ? 'Показать молитву' : 'Остановить показ')
 
   return (
@@ -40,7 +42,7 @@ export const SceneSettings = ({ choice, className }: SceneSettingsProps) => {
         </div>
       }>
       <button type="button" className={className} aria-label={t('Настройки')} title={t('Настройки')}>
-        <Settings size={18} aria-hidden="true" />
+        {isPhone ? <Settings2 size={20} aria-hidden="true" /> : <Settings size={18} aria-hidden="true" />}
       </button>
     </Popover>
   )

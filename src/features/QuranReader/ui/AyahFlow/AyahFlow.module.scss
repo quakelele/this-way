@@ -1,0 +1,190 @@
+// The translation as a list, as cards or as a book. The page and the example in the settings share these
+// styles. The settings are outside the page, so the colours are here and not the ones of the reader.
+.flow {
+  --flow-text: #f4eeea;
+  --flow-accent: #ffba7b;
+  --flow-on-accent: #241509;
+  --flow-icon: #a1978b;
+  --flow-line: #393332;
+  --flow-badge: #8a6443;
+  --flow-saved: #43301f;
+  --flow-size: calc(1.125rem * var(--translation-scale, 1));
+  --flow-leading: 1.55;
+  --flow-gap: 20px;
+  // The room at the edges of the text.
+  --flow-start: 12px;
+  --flow-end: 14px;
+
+  &[data-density='tight'] { --flow-leading: 1.4; --flow-gap: 12px; }
+  &[data-density='loose'] { --flow-leading: 1.75; --flow-gap: 28px; }
+  &[data-layout='cards'] { --flow-start: 16px; --flow-end: 16px; }
+  &[data-layout='book'] { --flow-start: 20px; --flow-end: 20px; }
+}
+
+.rows {
+  min-width: 0;
+  color: var(--flow-text);
+  font-size: var(--flow-size);
+  line-height: var(--flow-leading);
+}
+
+.ayah {
+  position: relative;
+  min-width: 0;
+  border-radius: 4px;
+  // The same places as those of the cards with the Arabic text.
+  scroll-margin-top: 0.75rem;
+
+  @media (min-width: 1024px) { scroll-margin-top: calc(#{$header-h} + 5rem); }
+  :global(html[data-bars-hidden]) & { scroll-margin-top: 0.75rem; }
+}
+
+.text {
+  overflow-wrap: anywhere;
+  hyphens: none;
+  cursor: pointer;
+
+  [data-hyphens='on'] & { hyphens: manual; }
+  [data-align='justify'] & { text-align: justify; }
+}
+
+// The number and the bookmark are one button.
+.mark {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--flow-accent);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  // A larger place to tap.
+  &::before { content: ''; position: absolute; }
+}
+
+.icon {
+  display: block;
+  fill: none;
+  stroke: var(--flow-icon);
+  stroke-width: 1.5;
+
+  [aria-pressed='true'] > & { fill: var(--flow-accent); stroke: var(--flow-accent); }
+}
+
+[data-layout='list'], [data-layout='cards'] {
+  .rows { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .text { display: block; }
+
+  // The colour goes a little past the text. It is quiet: the bright one stood in the way of reading.
+  .ayah[data-selected][data-selected] { --under: color-mix(in srgb, var(--flow-accent) 6%, transparent); }
+  .ayah[data-playing][data-playing] { --under: var(--reader-active); --around: var(--reader-active-border); }
+  .ayah:is(:hover, [data-selected], [data-playing]) {
+    background: var(--under, none);
+    box-shadow: 0 0 0 5px var(--under, transparent), 0 0 0 6px var(--around, transparent);
+  }
+}
+
+[data-layout='list'] {
+  .rows { gap: var(--flow-gap); }
+  .ayah { display: grid; grid-template-columns: var(--num-col, 20px) minmax(0, 1fr); column-gap: 10px; }
+  .text { grid-column: 2; grid-row: 1; }
+
+  .mark {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+    // The middle of the number is the middle of the first line.
+    margin-top: calc((var(--flow-size) * var(--flow-leading) - 20px) / 2);
+
+    &::before { inset: -12px -8px -12px -14px; }
+    &[aria-pressed='false'] .icon { opacity: 0; }
+  }
+
+  @media (hover: hover) {
+    .ayah:hover .icon, .mark:focus-visible .icon { opacity: 1 !important; }
+  }
+
+  // Out of the flow: an ayah of one line does not get taller with a bookmark.
+  .icon { position: absolute; top: 22px; right: 0; width: 14px; height: 18px; }
+}
+
+[data-layout='cards'] {
+  .rows { gap: calc(var(--flow-gap) / 3); }
+
+  .ayah {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(var(--flow-gap) * 0.7);
+    border-bottom: 1px solid var(--flow-line);
+
+    &:last-child { border-bottom-color: transparent; }
+  }
+
+  .mark { order: -1; display: flex; align-items: center; justify-content: space-between; width: 100%; height: 44px; }
+}
+
+[data-layout='book'] {
+  --circle: 24px;
+  // More room for the circles.
+  .rows { line-height: calc(var(--flow-leading) + 0.15); }
+  &[data-align='justify'] .rows { text-align: justify; }
+  .ayah, .text { display: inline; }
+  .ayah[data-long] { --circle: 30px; }
+
+  .text {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+
+    // The number does not leave the last word: the browser would take it to the next line alone. So the
+    // place for it belongs to the space after the word, and the number itself is put there out of the flow.
+    &::after { content: '\00a0'; margin-right: var(--circle); }
+  }
+
+  .mark {
+    position: absolute;
+    width: var(--circle);
+    margin: calc((var(--flow-size) * (var(--flow-leading) + 0.15) - 24px) / 2) 0 0 calc(-1 * var(--circle));
+    height: 24px;
+    border: 1px solid var(--flow-badge);
+    border-radius: 12px;
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+
+    &::before { inset: -8px -6px; }
+    &[aria-pressed='true'] { border-color: var(--flow-accent); background: var(--flow-accent); color: var(--flow-on-accent); }
+  }
+
+  .icon { display: none; }
+
+  .ayah[data-saved] .text { background: var(--flow-saved); }
+  .ayah[data-selected] .text { background: color-mix(in srgb, var(--flow-accent) 9%, transparent); }
+  .ayah[data-playing] .text { background: color-mix(in srgb, var(--flow-accent) 15%, transparent); }
+  .ayah:is([data-selected], [data-playing]) .mark { border-color: var(--flow-accent); box-shadow: 0 0 0 1px var(--flow-accent); }
+}
+
+// Barely visible, and only for a mouse: on a phone the colour would stay after a tap.
+@media (hover: hover) {
+  :is([data-layout='list'], [data-layout='cards']) .ayah:hover { --under: color-mix(in srgb, var(--flow-accent) 3%, transparent); }
+  [data-layout='book'] .ayah:not([data-selected], [data-playing], [data-saved]) .text:hover {
+    background: color-mix(in srgb, var(--flow-accent) 4%, transparent);
+  }
+}
+
+@include light-theme {
+  .flow {
+    --flow-text: #2b241d;
+    --flow-accent: #a84c08;
+    --flow-on-accent: #fff;
+    --flow-icon: #7a736a;
+    --flow-line: #e9e2d6;
+    --flow-badge: #c99a68;
+    --flow-saved: #fbead2;
+  }
+}

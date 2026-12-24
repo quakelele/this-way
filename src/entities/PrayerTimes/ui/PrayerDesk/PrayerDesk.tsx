@@ -4,7 +4,7 @@ import { UNKNOWN_CITY } from 'entities/LocationSetting/lib/places'
 import { usePrayerTimes } from 'entities/PrayerTimes/hooks/usePrayerTimes'
 import { getCurrentPrayer, getNextPrayer, shortDuration } from 'entities/PrayerTimes/utils/helpers'
 import { hijriDate } from 'entities/PrayerTimes/utils/hijri'
-import { polarSky, skyAt } from 'entities/PrayerTimes/utils/sky'
+import { polarSky, skyAt, timeOfSky } from 'entities/PrayerTimes/utils/sky'
 import { useLocalizedDate } from 'shared/hooks/useLocalizedDate'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { useWeather } from 'entities/PrayerTimes/hooks/useWeather'
@@ -67,7 +67,7 @@ export const PrayerDesk = ({ onEditLocation, status }: PrayerDeskProps) => {
             {localizedDate}, <time>{currentTime.format('HH:mm')}</time><br />{hijriDate(currentTime, t)}
           </p>
         )}
-        {weather && <WeatherLine weather={weather} />}
+        {weather && <WeatherLine weather={weather} isNight={!!sky && timeOfSky(sky) === 'night'} />}
         {isPolar && (
           <Alert className={styles.notice} type="warning" showIcon message={t('Здесь солнце сейчас не заходит или не восходит. Время примерное, уточните его в своей мечети')} />
         )}

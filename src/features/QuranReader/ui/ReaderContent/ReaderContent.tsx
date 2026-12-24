@@ -3,7 +3,9 @@ import { Link } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import type { Language } from 'app/store/slice/languageSlice'
 import { holdBars } from 'shared/hooks/useVisibleInScroll'
+import { useMediaQuery } from 'shared/hooks/useMediaQuery'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import { SectionLink } from 'shared/ui/SectionLink/SectionLink'
 import { ROUTE } from 'shared/lib/constants'
 import { useFavorites } from 'features/Favorites/hooks/useFavorites'
 import { useQuranPlayer, useWordAudio } from 'features/QuranPlayer/model/playerContext'
@@ -14,6 +16,7 @@ import { readingArea } from '../../lib/readingArea'
 import { optionsQuranReader } from '../../lib/optionsQuranReader'
 import { surahOptions } from '../../constants/surahs'
 import type { PageStyle } from '../../lib/pageStyles'
+import type { TextLook } from '../../lib/textLook'
 import type { Verses } from '../../model/types'
 import { TranslationText } from '../TranslationText/TranslationText'
 import styles from './ReaderContent.module.scss'
@@ -25,14 +28,16 @@ interface ReaderContentProps {
   showTranscription: boolean
   translationOnly: boolean
   pageStyle: PageStyle
+  textLook: TextLook
   language: Language
   onAyahInView: (verseKey: string, page: number) => void
 }
 
 export const ReaderContent = ({
-  chapterId, targetVerse, showTranslation, showTranscription, translationOnly, pageStyle, language, onAyahInView,
+  chapterId, targetVerse, showTranslation, showTranscription, translationOnly, pageStyle, textLook, language, onAyahInView,
 }: ReaderContentProps) => {
   const { t } = useTranslation()
+  const isWide = useMediaQuery('(min-width: 1024px)')
   const { favorites, toggleFavorite } = useFavorites()
   const player = useQuranPlayer()
   const { playingWord, playWord } = useWordAudio()
@@ -69,6 +74,8 @@ export const ReaderContent = ({
   const [pageInView, setPageInView] = useState<number>()
   const wentToTarget = useRef(false)
   const lastFollowed = useRef<string | undefined>(undefined)
+  // The last ayah reported. In the book several ayahs share a line, and this one stays the one being read.
+  const inView = useRef<string | undefined>(undefined)
   const contentRef = useRef<HTMLElement>(null)
   const stopKeeping = useRef<() => void>(undefined)
 
@@ -76,6 +83,7 @@ export const ReaderContent = ({
     if (!targetReady || wentToTarget.current) return
     wentToTarget.current = true
     const goToTarget = () => {
+      inView.current = targetVerse
       holdBars()
       document.getElementById(`ayah-${targetVerse}`)?.scrollIntoView({ block: 'start' })
     }
@@ -111,6 +119,7 @@ export const ReaderContent = ({
       if (bounds && (bounds.top < area.top || bounds.top > area.bottom - 65)) {
         stopKeeping.current?.()
         holdBars()
+        inView.current = sequenceVerse
         ayah?.scrollIntoView({ block: 'start' })
       }
       return
@@ -128,11 +137,13 @@ export const ReaderContent = ({
     const report = () => {
       frame = 0
       const top = readingArea().top + 24
-      const verse = loaded.find(item => {
-        const card = document.getElementById(`ayah-${item.verse_key}`)
-        return card && card.getBoundingClientRect().bottom > top
-      })
+      const boundsOf = (item?: Verses) => item && document.getElementById(`ayah-${item.verse_key}`)?.getBoundingClientRect()
+      const last = loaded.find(item => item.verse_key === inView.current)
+      const bounds = boundsOf(last)
+      const verse = bounds && bounds.top <= top && bounds.bottom > top
+        ? last : loaded.find(item => (boundsOf(item)?.bottom ?? 0) > top)
       if (!verse) return
+      inView.current = verse.verse_key
       setPageInView(verse.page_number)
       onAyahInView(verse.verse_key, verse.page_number)
     }
@@ -186,7 +197,7 @@ export const ReaderContent = ({
       {translationOnly && verses.length > 0 && (
         <TranslationText chapterId={chapterId} verses={verses} locale={translationLocale}
           activeVerse={verses.find(ayah => toolsFor(ayah).active)?.verse_key}
-          pageStyle={pageStyle} pageInView={pageInView}
+          pageStyle={pageStyle} textLook={textLook} pageInView={pageInView}
           toolsFor={toolsFor} onNeedMore={onNeedMore} />
       )}
 
@@ -220,11 +231,11 @@ export const ReaderContent = ({
         <footer className={styles.status}>
           <p>{t('Конец суры')}</p>
           {chapterId < surahOptions.length && (
-            <Link className={styles.link} to={`/${chapterId + 1}`}>
+            <Link className={styles.link} to={`/${chapterId + 1}`} replace={!isWide}>
               {t('Следующая сура')} <ArrowRight size={16} aria-hidden="true" />
             </Link>
           )}
-          <Link className={styles.link} to={`/${ROUTE.READER}`}>{t('Все суры')}</Link>
+          <SectionLink className={styles.link} to={`/${ROUTE.READER}`}>{t('Все суры')}</SectionLink>
         </footer>
       )}
 

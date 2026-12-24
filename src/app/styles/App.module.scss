@@ -6,9 +6,16 @@
 
   @media (max-width: 1023px) {
     padding-top: calc(0.5rem + env(safe-area-inset-top));
+    // Without the address bar of the browser, or a page that fits in would still scroll.
+    min-height: 100dvh;
     padding-bottom: calc(8rem + var(--reader-toolbar-h, 0px) + var(--tab-bar-h, 0px));
 
-    &:has([data-tab-bar]) { --tab-bar-h: calc(62px + env(safe-area-inset-bottom)); }
+    &:has([data-tab-bar]) {
+      --tab-bar-h: calc(62px + env(safe-area-inset-bottom));
+      --mini-player-h: 0px;
+      padding-bottom: calc(0.5rem + var(--mini-player-h) + var(--tab-bar-h));
+    }
+    &:has([data-tab-bar]):has([data-quran-player][data-visible='true']) { --mini-player-h: 50px; }
   }
 
   // The column of surahs beside the text on a computer.
@@ -24,6 +31,7 @@
 
   // The scene of the prayer times goes from edge to edge, under the header too.
   &:has([data-prayer-scene]) { padding: 0; }
+  @media (max-width: 1023px) { &:has([data-prayer-page]) { padding: 0; } }
 
   // A groove with a raised button in it: the menu of the header and the views of the reader.
   --groove: #0e1013;

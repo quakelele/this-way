@@ -4,6 +4,7 @@ import { ConfigProvider, Drawer } from 'antd'
 import { Check, Coffee, Copy, Send } from 'lucide-react'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
 import { useCopy } from 'shared/hooks/useCopy'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { CARD_QR_LINK, CARD_QR_PATH } from '../lib/cardQr'
 import styles from './CoffeeButton.module.scss'
@@ -15,6 +16,7 @@ export const CoffeeButton = ({ className, children }: { className?: string; chil
   const { t } = useTranslation()
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20' })
   const [open, setOpen] = useState(false)
+  useBackToClose(open, () => setOpen(false))
   const [shown, setShown] = useState(false)
   const { copy, copied, label } = useCopy()
   const title = t('На латте разрабу))')

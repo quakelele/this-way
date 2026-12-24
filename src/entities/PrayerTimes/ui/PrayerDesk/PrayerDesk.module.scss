@@ -1,6 +1,8 @@
 // The colours are the same in both themes: the sky itself is light by day and dark by night.
 .stage {
   --cream: #fffdf9;
+  // The sign of the weather.
+  --pt-soon: #ffcb85;
   --glass: #2b241db8;
   position: relative;
   // It goes under the header, which is clear here.
@@ -20,16 +22,14 @@
   background: center / cover no-repeat;
   --pt-drops: #f3e4d4;
 
-  // In the card of a phone it goes on under the list and melts into the card.
+  // On a phone it ends at the list: under the glass it would be blurred again at every frame, and the phone gets warm.
   // Its frame is another one than on the pictures, so they are out of focus until the scene is there.
   &[data-phone] {
     z-index: -2;
-    inset: 0 calc(-1 * var(--side)) auto;
-    height: 42rem;
-    border-radius: 1.5rem 1.5rem 0 0;
+    inset: 0 var(--out);
+    border-radius: 0;
     overflow: hidden;
-    pointer-events: none;
-    mask-image: linear-gradient(#000 74%, transparent);
+    mask-image: linear-gradient(#000 calc(100% - 1rem), transparent);
     &[data-loading] { box-shadow: none; backdrop-filter: none; filter: blur(14px); }
     transition: filter 1.4s ease;
   }

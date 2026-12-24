@@ -18,8 +18,9 @@ export const useIntersectionObserver = ({
     if (!observerRef?.current || isFetching || !hasNextPage) return
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
+      entries => {
+        // Several changes may come at once, and the last one is what is seen now.
+        if (entries[entries.length - 1].isIntersecting) {
           fetchNextPage()
         }
       },

@@ -2,6 +2,7 @@ import { ConfigProvider, Drawer } from 'antd'
 import { Bookmark, Check, Copy, Share2, X } from 'lucide-react'
 import { useTextSize } from 'features/QuranReader/hooks/useTextSize'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { useTafsir } from '../hooks/useTafsir'
 import { useTafsirBookmarks } from '../hooks/useTafsirBookmarks'
@@ -72,6 +73,7 @@ const Tafsir = ({ verseKey, translation, ayah, explained, onClose }: TafsirProps
 }
 
 export const TafsirSheet = ({ open, onClose, explained = true, ...tafsir }: TafsirSheetProps) => {
+  useBackToClose(open, onClose)
   const { t } = useTranslation()
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20' })
   return (

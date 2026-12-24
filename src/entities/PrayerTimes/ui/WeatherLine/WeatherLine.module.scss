@@ -1,1 +1,11 @@
-.weather { margin: 0; font-size: 1.0625rem; line-height: 1.625rem; }
+.weather {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.625rem;
+
+  svg { flex: none; color: var(--pt-soon, #ffcb85); }
+  b { font-weight: 700; font-variant-numeric: tabular-nums; }
+}

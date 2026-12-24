@@ -57,9 +57,9 @@ const getPosition = () => new Promise<GeolocationPosition>((resolve, reject) => 
 /** Safari forgets the permission, and then every check of the place would be a question to the user. */
 async function geolocationPermission() {
   try {
-    return (await navigator.permissions.query({ name: 'geolocation' })).state
+    return await navigator.permissions.query({ name: 'geolocation' })
   } catch {
-    return 'granted'
+    return null
   }
 }
 
@@ -111,6 +111,7 @@ export function useLocationWithSearch() {
   const [places, setPlaces] = useState<Place[]>([])
   const request = useRef<AbortController | null>(null)
   const autoAttemptAt = useRef<number | null>(null)
+  const hasFailed = useRef(false)
 
   useEffect(() => () => request.current?.abort(), [])
 
@@ -171,9 +172,10 @@ export function useLocationWithSearch() {
   }, [hanafiAsr, save])
 
 
-  const autoDetect = useCallback((method = chosenMethod, isBackground = false) => {
+  const autoDetect = useCallback(async (method = chosenMethod, isBackground = false) => {
     autoAttemptAt.current = Date.now()
-    return run('detect', async signal => {
+    hasFailed.current = false
+    const isFound = await run('detect', async signal => {
       const { coords } = await getPosition()
       if (signal.aborted) return
       const { lat, lng } = roundPoint({ lat: coords.latitude, lng: coords.longitude })
@@ -202,6 +204,8 @@ export function useLocationWithSearch() {
       if (signal.aborted) return
       await applyPlace({ lat, lng, city }, true, method, signal)
     }, 'Не удалось определить местоположение')
+    hasFailed.current = !isFound
+    return isFound
   }, [applyPlace, chosenMethod, localLanguage, location, run, save])
 
   useEffect(() => {
@@ -209,13 +213,17 @@ export function useLocationWithSearch() {
     const refresh = async () => {
       if (request.current || document.visibilityState !== 'visible') return
       const now = Date.now()
-      if (autoAttemptAt.current !== null && now - autoAttemptAt.current < AUTO_MAX_AGE) return
+      if (autoAttemptAt.current !== null && now - autoAttemptAt.current < AUTO_MAX_AGE) {
+        // The user has just turned the location on and come back. Without the permission it would be a question again.
+        if (!hasFailed.current || (await geolocationPermission())?.state !== 'granted') return
+        if (!active || request.current) return
+      }
       if (!location || location.isGuess) {
         void autoDetect(undefined, true)
       } else if (location.isAuto) {
         const age = now - location.verifiedAt
         if (age < AUTO_MAX_AGE) return
-        const permission = await geolocationPermission()
+        const permission = (await geolocationPermission())?.state ?? 'granted'
         if (!active || request.current || permission === 'denied' || (permission === 'prompt' && age < DAY)) return
         void autoDetect(undefined, true)
       } else if (!location.verifiedAt) {
@@ -225,11 +233,24 @@ export function useLocationWithSearch() {
       }
     }
     void refresh()
+    // Allowed later, in the settings of the browser: the place is found at once.
+    let permission: PermissionStatus | null = null
+    const allowed = () => {
+      if (permission?.state !== 'granted') return
+      autoAttemptAt.current = null
+      void refresh()
+    }
+    void geolocationPermission().then(status => {
+      if (!active) return
+      permission = status
+      status?.addEventListener?.('change', allowed)
+    })
     window.addEventListener('focus', refresh)
     document.addEventListener('visibilitychange', refresh)
     const timer = window.setInterval(refresh, AUTO_MAX_AGE)
     return () => {
       active = false
+      permission?.removeEventListener?.('change', allowed)
       window.removeEventListener('focus', refresh)
       document.removeEventListener('visibilitychange', refresh)
       window.clearInterval(timer)

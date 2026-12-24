@@ -13,7 +13,6 @@
 
   // 3.6rem is the title of the sheet.
   &[data-short] { height: auto; max-height: calc(94dvh - 3.6rem); }
-  &[data-short] .sample { height: 7rem; }
 
   h3 { margin: 0 0 0.4rem 0.9rem; color: var(--settings-muted); font-size: 0.875rem; font-weight: 600; }
 }
@@ -40,7 +39,6 @@
 
 .transcription { font-size: calc(1rem * var(--translation-scale)); line-height: 1.35; }
 .translation { color: var(--settings-muted); font-size: calc(1rem * var(--translation-scale)); line-height: 1.35; }
-.translation[data-only] { color: inherit; font-size: calc(1.125rem * var(--translation-scale)); }
 
 .groups {
   flex: 1;
@@ -104,6 +102,35 @@ label.row { cursor: pointer; }
 
   svg { width: 64px; max-width: 80%; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
   .lines { opacity: 0.45; }
+  .bold { overflow: visible; stroke-width: 1.8; }
+  .soft { opacity: 0.55; }
+  .solid { fill: currentColor; stroke: none; }
+}
+
+// The same tiles, small, in a row.
+.icons {
+  flex: none;
+  display: flex;
+  gap: 0.5rem;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 42px;
+    border: 1.5px solid transparent;
+    border-radius: 0.75rem;
+    background: var(--settings-button);
+    color: var(--settings-muted);
+    touch-action: manipulation;
+
+    &[aria-pressed='true'] { border-color: var(--settings-accent); color: var(--settings-accent); }
+    &:focus-visible { outline: none; background: color-mix(in srgb, var(--settings-accent) 12%, transparent); }
+  }
+
+  svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+  @media (max-width: 359px) { gap: 0.25rem; button { width: 44px; } }
 }
 
 .stepper {

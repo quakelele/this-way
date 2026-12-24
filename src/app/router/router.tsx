@@ -1,4 +1,5 @@
-
+// Before the router, so that it hears of the "back" first.
+import 'shared/lib/backGuard'
 import App from "app/App";
 import { QuranReader } from "features";
 

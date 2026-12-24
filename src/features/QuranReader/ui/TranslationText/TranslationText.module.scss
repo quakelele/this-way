@@ -13,9 +13,6 @@
 
 .text {
   --page-edge-on: #b9804f;
-  // Under the ayah that is chosen or pointed at.
-  --tint: var(--reader-accent);
-  --ayah-number: #cf9a6b;
   // Out to the edges of the screen: past the padding of QuranReader and of the app.
   --page-out: 0px;
   @media (max-width: 1023px) { --page-out: calc(-0.5rem - var(--reader-side)); }
@@ -48,15 +45,19 @@
 
 .ayahs {
   position: relative;
-  display: grid;
-  gap: 0.15rem;
-  min-width: 0;
-  @container pages (max-width: 639.98px) { gap: 0.4rem; }
+  // The text is not wider than a line that is easy to read, and stands in the middle.
+  padding-inline: max(var(--edge, 0px), (100% - 680px) / 2);
+
+  // On a phone the pages go to the edges of the screen.
+  @container pages (max-width: 639.98px) {
+    margin-inline: var(--page-out);
+    padding-inline: calc(var(--flow-start) + var(--edge, 0px)) calc(var(--flow-end) + var(--edge, 0px));
+  }
 }
 
 // A sheet with a double line on both sides.
 [data-pages='frame'] .ayahs {
-  padding: 0.9rem 0.8rem;
+  padding-block: 1rem;
   background: var(--reader-surface);
 
   &::before, &::after {
@@ -73,9 +74,7 @@
   }
   &::after { inset: 0 0 0 auto; transform: scaleX(-1); }
 
-  // On a phone the lines go along the edges of the screen, and the text begins right after them.
-  @container pages (max-width: 639.98px) { margin-inline: var(--page-out); padding-inline: 8px; }
-  @container pages (min-width: 640px) { padding: 1.1rem 2.25rem; }
+  @container pages (min-width: 640px) { --edge: 2.25rem; padding-block: 1.1rem; }
 }
 
 // Signs with the numbers of the page and of the juz: the page on the left, the juz on the right.
@@ -85,7 +84,7 @@
   @container pages (min-width: 640px) {
     .juz { display: grid; grid-template-columns: minmax(0, 1fr) 4rem; gap: 0 1rem; }
     .page { grid-template-columns: 4rem minmax(0, 1fr); gap: 0 1rem; }
-    .ayahs { min-height: 9rem; align-content: start; padding: 0.5rem 0; }
+    .ayahs { min-height: 9rem; align-content: start; padding-block: 0.5rem; }
   }
 }
 
@@ -97,7 +96,8 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
 [data-pages='braces'] .ayahs {
   min-height: 7rem;
   align-content: center;
-  padding: 0.6rem 1.35rem;
+  padding-block: 0.6rem;
+  --edge: 0.5rem;
 
   &::before, &::after {
     content: '';
@@ -117,94 +117,9 @@ $brace-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'
   }
   &::after { inset: 0 0 0 auto; transform: scaleX(-1); }
 
-  @container pages (max-width: 639.98px) { margin-inline: var(--page-out); padding-inline: 1.25rem; }
-  @container pages (min-width: 640px) { padding-inline: 3.25rem; }
-}
-
-.ayah {
-  position: relative;
-  min-width: 0;
-  border-radius: 0.75rem;
-  // The same places as those of the cards.
-  scroll-margin-top: 0.75rem;
-
-  @media (min-width: 1024px) { scroll-margin-top: calc(#{$header-h} + 5rem); }
-  :global(html[data-bars-hidden]) & { scroll-margin-top: 0.75rem; }
-
-  &[data-playing] { background: var(--reader-active); box-shadow: 0 0 0 1px var(--reader-active-border); }
-  // Quiet: the number in colour tells the rest.
-  &[data-selected] { background: color-mix(in srgb, var(--tint) 6%, transparent); }
-  &:is([data-selected], [data-playing]) .number { color: var(--reader-accent); }
-}
-
-.button {
-  display: grid;
-  grid-template-columns: minmax(1.2em, auto) minmax(0, 1fr);
-  gap: 0 0.3rem;
-  // The room at the end is for the bookmark.
-  padding: 0.45rem 2.6rem 0.45rem 0.25rem;
-  border-radius: inherit;
-  color: var(--reader-text);
-  font-size: calc(1.125rem * var(--translation-scale, 1));
-  line-height: 1.7;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-
-  // On a phone an ayah is a paragraph: the number is at the edge, at the beginning of the first line,
-  // and the others go from edge to edge. The bookmark is at the end of the last
-  // line, and when there is no room left on it, on a line of its own.
-  @container pages (max-width: 639.98px) {
-    display: block;
-    padding-inline: 3px;
-    .number { margin-right: 0.6em; line-height: 1; }
-    > :last-child::after { content: ''; display: inline-block; width: 26px; }
-  }
-
-  // Barely visible, and only for a mouse: on a phone the colour would stay after a tap.
-  @media (hover: hover) {
-    .ayah:not([data-selected]) &:hover { background: color-mix(in srgb, var(--tint) 3%, transparent); }
-  }
-}
-
-.number {
-  // Small and of a light orange, so that it does not stop the reading.
-  color: var(--ayah-number);
-  font-size: 0.66em;
-  // On the line of the first words of the text, which is larger.
-  line-height: calc(1.7 / 0.66);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-// Always there for a finger, for a mouse only over the ayah: the text stays clean.
-.mark {
-  position: absolute;
-  top: 0.1rem;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 44px;
-  border-radius: 0.6rem;
-  color: var(--reader-muted);
-  opacity: 0.55;
-
-  &[aria-pressed='true'], .ayah[data-selected] & { opacity: 1; }
-  &[aria-pressed='true'] { color: var(--reader-accent); }
-
-  @media (hover: hover) {
-    &:not([aria-pressed='true']) { opacity: 0; }
-    .ayah:is(:hover, :focus-within, [data-selected]) & { opacity: 1; }
-    &:hover { color: var(--reader-accent); }
-  }
-
-  // In the middle of the last line, whatever the size of the text is, and the sign ends where the text does.
-  @container pages (max-width: 639.98px) {
-    inset: auto -8px calc(0.45rem + 0.85em - 22px) auto;
-    font-size: calc(1.125rem * var(--translation-scale, 1));
-  }
+  @container pages (min-width: 640px) { --edge: 3.25rem; }
 }
 
 @include light-theme {
-  .text { --page-edge-on: var(--reader-accent); --tint: #dc8a1e; --ayah-number: #dd9350; }
+  .text { --page-edge-on: var(--reader-accent); }
 }

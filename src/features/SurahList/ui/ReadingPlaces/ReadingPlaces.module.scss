@@ -1,0 +1,109 @@
+// The columns are the same as in the list of the surahs below.
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 345px), 1fr));
+  gap: 0.625rem;
+  margin-bottom: 1rem;
+
+  &[hidden] { display: none; }
+
+  li {
+    overflow: hidden;
+    border: 1px solid var(--reader-border);
+    border-radius: 0.875rem;
+    background: var(--reader-surface);
+    color: var(--reader-text);
+    transition: background-color 200ms, border-color 200ms;
+    @media (hover: hover) { &:hover:not([data-removed]) { background: var(--reader-hover); } }
+  }
+  li[data-last] {
+    border-color: var(--reader-active-border);
+    background: var(--reader-raised);
+    a > svg, strong { color: var(--reader-accent); }
+  }
+  .cell { display: flex; align-items: center; min-height: 70px; transition: min-height 300ms ease-out; }
+
+  a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+    align-self: stretch;
+    padding: 0.6rem 0 0.6rem 1rem;
+    border-radius: inherit;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    &, &:hover { color: inherit; }
+    > svg { flex: none; color: var(--reader-muted); }
+    > span { min-width: 0; overflow-wrap: anywhere; }
+  }
+  strong { display: block; font-size: 1rem; }
+  time { white-space: nowrap; }
+  button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-end: 0.35rem;
+    border-radius: 0.5rem;
+    color: var(--reader-muted);
+    &:hover { color: var(--reader-accent); }
+  }
+}
+
+.places li[data-removed] {
+  border-style: dashed;
+  color: var(--reader-muted);
+  font-size: 0.92rem;
+  .cell { justify-content: space-between; }
+  span { padding-inline-start: 1rem; }
+  button { padding-inline: 0.75rem; color: var(--reader-accent); font-weight: 700; }
+}
+
+.more {
+  min-height: 44px;
+  margin: -0.75rem 0 0.5rem;
+  padding: 0 1rem;
+  color: var(--reader-accent);
+  font-weight: 600;
+}
+
+// On phones and tablets the earlier places are close together, like the rows of the list.
+@media (max-width: 1023px) {
+  .places {
+    display: block;
+    margin-bottom: 0.75rem;
+    li { border-radius: 0; }
+    .cell { min-height: 57px; }
+    li + li { border-top: 0; }
+    li:first-child .cell { min-height: 70px; }
+    li:first-child { border-radius: 0.875rem 0.875rem 0 0; }
+    li:last-child { border-end-start-radius: 0.875rem; border-end-end-radius: 0.875rem; }
+    a { padding-block: 0.4rem; }
+  }
+  .more { margin-top: -0.5rem; }
+}
+
+// Stays until it is answered.
+.offer {
+  position: fixed;
+  z-index: 41;
+  inset: auto 0.8rem calc(var(--tab-bar-h, 0px) + 0.7rem);
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: 0.8rem 0.5rem 0.25rem 1rem;
+  border-radius: 0.875rem;
+  background: #2b241d;
+  color: #fdf6ec;
+  font-size: 0.92rem;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px #0004;
+
+  :global(body:has([data-quran-player][data-visible='true'])) & { margin-bottom: 50px; }
+  strong { display: block; font-size: 1rem; }
+  div { display: flex; justify-content: flex-end; }
+  button { min-height: 44px; padding: 0 0.85rem; color: #d9cbbb; font-weight: 600; }
+  button:last-child { color: #ffc58f; font-weight: 700; }
+}

@@ -1,15 +1,16 @@
 import { useEffect, useRef } from 'react'
 import { ConfigProvider, Drawer } from 'antd'
 import { ArrowLeft, BookOpen, ChevronDown, Languages, List, SlidersHorizontal } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import { useGetSurahListByLanguageQuery } from 'features/SurahList/api/surahListApi'
 import { surahMeta } from 'features/SurahList/lib/surahMeta'
 import { useStoredState } from 'shared/hooks/useStoredState'
 import { useAntdTheme } from 'shared/hooks/useAntdTheme'
+import { useBackToClose } from 'shared/hooks/useBackToClose'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { ROUTE } from 'shared/lib/constants'
 import { surahOptions } from '../../constants/surahs'
 import { ReaderJump } from './ReaderJump'
+import { SectionLink } from 'shared/ui/SectionLink/SectionLink'
 import { SlidingThumb } from 'shared/ui/SlidingThumb/SlidingThumb'
 import { ReaderSettings } from './ReaderSettings'
 import type { ReaderSettingsProps } from './ReaderSettings'
@@ -19,9 +20,9 @@ export type ReaderPanel = 'settings' | 'jump' | null
 export type ReaderView = 'ayahs' | 'mushaf' | 'translation'
 
 const VIEWS = [
+  { view: 'mushaf', label: 'Мусхаф', Icon: BookOpen },
   { view: 'ayahs', label: 'Аяты', Icon: List },
   { view: 'translation', label: 'Перевод', Icon: Languages },
-  { view: 'mushaf', label: 'Мусхаф', Icon: BookOpen },
 ] as const
 
 interface ReaderControlsProps {
@@ -39,6 +40,7 @@ export const ReaderControls = ({
   chapterId, panel, view, settings, onPanelChange, onViewChange, onJump, onPageJump,
 }: ReaderControlsProps) => {
   const { t } = useTranslation()
+  useBackToClose(!!panel, () => onPanelChange(null))
   const showMushaf = view === 'mushaf'
   const antdTheme = useAntdTheme({ colorPrimary: '#ffa54f', colorBgElevated: '#181b20' })
   const [hintSeen, setHintSeen] = useStoredState('reader-hint-seen', false)
@@ -65,10 +67,10 @@ export const ReaderControls = ({
 
   return (
     <div className={styles.toolbar} ref={toolbar} data-reader-toolbar>
-      <Link className={`${styles.action} ${styles.back}`} to={`/${ROUTE.READER}`} aria-label={t('Все суры')}>
+      <SectionLink className={`${styles.action} ${styles.back}`} to={`/${ROUTE.READER}`} aria-label={t('Все суры')}>
         <ArrowLeft size={19} aria-hidden="true" />
         <span>{t('Все суры')}</span>
-      </Link>
+      </SectionLink>
       <h1 className={styles.title}>
         <button type="button" onClick={() => onPanelChange('jump')} aria-haspopup="dialog" title={t('Перейти к аяту')}>
           <strong data-long={titleWords.join(' ').length > 18 || undefined}>
