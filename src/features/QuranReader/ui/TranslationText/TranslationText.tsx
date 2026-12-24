@@ -1,5 +1,6 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import type { CSSProperties } from 'react'
+import { AnimatePresence } from 'framer-motion'
 import { BookOpen } from 'lucide-react'
 import { stripHtml } from 'entities/AyahCard/helpers/stripHtml'
 import type { AyahTools } from 'features/Tafsir/model/types'
@@ -10,14 +11,18 @@ import { holdBars } from 'shared/hooks/useVisibleInScroll'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { ayahCount } from '../../lib/ayahNumber'
 import { readingArea } from '../../lib/readingArea'
+import { ayahToCopy } from '../../lib/ayahToCopy'
 import { withoutHyphens } from '../../lib/hyphenate'
 import type { PageStyle } from '../../lib/pageStyles'
 import { lookAttributes } from '../../lib/textLook'
 import type { TextLook } from '../../lib/textLook'
+import { surahOptions } from '../../constants/surahs'
+import type { HoldPoint } from '../../hooks/useHold'
 import { useHyphenation } from '../../hooks/useHyphenation'
 import type { Verses } from '../../model/types'
 import { AyahRow } from '../AyahFlow/AyahRow'
 import flow from '../AyahFlow/AyahFlow.module.scss'
+import { AyahMenu } from '../AyahMenu/AyahMenu'
 import { Medallion } from './Medallion'
 import styles from './TranslationText.module.scss'
 
@@ -25,6 +30,8 @@ interface TranslationTextProps {
   chapterId: number
   verses: Verses[]
   locale?: string
+  /** The number of the translation. */
+  translation: number
   /** The ayah in the player. */
   activeVerse?: string
   pageStyle: PageStyle
@@ -62,36 +69,26 @@ const juzsOf = (verses: Verses[]) => {
 
 /** The translation as in a book: no cards, a tap on an ayah opens its explanation. */
 export const TranslationText = ({
-  chapterId, verses, locale, activeVerse, pageStyle, textLook, pageInView, toolsFor, onNeedMore,
+  chapterId, verses, locale, translation, activeVerse, pageStyle, textLook, pageInView, toolsFor, onNeedMore,
 }: TranslationTextProps) => {
   const { t } = useTranslation()
-  const isWide = useMediaQuery('(min-width: 1024px)')
+  // On a narrower screen the tafsir would cover the words: there it opens in a window.
+  const isWide = useMediaQuery('(min-width: 1280px)')
   const hyphenate = useHyphenation(locale)
   const [selected, setSelected] = useState<string | null>(null)
   // Stays while the sheet slides away, so that it does not become empty.
   const [shown, setShown] = useState<string | null>(null)
-  const anchor = useRef<{ verseKey: string; top: number } | null>(null)
+  // The menu of an ayah: it stays the same while it closes.
+  const [menu, setMenu] = useState<{ verse: Verses; point: HoldPoint; open: boolean } | null>(null)
+  const isTouch = useMediaQuery('(hover: none)')
   const goTo = useRef<string | null>(null)
   // The tafsir is in Russian, so it goes with the Russian translation.
   const explained = locale === 'ru'
 
   const select = (verseKey: string | null) => {
-    // The text gets narrower beside the tafsir, and the ayah must not move from under the pointer.
-    const kept = verseKey ?? selected
-    const top = kept && elementOf(kept)?.getBoundingClientRect().top
-    if (kept && typeof top === 'number') anchor.current = { verseKey: kept, top }
     setSelected(verseKey)
     if (verseKey) setShown(verseKey)
   }
-
-  useLayoutEffect(() => {
-    const kept = anchor.current
-    anchor.current = null
-    const top = kept && elementOf(kept.verseKey)?.getBoundingClientRect().top
-    if (!kept || typeof top !== 'number' || Math.abs(top - kept.top) < 1) return
-    holdBars()
-    window.scrollBy({ top: top - kept.top, behavior: 'instant' })
-  }, [selected])
 
   const step = (verseNumber: number) => {
     const verseKey = `${chapterId}:${verseNumber}`
@@ -130,6 +127,17 @@ export const TranslationText = ({
     return () => document.removeEventListener('copy', onCopy)
   }, [])
 
+  // The right button is for the menu of an ayah, so beside the ayahs it does nothing. The menu of the browser
+  // stays where it is of use: to open a link in a new tab, to paste, to copy the selected words.
+  useEffect(() => {
+    const onContextMenu = (event: MouseEvent) => {
+      const isOfUse = event.target instanceof Element && event.target.closest('a, input, textarea')
+      if (!isOfUse && window.getSelection()?.isCollapsed !== false) event.preventDefault()
+    }
+    document.addEventListener('contextmenu', onContextMenu)
+    return () => document.removeEventListener('contextmenu', onContextMenu)
+  }, [])
+
   const juzs = juzsOf(verses)
   const verse = verses.find(item => item.verse_key === shown)
   const number = Number(shown?.split(':')[1])
@@ -145,7 +153,8 @@ export const TranslationText = ({
       <Fragment key={item.id}>
         <AyahRow verseKey={verse_key} text={hyphenate(translationOf(item) ?? '')} locale={locale}
           bookmarked={bookmarked} playing={activeVerse === verse_key} selected={selected === verse_key}
-          opensDialog={!isWide} onOpen={() => select(verse_key)} onBookmark={onBookmark} />{' '}
+          opensDialog={!isWide} onOpen={() => select(verse_key)} onBookmark={onBookmark}
+          onMenu={point => setMenu({ verse: item, point, open: true })} />{' '}
       </Fragment>
     )
   }
@@ -154,7 +163,10 @@ export const TranslationText = ({
     <>
       <p className={styles.hint}>
         <BookOpen size={16} aria-hidden="true" />
-        {t(explained ? 'Нажмите на аят, чтобы открыть тафсир' : 'Нажмите на аят, чтобы послушать его или сохранить')}
+        <span>
+          {t(explained ? 'Нажмите на аят, чтобы открыть тафсир' : 'Нажмите на аят, чтобы послушать его или сохранить')}.{' '}
+          {t(isTouch ? 'Подержите палец на аяте, чтобы добавить в закладки или скопировать' : 'Правая кнопка мыши: закладка и копирование')}
+        </span>
       </p>
       <div className={`${styles.text} ${flow.flow}`} data-plain-text data-pages={pageStyle} {...lookAttributes(textLook)}
         style={{ '--num-col': ayahCount(chapterId) > 99 ? '28px' : '20px' } as CSSProperties}>
@@ -176,12 +188,21 @@ export const TranslationText = ({
           </div>
         ))}
       </div>
-      {tafsir && !isWide && <TafsirSheet {...tafsir} open={!!selected} />}
-      {tafsir && isWide && selected && (
-        <TafsirSide {...tafsir}
-          onPrevious={number > 1 ? () => step(number - 1) : undefined}
-          onNext={number < ayahCount(chapterId) ? () => step(number + 1) : undefined} />
+      {menu && (
+        <AyahMenu open={menu.open} point={menu.point} onClose={() => setMenu(shown => shown && { ...shown, open: false })}
+          title={`${t(surahOptions[chapterId - 1].label.russian)}, ${t('Аят').toLowerCase()} ${menu.verse.verse_number}`}
+          bookmarked={toolsFor(menu.verse).bookmarked} onBookmark={toolsFor(menu.verse).onBookmark}
+          onTafsir={explained ? () => select(menu.verse.verse_key) : undefined}
+          textToCopy={ayahToCopy(menu.verse.verse_key, translationOf(menu.verse) ?? '', translation, t)} />
       )}
+      {tafsir && !isWide && <TafsirSheet {...tafsir} open={!!selected} />}
+      <AnimatePresence>
+        {tafsir && isWide && selected && (
+          <TafsirSide key="tafsir" {...tafsir}
+            onPrevious={number > 1 ? () => step(number - 1) : undefined}
+            onNext={number < ayahCount(chapterId) ? () => step(number + 1) : undefined} />
+        )}
+      </AnimatePresence>
     </>
   )
 }

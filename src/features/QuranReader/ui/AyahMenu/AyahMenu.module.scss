@@ -1,0 +1,42 @@
+.sheet {
+  :global(.ant-drawer-content-wrapper) { max-width: 34rem; margin-inline: auto; box-shadow: none; }
+  :global(.ant-drawer-content) { border-radius: 1.5rem 1.5rem 0 0; }
+}
+
+// Outside the page there are no reader variables.
+.items, .menu { --menu-text: #f4eeea; --menu-accent: #ffa54f; --menu-line: #ffffff17; }
+
+.items {
+  padding: 0.25rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    width: 100%;
+    min-height: 56px;
+    padding: 0 1.4rem;
+    color: var(--menu-text);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-align: start;
+    touch-action: manipulation;
+
+    & + button { border-top: 1px solid var(--menu-line); }
+    &:active { background: color-mix(in srgb, var(--menu-accent) 10%, transparent); }
+  }
+
+  svg { flex: none; color: var(--menu-accent); }
+}
+
+.menu {
+  svg { color: var(--menu-accent); }
+  :global(.ant-dropdown-menu-item) { gap: 0.5rem; min-height: 40px; padding-inline: 0.75rem 1rem !important; font-weight: 600; }
+}
+
+// The menu is laid out from this point.
+.point { position: fixed; width: 1px; height: 1px; pointer-events: none; }
+
+@include light-theme {
+  .items, .menu { --menu-text: #2b241d; --menu-accent: #a84c08; --menu-line: #7a4a1a21; }
+}

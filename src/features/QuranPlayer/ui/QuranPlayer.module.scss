@@ -23,7 +23,7 @@
   position: fixed;
   z-index: 39;
   left: var(--side-w, 0px);
-  right: var(--tafsir-w, 0px);
+  right: 0;
   bottom: calc(-1 * var(--under));
   display: flex;
   align-items: center;
@@ -49,9 +49,10 @@
   }
 
   @media (min-width: 1024px) {
-    --column: calc((100vw - var(--side-w, 0px) - var(--tafsir-w, 0px) - 46rem) / 2);
+    --column: calc((100vw - var(--side-w, 0px) - var(--right-w, 0px) - 46rem) / 2);
     gap: 0.35rem;
-    padding-inline: max(1.25rem, var(--column));
+    // The buttons are under the text.
+    padding-inline: max(1.25rem, var(--column)) max(1.25rem, var(--column) + var(--right-w, 0px));
     .touch { display: none; }
   }
 

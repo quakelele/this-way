@@ -1,13 +1,16 @@
-// The same as the column of surahs on the other side of the text.
+// A panel over the page: nothing moves when it opens.
 .side {
   position: fixed;
-  z-index: 4;
+  // Over the strip of the player too.
+  z-index: 40;
   top: $header-h;
   right: 0;
   bottom: 0;
   display: flex;
   flex-direction: column;
-  width: var(--tafsir-w);
+  // The room beside the text (48rem) and the empty edge of its sheet, so no words are covered.
+  width: clamp(16rem, min(50vw - 24rem, 100vw - #{$side-w} - 49.5rem) + 2.75rem, 25rem);
+  box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
   border-inline-start: 1px solid var(--reader-border);
   background: var(--reader-surface);
   color: var(--reader-text);

@@ -196,6 +196,7 @@ export const ReaderContent = ({
 
       {translationOnly && verses.length > 0 && (
         <TranslationText chapterId={chapterId} verses={verses} locale={translationLocale}
+          translation={language.translationLanguage}
           activeVerse={verses.find(ayah => toolsFor(ayah).active)?.verse_key}
           pageStyle={pageStyle} textLook={textLook} pageInView={pageInView}
           toolsFor={toolsFor} onNeedMore={onNeedMore} />

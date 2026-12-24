@@ -85,17 +85,6 @@
   }
 }
 
-// Between the surahs and the tafsir a small computer has little room for it.
-@media (min-width: 1024px) and (max-width: 1365px) {
-  :global([data-reading-page]:has([data-tafsir-side])) .toolbar {
-    gap: 0.35rem;
-
-    .title { font-size: clamp(0.95rem, 1.45vw, 1.1rem); }
-    .viewModes > button { min-width: 0; padding: 0 clamp(0.35rem, 0.8vw, 0.6rem); font-size: 0.875rem; }
-    .settings .action span { display: none; }
-  }
-}
-
 .toolbar .back { @media (min-width: 1024px) { display: none; } }
 
 .navigation { grid-area: modes; display: flex; gap: 0.4rem; }
@@ -185,7 +174,11 @@
   @media (min-width: 1024px) {
     margin: 0;
     text-align: start;
-    font: 700 1.35rem/1.25 $russian-description;
+    font: 600 1.125rem/1.35 $russian-description;
+    // Softer than the text of the ayahs.
+    color: color-mix(in srgb, var(--reader-text) 45%, var(--reader-muted));
+    // By itself it would be bolder than the bold around it.
+    strong { font-weight: inherit; }
     button { width: auto; max-width: 100%; margin-inline-start: -0.35rem; text-align: start; }
     button span[lang] { display: none; }
     small { display: block; color: var(--reader-muted); font-size: 0.8rem; font-weight: 400; }

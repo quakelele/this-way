@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { motion, useIsPresent, useReducedMotion } from 'framer-motion'
 import { Bookmark, Check, ChevronLeft, ChevronRight, Copy, Share2, X } from 'lucide-react'
 import { useTranslation } from 'shared/hooks/useTranslation'
 import { useTafsir } from '../hooks/useTafsir'
@@ -24,6 +25,9 @@ export const TafsirSide = ({ verseKey, translation, ayah, explained, onPrevious,
   const { t } = useTranslation()
   const tafsir = useTafsir(verseKey, translation, explained)
   const text = useRef<HTMLDivElement>(null)
+  // While it slides away the page has taken its place already.
+  const isPresent = useIsPresent()
+  const isStill = useReducedMotion()
   const title = t(explained ? 'Тафсир' : 'Аят')
   const listenLabel = t(ayah?.playing ? 'Пауза' : 'Слушать')
   const bookmarkLabel = t(ayah?.bookmarked ? 'Удалить закладку' : 'Добавить закладку')
@@ -31,7 +35,9 @@ export const TafsirSide = ({ verseKey, translation, ayah, explained, onPrevious,
   useEffect(() => { text.current?.scrollTo(0, 0) }, [verseKey])
 
   return (
-    <aside className={styles.side} aria-label={`${title} · ${verseKey}`} data-tafsir-side>
+    <motion.aside className={styles.side} aria-label={`${title} · ${verseKey}`} data-tafsir-side={isPresent || undefined} inert={!isPresent}
+      initial={isStill ? false : { x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+      transition={{ duration: isStill ? 0 : 0.32, ease: [0.22, 1, 0.36, 1] }}>
       <header className={styles.header}>
         <h2>{title}</h2>
         <span className={styles.badge}>{verseKey}</span>
@@ -69,6 +75,6 @@ export const TafsirSide = ({ verseKey, translation, ayah, explained, onPrevious,
           {t('Следующий аят')} <ChevronRight size={16} aria-hidden="true" />
         </button>
       </footer>
-    </aside>
+    </motion.aside>
   )
 }

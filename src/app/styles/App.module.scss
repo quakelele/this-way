@@ -20,9 +20,13 @@
 
   // The column of surahs beside the text on a computer.
   @media (min-width: 1024px) {
-    &:has([data-surah-side]) { --side-w: #{$side-w}; padding-left: calc(var(--side-w) + 0.5rem); }
-    // And the tafsir on the other side of it.
-    &:has([data-tafsir-side]) { --tafsir-w: clamp(18rem, 26vw, 25rem); padding-right: calc(var(--tafsir-w) + 0.5rem); }
+    // The text (48rem) stands in the middle of the screen: as much room is left on the right, if there is enough of it.
+    // The tafsir opens over it and moves nothing.
+    &:has([data-surah-side]) {
+      --side-w: #{$side-w};
+      --right-w: clamp(0px, 100vw - var(--side-w) - 50rem, var(--side-w));
+      padding-inline: calc(var(--side-w) + 0.5rem) calc(var(--right-w) + 0.5rem);
+    }
   }
   &:has([data-listen-page]) {
     padding: $header-h 0 0;

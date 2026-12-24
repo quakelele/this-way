@@ -32,6 +32,10 @@
   position: relative;
   min-width: 0;
   border-radius: 4px;
+
+  // A finger that is held opens the menu, and does not select the words.
+  @media (hover: none) { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
   // The same places as those of the cards with the Arabic text.
   scroll-margin-top: 0.75rem;
 
@@ -98,20 +102,19 @@
     grid-column: 1;
     grid-row: 1;
     align-self: start;
-    justify-self: end;
+    // The number and the bookmark share the middle of the column, whether there is one digit or three.
+    text-align: center;
     // The middle of the number is the middle of the first line.
     margin-top: calc((var(--flow-size) * var(--flow-leading) - 20px) / 2);
 
-    &::before { inset: -12px -8px -12px -14px; }
-    &[aria-pressed='false'] .icon { opacity: 0; }
+    // Down to the end of the bookmark, and not further than the next number begins.
+    &::before { inset: calc(2px - var(--flow-gap) / 3) -10px -12px -12px; }
+    &[aria-pressed='false'] .icon { display: none; }
   }
 
-  @media (hover: hover) {
-    .ayah:hover .icon, .mark:focus-visible .icon { opacity: 1 !important; }
-  }
-
-  // Out of the flow: an ayah of one line does not get taller with a bookmark.
-  .icon { position: absolute; top: 22px; right: 0; width: 14px; height: 18px; }
+  // Close under the number and out of the flow: it takes no height, so an ayah of one line is followed
+  // by the same gap as the others. It is small enough to end before the next number at any size of the text.
+  .icon { position: absolute; top: 18px; left: calc(50% - 5.5px); width: 11px; height: 13px; stroke-width: 2; }
 }
 
 [data-layout='cards'] {

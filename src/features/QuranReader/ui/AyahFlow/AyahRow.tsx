@@ -1,5 +1,7 @@
 import type { KeyboardEvent } from 'react'
 import { useTranslation } from 'shared/hooks/useTranslation'
+import { useHold } from '../../hooks/useHold'
+import type { HoldPoint } from '../../hooks/useHold'
 import styles from './AyahFlow.module.scss'
 
 interface AyahRowProps {
@@ -13,15 +15,18 @@ interface AyahRowProps {
   opensDialog?: boolean
   onOpen?: () => void
   onBookmark?: () => void
+  /** The ayah was held: the menu is asked for. */
+  onMenu?: (point: HoldPoint) => void
   /** The example in the settings is not the ayah of the page, so it has no address. */
   isSample?: boolean
 }
 
 /** An ayah of the translation. The markup is the same in all the layouts: the attributes of the container change the look. */
 export const AyahRow = ({
-  verseKey, text, locale, bookmarked, playing, selected, opensDialog, onOpen, onBookmark, isSample,
+  verseKey, text, locale, bookmarked, playing, selected, opensDialog, onOpen, onBookmark, onMenu, isSample,
 }: AyahRowProps) => {
   const { t } = useTranslation()
+  const hold = useHold(onMenu)
   const number = verseKey.split(':')[1]
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' && event.key !== ' ') return
@@ -30,7 +35,7 @@ export const AyahRow = ({
   }
   return (
     <article className={styles.ayah} id={isSample ? undefined : `ayah-${verseKey}`} tabIndex={-1} aria-label={verseKey}
-      data-long={number.length > 2 || undefined} data-saved={bookmarked || undefined} data-playing={playing || undefined} data-selected={selected || undefined}>
+      data-long={number.length > 2 || undefined} data-saved={bookmarked || undefined} data-playing={playing || undefined} data-selected={selected || undefined} {...hold}>
       <span className={styles.text} lang={locale} role="button" tabIndex={0} aria-haspopup={opensDialog ? 'dialog' : undefined}
         onKeyDown={onKeyDown}
         // The end of selecting the text to copy it is not a tap.
