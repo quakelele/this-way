@@ -45,9 +45,6 @@ export const MorePage = () => {
         <Link className={styles.row} to={`/${ROUTE.BOOKMARK}`}>
           <Bookmark size={20} aria-hidden="true" /> <span>{t('Закладки')}</span> {arrow}
         </Link>
-        <Link className={styles.row} to={`/${ROUTE.NAMES}`}>
-          <b aria-hidden="true">99</b> <span>{t('Имена Аллаха')}</span> {arrow}
-        </Link>
       </div>
 
       <div className={styles.group}>

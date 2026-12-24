@@ -4,7 +4,7 @@
   // Under the mini player.
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   height: var(--tab-bar-h);
   padding: 0 max(0.25rem, calc(50vw - 20rem)) env(safe-area-inset-bottom);
   background: var(--site-header-bg);
@@ -34,6 +34,8 @@
       height: 1.75rem;
       border-radius: 999px;
       transition: background 200ms ease;
+
+      b { font-size: 1.0625rem; line-height: 1; }
     }
 
     &[aria-current='page'] {

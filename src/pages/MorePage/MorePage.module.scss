@@ -55,8 +55,7 @@
     background: var(--reader-border);
   }
 
-  svg, b { justify-self: center; color: var(--reader-accent); }
-  b { font-size: 0.95rem; font-weight: 700; }
+  svg { justify-self: center; color: var(--reader-accent); }
   small { color: var(--reader-muted); font-size: 0.9rem; font-weight: 400; }
   .arrow { grid-column: 4; color: var(--reader-muted); }
 }
