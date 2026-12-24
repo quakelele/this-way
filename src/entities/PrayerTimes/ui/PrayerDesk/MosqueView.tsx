@@ -48,6 +48,8 @@ interface MosqueViewProps {
   kind: SceneKind
   /** The lights between the minarets of the light scene. */
   word: string
+  /** The light scene moves as the phone is tilted. */
+  tilt?: boolean
   isPhone?: boolean
   /** Under the list on a phone: the reflection of the scene is drawn here. */
   floor?: RefObject<HTMLCanvasElement | null>
@@ -122,7 +124,7 @@ const reflect = (scene: HTMLCanvasElement, floor: HTMLCanvasElement) => {
 }
 
 /** The state of this very moment. */
-const stateOf = ({ sky, schedule, place, isPolar, people, show, word }: Omit<MosqueViewProps, 'kind'>, skyFromTimes: SkyFromTimes) => {
+const stateOf = ({ sky, schedule, place, isPolar, people, show, word, tilt = false }: Omit<MosqueViewProps, 'kind'>, skyFromTimes: SkyFromTimes) => {
   const date = new Date()
   const day = timesOfScene(schedule, date.getTime())
   return {
@@ -132,6 +134,7 @@ const stateOf = ({ sky, schedule, place, isPolar, people, show, word }: Omit<Mos
     ...(isPolar && sky && { phi: sky.phi }),
     people,
     word,
+    tilt,
     ...(show !== null && { crowd: crowdOfShow((performance.now() - show) / 1000), weather: 'clear' as const, people: true }),
   }
 }
@@ -154,7 +157,7 @@ const posterOf = ({ phi }: Sky, posters: [number, string][]) => posters.reduce((
 
 /** The mosque under the sky of this moment. Until it starts, or where it cannot, there is a picture. Turned off on a computer, it is a photo. */
 export const MosqueView = (props: MosqueViewProps) => {
-  const { sky, schedule, place, isPolar, people, show, kind, word, isPhone = false, floor } = props
+  const { sky, schedule, place, isPolar, people, show, kind, word, tilt, isPhone = false, floor } = props
   const live = kind !== 'photo'
   const { t } = useTranslation()
   const holder = useRef<HTMLDivElement>(null)
@@ -230,14 +233,14 @@ export const MosqueView = (props: MosqueViewProps) => {
   }, [hasSky, kind, isPhone, floor])
 
   useEffect(() => {
-    latest.current = { sky, schedule, place, isPolar, people, show, word }
+    latest.current = { sky, schedule, place, isPolar, people, show, word, tilt }
     if (!sky || !scene.current) return
     update.current?.()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       scene.current.snap()
       scene.current.frame(0)
     }
-  }, [sky, schedule, place, isPolar, people, show, word])
+  }, [sky, schedule, place, isPolar, people, show, word, tilt])
 
   return (
     <div ref={holder} className={styles.view} data-ready={ready} data-phone={isPhone || undefined}

@@ -21,7 +21,7 @@ const KINDS: { kind: SceneKind; name: string; about: string }[] = [
 /** The gear on the picture of the mosque. */
 export const SceneSettings = ({ choice, className }: SceneSettingsProps) => {
   const { t } = useTranslation()
-  const { kind, setKind, word, setWord, hasWord, setHasWord, people, setPeople, show, toggleShow, isPhone } = choice
+  const { kind, setKind, word, setWord, hasWord, setHasWord, canTilt, tilt, setTilt, people, setPeople, show, toggleShow, isPhone } = choice
   const [open, setOpen] = useState(false)
   useBackToClose(open, () => setOpen(false))
   const showName = t(show === null ? 'Показать молитву' : 'Остановить показ')
@@ -47,6 +47,12 @@ export const SceneSettings = ({ choice, className }: SceneSettingsProps) => {
                   aria-label={t('Надпись из огней')} onChange={event => setWord(event.target.value)} />
               )}
             </div>
+          )}
+          {kind === 'light' && isPhone && canTilt && (
+            <label className={styles.row}>
+              <span>{t('Наклон телефона')}<small>{t('Наклоняете телефон, и мечеть двигается')}</small></span>
+              <Switch checked={tilt} onChange={value => void setTilt(value)} />
+            </label>
           )}
           {kind === 'full' && (
             <label className={styles.row}>

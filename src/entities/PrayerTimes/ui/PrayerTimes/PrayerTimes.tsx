@@ -36,7 +36,7 @@ export const PrayerTimes = ({ onEditLocation, status }: { onEditLocation: () => 
     <div className={styles.container}>
       <PrayerSky time={timeOfSky(sky)} {...sceneWeather(weather)} scene={choice.live && (
         <MosqueView sky={loading ? null : { ...sky, ...sceneWeather(weather) }} schedule={schedule} place={location}
-          isPolar={isPolar} people={choice.people} show={choice.show} kind={choice.kind} word={choice.hasWord ? choice.word : ''} isPhone floor={floor} />
+          isPolar={isPolar} people={choice.people} show={choice.show} kind={choice.kind} word={choice.hasWord ? choice.word : ''} tilt={choice.tilt} isPhone floor={floor} />
       )}>
         <PrayerHeader
           currentTime={currentTime}

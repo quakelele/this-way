@@ -5,6 +5,8 @@ export interface LightState extends SceneState {
   moon: number
   /** The lights between the minarets; an empty word takes them off. */
   word: string
+  /** On a phone the scene moves as the phone is tilted. */
+  tilt: boolean
 }
 
 export interface LightScene extends Omit<MosqueScene, 'set'> {

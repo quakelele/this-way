@@ -311,7 +311,7 @@ void main(){vec2 q=toUv(P);vec2 m=vec2(mir(q.x),q.y>1.?1.-abs(mod(q.y-1.+.1,.2)-
   }
 
   /* состояние: к цели идём плавно */
-  const S = { phi: 0.5, moon: 0.4, phase: 0.45, weather: 'clear', wind: 5, blue: 0, word: 'SALAM', bottom: 0, q: 1, amount: 1 /* наше: сила дождя и снега, 0..1 */ };
+  const S = { phi: 0.5, moon: 0.4, phase: 0.45, weather: 'clear', wind: 5, blue: 0, word: 'SALAM', bottom: 0, q: 1, amount: 1 /* наше: сила дождя и снега, 0..1 */, tilt: false /* наше: двигаться за наклоном телефона */ };
   const W = { ...WEATHER.clear, wind: 5, snowCover: 0, wet: 0.12, blue: 0, amount: 1 }; let clock = 0, first = true, moved = -99;
   function update(dt) {
     const T = WEATHER[S.weather] || WEATHER.clear, k = first ? 1 : 1 - exp(-dt * 0.9); for (const q in WEATHER.clear) W[q] = lerp(W[q], T[q], k);
@@ -334,7 +334,7 @@ void main(){vec2 q=toUv(P);vec2 m=vec2(mir(q.x),q.y>1.?1.-abs(mod(q.y-1.+.1,.2)-
     const idle = clock - moved > 5, c = first ? 1 : 1 - exp(-dt * (idle ? 0.8 : 3)), tx = idle ? (calm ? 0 : sin(clock * 0.22) * 0.75) : want.x, ty = idle ? (calm ? 0 : sin(clock * 0.17) * 0.3) : -want.y * 0.6;
     cam.x = lerp(cam.x, tx * REACH, c); cam.y = lerp(cam.y, ty * 1.1, c); cam.z *= exp(-dt * 1.1); first = false;
   }
-  let running = false, ready = false, dead = false, last = 0, slow = 0, n = 0, shown = null, touchedAt = -1e4;
+  let running = false, ready = false, dead = false, last = 0, slow = 0, n = 0, shown = null, touchedAt = -1e4, fingerAt = -1e4;
   const frame = (dt = 0) => { if (!ready || dead) return; update(dt); draw(); shown?.(); };
   function loop(t) {
     if (!running || dead) return; requestAnimationFrame(loop);
@@ -345,7 +345,26 @@ void main(){vec2 q=toUv(P);vec2 m=vec2(mir(q.x),q.y>1.?1.-abs(mod(q.y-1.+.1,.2)-
     if (raw < 0.5) { slow += raw; if (++n === 50) { if (slow / n > (phone ? 0.09 : 0.030) && ratio > 0.7) { ratio = max(0.7, min(ratio, renderer.getPixelRatio()) * 0.82); S.q = max(0.5, S.q * 0.85); size(); } slow = n = 0; } }
     frame(clamp(raw, 0, phone ? 0.1 : 0.05));
   }
-  const onMove = (e) => { if (e.pointerType !== 'mouse' && !e.buttons) return; const r = canvas.getBoundingClientRect(); want.x = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); want.y = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); moved = clock; touchedAt = performance.now(); };
+  const onMove = (e) => { if (e.pointerType !== 'mouse' && !e.buttons) return; const r = canvas.getBoundingClientRect(); want.x = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); want.y = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); moved = clock; touchedAt = fingerAt = performance.now(); };
+  // наше: наклон телефона двигает сцену, как палец. Берётся направление «вниз», оно не прыгает, когда телефон стоит прямо
+  let restX = null, restY = 0, seenX = 0, seenY = 0, tiltAt = 0, listening = false;
+  const onTilt = (e) => {
+    if (e.beta === null || e.gamma === null) return;
+    const now = performance.now(), b = e.beta * PI / 180, g = e.gamma * PI / 180, turn = (screen.orientation?.angle ?? 0) * PI / 180;
+    const gx = cos(b) * sin(g), gy = -sin(b), gz = cos(b) * cos(g), sx = gx * cos(turn) - gy * sin(turn), sy = gx * sin(turn) + gy * cos(turn);
+    const tx = Math.asin(clamp(sx, -1, 1)), ty = Math.atan2(-sy, sqrt(sx * sx + gz * gz) * (gz < 0 ? -1 : 1));
+    // как телефон держат, то и есть середина: она медленно догоняет
+    if (restX === null || now - tiltAt > 1000 || abs(ty - restY) > 1.5) { restX = seenX = tx; restY = seenY = ty; }
+    const k = 1 - exp(-min(now - tiltAt, 100) / 6000); tiltAt = now; restX += (tx - restX) * k; restY += (ty - restY) * k;
+    if (now - fingerAt < 1500) return;
+    want.x = clamp(-(tx - restX) / 0.21, -1, 1); want.y = clamp(-(ty - restY) / 0.21, -1, 1);
+    // дрожь руки не в счёт, иначе всегда было бы 30 кадров
+    if (abs(tx - seenX) + abs(ty - seenY) > 0.026) { seenX = tx; seenY = ty; moved = clock; touchedAt = now; }
+  };
+  const listen = () => {
+    const on = running && S.tilt && !!phone && !calm; if (on === listening) return; listening = on; restX = null;
+    if (on) addEventListener('deviceorientation', onTilt); else removeEventListener('deviceorientation', onTilt);
+  };
   const onLeave = () => { moved = -99; }; addEventListener('pointermove', onMove, { passive: true }); document.addEventListener('mouseleave', onLeave); canvas.style.touchAction = 'pan-y';
   size(); setWord(S.word); const fit = () => { if (!canvas.clientWidth) return; size(); if (!running) frame(0); }, watch = new ResizeObserver(fit); watch.observe(canvas);
   // наше: картинки и шейдеры готовятся до первого кадра, иначе страница замирает
@@ -355,9 +374,9 @@ void main(){vec2 q=toUv(P);vec2 m=vec2(mir(q.x),q.y>1.?1.-abs(mod(q.y-1.+.1,.2)-
     await renderer.compileAsync(scene, camera); ready = !dead;
   }
   return {
-    set(o) { const w = S.word, b = S.bottom; Object.assign(S, o); if (S.word !== w) setWord(S.word); if (S.bottom !== b) size(); },
-    start() { if (!running && !dead) { running = true; last = performance.now(); requestAnimationFrame(loop); } }, stop() { running = false; }, snap() { first = true; }, frame, prepare, fit, onFrame(f) { shown = f; },
-    dispose() { if (dead) return; dead = true; running = false; watch.disconnect(); removeEventListener('pointermove', onMove); document.removeEventListener('mouseleave', onLeave); scene.traverse((o) => o.geometry?.dispose()); mats.forEach((m) => m.dispose()); texs.forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
+    set(o) { const w = S.word, b = S.bottom; Object.assign(S, o); if (S.word !== w) setWord(S.word); if (S.bottom !== b) size(); listen(); },
+    start() { if (!running && !dead) { running = true; last = performance.now(); requestAnimationFrame(loop); listen(); } }, stop() { running = false; listen(); }, snap() { first = true; }, frame, prepare, fit, onFrame(f) { shown = f; },
+    dispose() { if (dead) return; dead = true; running = false; listen(); watch.disconnect(); removeEventListener('pointermove', onMove); document.removeEventListener('mouseleave', onLeave); scene.traverse((o) => o.geometry?.dispose()); mats.forEach((m) => m.dispose()); texs.forEach((t) => t.dispose()); renderer.dispose(); renderer.forceContextLoss(); },
     S, camera, cam, ctl: { enabled: true, update() {}, dispose() {} }, get ratio() { return ratio; }
   };
 }

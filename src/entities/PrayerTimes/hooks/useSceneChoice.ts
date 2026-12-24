@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { SHOW_LENGTH } from 'entities/PrayerTimes/utils/show'
 import { useStoredState } from 'shared/hooks/useStoredState'
+import { useTilt } from './useTilt'
 
 /** `light` is the composition, a picture laid out in depth, `full` the 3D model with people and flags, `photo` stands still. */
 export type SceneKind = 'light' | 'full' | 'photo'
@@ -13,6 +14,7 @@ export const useSceneChoice = (screen: 'desk' | 'phone') => {
   const [kind, setKind] = useStoredState<SceneKind>(`prayer-scene-${screen}`, 'light')
   const [word, setWord] = useStoredState('prayer-scene-word', 'SALAM')
   const [hasWord, setHasWord] = useStoredState('prayer-scene-word-on', true)
+  const tilting = useTilt()
   // Not everyone approves of pictures of people.
   const [people, setPeople] = useStoredState('prayer-scene-people', true)
   /** When the show of the prayer began, by performance.now(). */
@@ -25,6 +27,7 @@ export const useSceneChoice = (screen: 'desk' | 'phone') => {
   }, [show])
 
   return {
+    ...tilting,
     kind, live: kind !== 'photo', word, hasWord, people, show, setWord, setHasWord, setPeople,
     setKind: (value: SceneKind) => { setKind(value); setShow(null) },
     toggleShow: () => setShow(show === null ? performance.now() : null),
