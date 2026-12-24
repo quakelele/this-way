@@ -15,6 +15,9 @@
   --flow-start: 12px;
   --flow-end: 14px;
 
+  // On a phone two digits are 14 px from the text, and so is the text from the line of the frame (2 px) on the right.
+  @media (max-width: 1023px) { --flow-start: 6px; --flow-end: 16px; }
+
   &[data-density='tight'] { --flow-leading: 1.4; --flow-gap: 12px; }
   &[data-density='loose'] { --flow-leading: 1.75; --flow-gap: 28px; }
   &[data-layout='cards'] { --flow-start: 16px; --flow-end: 16px; }
@@ -96,6 +99,8 @@
 [data-layout='list'] {
   .rows { gap: var(--flow-gap); }
   .ayah { display: grid; grid-template-columns: var(--num-col, 20px) minmax(0, 1fr); column-gap: 10px; }
+  // The same place for the text in every surah.
+  @media (max-width: 1023px) { .ayah { grid-template-columns: 28px minmax(0, 1fr); column-gap: 8px; } }
   .text { grid-column: 2; grid-row: 1; }
 
   .mark {
