@@ -42,7 +42,7 @@ export const PrayerDesk = ({ onEditLocation, status }: PrayerDeskProps) => {
 
   return (
     <div className={styles.stage}>
-      <MosqueView sky={sky} schedule={schedule} place={location} isPolar={isPolar} people={choice.people} show={choice.show} live={choice.live} />
+      <MosqueView sky={sky} schedule={schedule} place={location} isPolar={isPolar} people={choice.people} show={choice.show} kind={choice.kind} word={choice.hasWord ? choice.word : ''} />
       <div className={styles.shade} />
 
       <section className={styles.hero}>

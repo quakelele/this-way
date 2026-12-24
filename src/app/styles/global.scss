@@ -56,6 +56,11 @@ html[data-theme='light'] {
   --focus-ring: #b4560a;
 }
 
+// Chrome paints the strip of gestures under the page in this colour. The prayer page is dark in both themes, as its tabs are.
+@media (max-width: 1023px) {
+  html:has([data-tab-bar][data-glass]) { background: #1d150f; }
+}
+
 a {
   text-decoration: none;
   color: inherit;

@@ -24,6 +24,8 @@ let baseStep = 0
 // The second "back" of the phone goes only one step, to an older visit: that one must leave at once.
 const OLDER_VISIT = 'left-to-older-visit'
 
+const START_PAGE = 'https://www.google.com/'
+
 const setLeaving = (value: boolean) => {
   leaving = value
   if (value && baseStep > 0) sessionStorage.setItem(OLDER_VISIT, String(baseStep - 1))
@@ -131,14 +133,15 @@ interface SiteHistory { currentEntry: { index: number } | null; entries: () => u
 const siteHistory = (window as unknown as { navigation?: SiteHistory }).navigation
 const stepsBelow = () => siteHistory?.currentEntry?.index ?? 0
 
-/** Goes to what was in the tab before the site: the home page of the browser or another site. */
+/** Nothing lies before the site when its tab was opened by a link, and a site may not close its own tab. */
+const canLeave = () => !siteHistory || window.history.length > siteHistory.entries().length
+
+/** Goes to what was in the tab before the site. If there was nothing, a start page takes the place of the site. */
 export const leave = () => {
   sessionStorage.removeItem(OLDER_VISIT)
-  window.history.go(-stepsBelow() - 1)
+  if (canLeave()) window.history.go(-stepsBelow() - 1)
+  else window.location.replace(START_PAGE)
 }
-
-/** Nothing lies before the site when its tab was opened by a link: only the phone itself can close it. */
-export const canLeave = () => !siteHistory || window.history.length > siteHistory.entries().length
 
 const passOlderVisit = () => {
   const passing = sessionStorage.getItem(OLDER_VISIT) === String(stepsBelow())

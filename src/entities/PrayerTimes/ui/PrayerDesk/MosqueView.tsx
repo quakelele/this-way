@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { RefObject } from 'react'
-import type { MosqueScene, SceneState } from 'assets/3dtimes/scene'
+import type { SceneState } from 'assets/3dtimes/scene'
+import type { LightScene, LightState } from 'assets/3dtimes/light'
 import sunrise from 'assets/3dtimes/sunrise.webp'
 import morning from 'assets/3dtimes/morning.webp'
 import forenoon from 'assets/3dtimes/forenoon.webp'
@@ -10,7 +11,17 @@ import evening from 'assets/3dtimes/evening.webp'
 import dusk from 'assets/3dtimes/dusk.webp'
 import twilight from 'assets/3dtimes/twilight.webp'
 import night from 'assets/3dtimes/night.webp'
+import softSunrise from 'assets/3dtimes/light/sunrise.webp'
+import softMorning from 'assets/3dtimes/light/morning.webp'
+import softForenoon from 'assets/3dtimes/light/forenoon.webp'
+import softDay from 'assets/3dtimes/light/day.webp'
+import softAfternoon from 'assets/3dtimes/light/afternoon.webp'
+import softEvening from 'assets/3dtimes/light/evening.webp'
+import softDusk from 'assets/3dtimes/light/dusk.webp'
+import softTwilight from 'assets/3dtimes/light/twilight.webp'
+import softNight from 'assets/3dtimes/light/night.webp'
 import desk from 'assets/prayer-sky/desk.webp'
+import type { SceneKind } from 'entities/PrayerTimes/hooks/useSceneChoice'
 import type { ScheduledPrayer } from 'entities/PrayerTimes/utils/helpers'
 import { timesOfScene } from 'entities/PrayerTimes/utils/sky'
 import type { Sky } from 'entities/PrayerTimes/utils/sky'
@@ -33,19 +44,24 @@ interface MosqueViewProps {
   people: boolean
   /** When the show of the prayer began, by performance.now(); null when there is none. */
   show: number | null
-  /** The live scene, or only a picture of it. */
-  live: boolean
+  /** Which of the live scenes, or only a photo. */
+  kind: SceneKind
+  /** The lights between the minarets of the light scene. */
+  word: string
   isPhone?: boolean
   /** Under the list on a phone: the reflection of the scene is drawn here. */
   floor?: RefObject<HTMLCanvasElement | null>
 }
 
-type SceneModule = typeof import('assets/3dtimes/scene')
+type LiveKind = Exclude<SceneKind, 'photo'>
+type SkyFromTimes = (...args: Parameters<typeof import('assets/3dtimes/scene')['skyFromTimes']>) => Partial<LightState>
 
-interface Built { created: MosqueScene; skyFromTimes: SceneModule['skyFromTimes'] }
+/** Both scenes take the same commands. */
+interface Built { created: LightScene; skyFromTimes: SkyFromTimes }
 interface Stage {
   canvas: HTMLCanvasElement
   isPhone: boolean
+  kind: LiveKind
   room: (() => number) | null
   building: Promise<Built>
   built: Built | null
@@ -62,20 +78,20 @@ const dropScene = (stage = kept) => {
   stage.building.then(({ created }) => created.dispose()).catch(() => {})
 }
 
-const takeScene = (isPhone: boolean, firstState: (skyFromTimes: SceneModule['skyFromTimes']) => Partial<SceneState>) => {
-  if (kept?.isPhone === isPhone) return kept
+const takeScene = (isPhone: boolean, kind: LiveKind, firstState: (skyFromTimes: SkyFromTimes) => Partial<LightState>) => {
+  if (kept?.isPhone === isPhone && kept.kind === kind) return kept
   dropScene()
   const canvas = document.createElement('canvas')
   // The scene is heavy, so it is loaded only here.
   const build = async (): Promise<Built> => {
-    const { createScene, skyFromTimes } = await import('assets/3dtimes/scene.js')
-    const created = createScene(canvas, isPhone ? () => stage.room?.() ?? canvas.clientHeight : undefined)
+    const { createScene, skyFromTimes } = kind === 'light' ? await import('assets/3dtimes/light.js') : await import('assets/3dtimes/scene.js')
+    const created: LightScene = createScene(canvas, isPhone ? () => stage.room?.() ?? canvas.clientHeight : undefined)
     created.set(firstState(skyFromTimes))
     await created.prepare()
     stage.built = { created, skyFromTimes }
     return stage.built
   }
-  const stage: Stage = { canvas, isPhone, room: null, building: Promise.resolve().then(build), built: null }
+  const stage: Stage = { canvas, isPhone, kind, room: null, building: Promise.resolve().then(build), built: null }
   // A phone short of memory may take the scene away while it waits.
   canvas.addEventListener('webglcontextlost', () => { if (!canvas.isConnected) dropScene(stage) })
   kept = stage
@@ -106,7 +122,7 @@ const reflect = (scene: HTMLCanvasElement, floor: HTMLCanvasElement) => {
 }
 
 /** The state of this very moment. */
-const stateOf = ({ sky, schedule, place, isPolar, people, show }: Omit<MosqueViewProps, 'live'>, skyFromTimes: SceneModule['skyFromTimes']) => {
+const stateOf = ({ sky, schedule, place, isPolar, people, show, word }: Omit<MosqueViewProps, 'kind'>, skyFromTimes: SkyFromTimes) => {
   const date = new Date()
   const day = timesOfScene(schedule, date.getTime())
   return {
@@ -115,6 +131,7 @@ const stateOf = ({ sky, schedule, place, isPolar, people, show }: Omit<MosqueVie
     ...(day && skyFromTimes(day.now, day.times, date, place)),
     ...(isPolar && sky && { phi: sky.phi }),
     people,
+    word,
     ...(show !== null && { crowd: crowdOfShow((performance.now() - show) / 1000), weather: 'clear' as const, people: true }),
   }
 }
@@ -127,27 +144,33 @@ const POSTERS: [number, string][] = [
   [-1, night], [-0.45, twilight], [0.03, sunrise], [0.15, morning], [0.32, forenoon], [0.5, day],
   [0.68, afternoon], [0.84, evening], [0.97, dusk], [1.45, twilight], [2, night],
 ]
-const posterOf = ({ phi }: Sky) => POSTERS.reduce((best, poster) =>
+/** The same for the light scene: out of focus and tiny, for its frame depends on the screen. */
+const SOFT_POSTERS: [number, string][] = [
+  [-1, softNight], [-0.45, softTwilight], [0.03, softSunrise], [0.15, softMorning], [0.32, softForenoon], [0.5, softDay],
+  [0.68, softAfternoon], [0.84, softEvening], [0.97, softDusk], [1.45, softTwilight], [2, softNight],
+]
+const posterOf = ({ phi }: Sky, posters: [number, string][]) => posters.reduce((best, poster) =>
   Math.abs(poster[0] - phi) < Math.abs(best[0] - phi) ? poster : best)[1]
 
 /** The mosque under the sky of this moment. Until it starts, or where it cannot, there is a picture. Turned off on a computer, it is a photo. */
 export const MosqueView = (props: MosqueViewProps) => {
-  const { sky, schedule, place, isPolar, people, show, live, isPhone = false, floor } = props
+  const { sky, schedule, place, isPolar, people, show, kind, word, isPhone = false, floor } = props
+  const live = kind !== 'photo'
   const { t } = useTranslation()
   const holder = useRef<HTMLDivElement>(null)
-  const scene = useRef<MosqueScene | null>(null)
-  const latest = useRef<Omit<MosqueViewProps, 'live'>>(props)
+  const scene = useRef<LightScene | null>(null)
+  const latest = useRef<Omit<MosqueViewProps, 'kind'>>(props)
   const update = useRef<(() => void) | null>(null)
   // A waiting scene does not appear slowly once more.
-  const [ready, setReady] = useState(() => live && !!kept?.built && kept.isPhone === isPhone)
+  const [ready, setReady] = useState(() => live && !!kept?.built && kept.isPhone === isPhone && kept.kind === kind)
   const [failed, setFailed] = useState(false)
   const hasSky = !!sky
 
   // Before the paint: a scene that has been waiting is there at once, without its picture.
   useLayoutEffect(() => {
     const box = holder.current
-    if (!live) dropScene()
-    if (!hasSky || !box || !live) return
+    if (kind === 'photo') dropScene()
+    if (!hasSky || !box || kind === 'photo') return
     setFailed(false)
     let gone = false
     let timer = 0
@@ -162,7 +185,7 @@ export const MosqueView = (props: MosqueViewProps) => {
     })
     sight.observe(box)
 
-    const stage = takeScene(isPhone, skyFromTimes => stateOf(latest.current, skyFromTimes))
+    const stage = takeScene(isPhone, kind, skyFromTimes => stateOf(latest.current, skyFromTimes))
     // On a phone the mosque stands right above the list.
     stage.room = isPhone ? () => box.parentElement!.clientHeight : null
     box.append(stage.canvas)
@@ -204,23 +227,23 @@ export const MosqueView = (props: MosqueViewProps) => {
       update.current = null
       stage.canvas.remove()
     }
-  }, [hasSky, live, isPhone, floor])
+  }, [hasSky, kind, isPhone, floor])
 
   useEffect(() => {
-    latest.current = { sky, schedule, place, isPolar, people, show }
+    latest.current = { sky, schedule, place, isPolar, people, show, word }
     if (!sky || !scene.current) return
     update.current?.()
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       scene.current.snap()
       scene.current.frame(0)
     }
-  }, [sky, schedule, place, isPolar, people, show])
+  }, [sky, schedule, place, isPolar, people, show, word])
 
   return (
     <div ref={holder} className={styles.view} data-ready={ready} data-phone={isPhone || undefined}
       data-loading={(live && !ready && !failed) || undefined} role="img"
       aria-label={t('Мечеть на площади, небо меняется по времени молитв')}
-      style={sky ? { backgroundImage: `url(${live || isPhone ? posterOf(sky) : desk})` } : undefined}>
+      style={sky ? { backgroundImage: `url(${live || isPhone ? posterOf(sky, kind === 'light' && !failed ? SOFT_POSTERS : POSTERS) : desk})` } : undefined}>
       {!live && (sky?.weather === 'rain' || sky?.weather === 'snow') && <Precipitation kind={sky.weather} wind={sky.wind} amount={sky.amount} />}
     </div>
   )

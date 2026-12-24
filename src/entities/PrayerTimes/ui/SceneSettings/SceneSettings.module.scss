@@ -24,6 +24,12 @@
   :global(.ant-switch) { flex: none; }
 }
 label.row { cursor: pointer; }
+// 16 px: a smaller field makes an iPhone zoom the page.
+.word {
+  border-top: 1px solid var(--line);
+  :global(.ant-input-affix-wrapper), textarea { font-size: 1rem; }
+  :global(.ant-input-affix-wrapper) { width: calc(100% - 2rem); min-height: 44px; margin: 0 1rem 1.75rem; }
+}
 
 .play {
   flex: none;
